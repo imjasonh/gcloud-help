@@ -7,6 +7,7 @@ SYNOPSIS
         [--accelerator=[count=COUNT],[type=TYPE]] [--no-boot-disk-auto-delete]
         [--boot-disk-device-name=BOOT_DISK_DEVICE_NAME]
         [--boot-disk-interface=BOOT_DISK_INTERFACE]
+        [--boot-disk-kms-key-service-account=BOOT_DISK_KMS_KEY_SERVICE_ACCOUNT]
         [--boot-disk-provisioned-iops=BOOT_DISK_PROVISIONED_IOPS]
         [--boot-disk-provisioned-throughput=BOOT_DISK_PROVISIONED_THROUGHPUT]
         [--boot-disk-size=BOOT_DISK_SIZE] [--boot-disk-type=BOOT_DISK_TYPE]
@@ -17,12 +18,14 @@ SYNOPSIS
           [interface=INTERFACE],[mode=MODE],[name=NAME]]
         [--enable-display-device] [--[no-]enable-nested-virtualization]
         [--[no-]enable-uefi-networking] [--enable-watchdog-timer]
+        [--[no-]expose-host-topology]
         [--external-ipv6-address=EXTERNAL_IPV6_ADDRESS]
         [--external-ipv6-prefix-length=EXTERNAL_IPV6_PREFIX_LENGTH]
         [--graceful-shutdown]
         [--graceful-shutdown-max-duration=GRACEFUL_SHUTDOWN_MAX_DURATION]
         [--host-error-timeout-seconds=HOST_ERROR_TIMEOUT_SECONDS]
         [--identity=IDENTITY] [--[no-]identity-certificate]
+        [--identity-type=IDENTITY_TYPE]
         [--instance-template-region=INSTANCE_TEMPLATE_REGION]
         [--instance-termination-action=INSTANCE_TERMINATION_ACTION]
         [--internal-ipv6-address=INTERNAL_IPV6_ADDRESS]
@@ -30,7 +33,7 @@ SYNOPSIS
         [--ipv6-address=IPV6_ADDRESS] [--ipv6-network-tier=IPV6_NETWORK_TIER]
         [--ipv6-prefix-length=IPV6_PREFIX_LENGTH]
         [--key-revocation-action-type=POLICY] [--labels=[KEY=VALUE,...]]
-        [--local-nvdimm=[size=SIZE]]
+        [--[no-]latency-tolerant] [--local-nvdimm=[size=SIZE]]
         [--local-ssd=[device-name=DEVICE-NAME],
           [interface=INTERFACE],[size=SIZE]]
         [--local-ssd-recovery-timeout=LOCAL_SSD_RECOVERY_TIMEOUT]
@@ -61,7 +64,8 @@ SYNOPSIS
         [--subnet=SUBNET] [--subnet-region=SUBNET_REGION]
         [--tags=TAG,[TAG,...]] [--termination-time=TERMINATION_TIME]
         [--threads-per-core=THREADS_PER_CORE] [--turbo-mode=TURBO_MODE]
-        [--visible-core-count=VISIBLE_CORE_COUNT]
+        [--visible-core-count=VISIBLE_CORE_COUNT] [--vsock-mode=VSOCK_MODE]
+        [--windows-license-optimization-mode=WINDOWS_LICENSE_OPTIMIZATION_MODE]
         [--address=ADDRESS | --no-address]
         [--boot-disk-kms-key=BOOT_DISK_KMS_KEY
           : --boot-disk-kms-keyring=BOOT_DISK_KMS_KEYRING
@@ -83,6 +87,7 @@ SYNOPSIS
         [--service-account=SERVICE_ACCOUNT | --no-service-account]
         [--service-proxy=[enabled],[intercept-all-outbound-traffic],
           [intercept-dns],[use-regional-control-plane],[access-log=ACCESS-LOG],
+          [envoy-bootstrap=ENVOY-BOOTSTRAP],
           [exclude-outbound-ip-ranges=EXCLUDE-OUTBOUND-IP-RANGES],
           [exclude-outbound-port-ranges=EXCLUDE-OUTBOUND-PORT-RANGES],
           [mesh=MESH],[network=NETWORK],[project-number=PROJECT-NUMBER],
@@ -135,6 +140,10 @@ FLAGS
         of the following:
         ◆ SCSI
         ◆ NVME
+
+     --boot-disk-kms-key-service-account=BOOT_DISK_KMS_KEY_SERVICE_ACCOUNT
+        Email address of the service account to use to request boot disk
+        protection with a KMS key.
 
      --boot-disk-provisioned-iops=BOOT_DISK_PROVISIONED_IOPS
         Indicates how many IOPS to provision for the disk. This sets the number
@@ -289,6 +298,14 @@ FLAGS
             ▸ SCSI
             ▸ NVME
 
+         on-update-action
+            Specifies the action to take on instance update with this disk. The
+            default action is to use the existing disk. The value must be one
+            of the following:
+            ▸ USE_EXISTING_DISK
+            ▸ RECREATE_DISK
+            ▸ RECREATE_DISK_IF_SOURCE_CHANGED
+
          boot
             If yes, indicates that this is a boot disk. The instance will use
             the first partition of the disk for its root file system. The
@@ -441,6 +458,11 @@ FLAGS
      --enable-watchdog-timer
         Enable a watchdog timer device on VM instances. Disabled by default.
 
+     --[no-]expose-host-topology
+        If true, exposes the hashed physical host ID in the VM's
+        ResourceStatus. Use --expose-host-topology to enable and
+        --no-expose-host-topology to disable.
+
      --external-ipv6-address=EXTERNAL_IPV6_ADDRESS
         Assigns the given external IPv6 address to the instance that is
         created. The address must be the first IP address in the range. This
@@ -474,6 +496,17 @@ FLAGS
         Enables or disables managed workload identity certificates on a VM. Use
         --identity-certificate to enable and --no-identity-certificate to
         disable.
+
+     --identity-type=IDENTITY_TYPE
+        Configures the identity type to use for the instance. IDENTITY_TYPE
+        must be one of:
+
+         AGENT_IDENTITY
+            Use an agent identity.
+         IDENTITY_TYPE_UNSPECIFIED
+            Use an unspecified identity type.
+         SERVICE_ACCOUNT
+            Use a service account.
 
      --instance-template-region=INSTANCE_TEMPLATE_REGION
         Specifies the region of the regional instance template.
@@ -512,10 +545,12 @@ FLAGS
      --ipv6-network-tier=IPV6_NETWORK_TIER
         Specifies the IPv6 network tier that will be used to configure the
         instance network interface IPv6 access config. IPV6_NETWORK_TIER must
-        be (only one value is supported):
+        be one of:
 
          PREMIUM
             High quality, Google-grade network tier.
+         STANDARD
+            Standard quality network tier.
 
      --ipv6-prefix-length=IPV6_PREFIX_LENGTH
         The prefix length of the external IPv6 address range. This field should
@@ -540,6 +575,13 @@ FLAGS
         contain only hyphens (-), underscores (_), lowercase characters, and
         numbers.
 
+     --[no-]latency-tolerant
+        If true, the instance is latency tolerant. Defines whether the instance
+        is tolerant of higher CPU latency. When enabled, the instance may
+        experience higher scheduling or execution latencies, making it suitable
+        for latency-insensitive workloads or batch processing. Use
+        --latency-tolerant to enable and --no-latency-tolerant to disable.
+
      --local-nvdimm=[size=SIZE]
         Attaches a local NVDIMM to the instances.
 
@@ -552,6 +594,10 @@ FLAGS
 
      --local-ssd=[device-name=DEVICE-NAME],[interface=INTERFACE],[size=SIZE]
         Attaches a local SSD to the instances.
+
+        This flag requires a value. To attach a local SSD with the default
+        settings, specify at least one of the keys below (for example,
+        --local-ssd=interface=SCSI) or pass an empty value (--local-ssd="").
 
          device-name
             Optional. A name that indicates the disk name the guest operating
@@ -658,8 +704,9 @@ FLAGS
 
      --metadata-from-file=KEY=LOCAL_FILE_PATH,[...]
         Same as --metadata except that the value for the entry will be read
-        from a local file. This is useful for values that are too large such as
-        startup-script contents.
+        from a local file. A value can be read from standard input by
+        specifying ``-'' as the file path. This is useful for values that are
+        too large such as startup-script contents.
 
      --min-cpu-platform=PLATFORM
         When specified, the VM will be scheduled on host with specified CPU
@@ -717,7 +764,7 @@ FLAGS
             one of: PREMIUM, STANDARD. The default value is PREMIUM.
 
          private-network-ip
-            Assigns the given RFC1918 IP address to the interface.
+            Assigns the given internal IPv4 address to the interface.
 
          subnet
             Specifies the subnet that the interface will be part of. If network
@@ -792,28 +839,29 @@ FLAGS
             IP allocator will pick an available range with the specified
             netmask and allocate it to this network interface.
 
-                *ipv6-aliases*::: Specifies the IPv6 alias ranges to allocate for this
-                interface. If there are multiple IPv6 alias ranges, they are separated
-                by semicolons.
+         ipv6-aliases
+            Specifies the IPv6 alias ranges to allocate for this interface. If
+            there are multiple IPv6 alias ranges, they are separated by
+            semicolons.
 
-                For example:
+            For example:
 
                 --ipv6-aliases="/80;range1=/96;range2=2001:db8:1234:5678::/96"
 
-                Each IPv6 alias range consists of a range name and a CIDR netmask
-                (e.g., `/96`) separated by an equals sign (=), or just the netmask.
-                The range name is the name of the range within the network
-                interface's subnet from which to allocate an IPv6 alias range. If
-                unspecified, it defaults to the primary IPv6 range of the subnet.
-                The IP allocator will pick an available range with the specified
-                netmask and allocate it to this network interface.
+            Each IPv6 alias range consists of a range name and a CIDR netmask
+            (e.g., /96) separated by an equals sign (=), or just the netmask.
+            The range name is the name of the range within the network
+            interface's subnet from which to allocate an IPv6 alias range. If
+            unspecified, it defaults to the primary IPv6 range of the subnet.
+            The IP allocator will pick an available range with the specified
+            netmask and allocate it to this network interface.
 
          network-attachment
             Specifies the network attachment that this interface should connect
             to. Mutually exclusive with --network and --subnet flags.
 
          enable-vpc-scoped-dns
-            If specified with network_attachment, DNS resolution will be
+            If specified with network-attachment, DNS resolution will be
             enabled over this interface.
 
          service-class-id
@@ -832,6 +880,14 @@ FLAGS
             IGMP_QUERY must be one of: IGMP_QUERY_V2, IGMP_QUERY_DISABLED. It
             is disabled by default.
 
+         dns64-eligible
+            If specified, indicates that this network interface is eligible for
+            DNS64.
+
+         nat64-eligible
+            If specified, indicates that this network interface is eligible for
+            NAT64.
+
      --network-performance-configs=[PROPERTY=VALUE,...]
         Configures network performance settings for the instance. If this flag
         is not specified, the instance will be created with its default network
@@ -842,6 +898,10 @@ FLAGS
             VM, regardless of whether the traffic is going to internal IP or
             external IP destinations. The following tier values are allowed:
             [DEFAULT,TIER_1]
+
+         external-ip-egress-bandwidth-tier
+            The network performance tier for VMs. The following tier values are
+            allowed: [DEFAULT,TIER_1]
 
      --network-tier=NETWORK_TIER
         Specifies the network tier that will be used to configure the instance.
@@ -904,8 +964,8 @@ FLAGS
         inherit-subnetwork.
 
      --private-network-ip=PRIVATE_NETWORK_IP
-        Specifies the RFC1918 IP to assign to the instance. The IP should be in
-        the subnet or legacy network IP range.
+        Specifies the internal IPv4 address to assign to the instance. The IP
+        should be in the subnet or legacy network IP range.
 
      --provisioning-model=PROVISIONING_MODEL
         Specifies the provisioning model for your VM instances. This choice
@@ -1084,6 +1144,29 @@ FLAGS
         guest operating system is this number of cores multiplied by the
         instance's count of visible threads per physical core.
 
+     --vsock-mode=VSOCK_MODE
+        Specifies the vsock mode for the instance. VSOCK_MODE must be one of:
+        enabled, disabled.
+
+     --windows-license-optimization-mode=WINDOWS_LICENSE_OPTIMIZATION_MODE
+        Specifies the Windows Server License Optimization Mode of the VM.
+        WINDOWS_LICENSE_OPTIMIZATION_MODE must be one of:
+
+         auto
+            Automatically maximize savings and minimize performance impact by
+            matching license optimization mode to current CPU utilization.
+         balanced
+            Significant license cost savings via moderate throttles (40%
+            baseline, 10 minute maximum burst at full utilization).
+         cost-optimized
+            Maximum license cost savings via restrictive throttles (20%
+            baseline, 3.75 minute maximum burst at full utilization).
+         off
+            No license cost savings with maximum CPU performance.
+         performance
+            Moderate license cost savings via least restrictive throttles (60%
+            baseline, 22 minute maximum burst at full utilization).
+
      At most one of these can be specified:
 
        --address=ADDRESS
@@ -1157,8 +1240,16 @@ FLAGS
           both of which are AMD virtualization features for running
           confidential instances. Trust Domain eXtension based on Intel
           virtualization features for running confidential instances is also
-          supported. CONFIDENTIAL_COMPUTE_TYPE must be one of:
+          supported. Arm Confidential Compute Architecture for running
+          confidential instances is also supported. Bare Metal Secure AI for
+          running confidential instances is also supported.
 
+          CONFIDENTIAL_COMPUTE_TYPE must be one of:
+
+           BMSAI
+              Bare Metal Secure AI
+           CCA
+              Arm Confidential Compute Architecture
            SEV
               Secure Encrypted Virtualization
            SEV_SNP
@@ -1396,7 +1487,7 @@ FLAGS
        --no-service-account
           Create instance without service account
 
-     --service-proxy=[enabled],[intercept-all-outbound-traffic],[intercept-dns],[use-regional-control-plane],[access-log=ACCESS-LOG],[exclude-outbound-ip-ranges=EXCLUDE-OUTBOUND-IP-RANGES],[exclude-outbound-port-ranges=EXCLUDE-OUTBOUND-PORT-RANGES],[mesh=MESH],[network=NETWORK],[project-number=PROJECT-NUMBER],[proxy-port=PROXY-PORT],[scope=SCOPE],[serving-ports=SERVING-PORTS],[source=SOURCE],[tracing=TRACING]
+     --service-proxy=[enabled],[intercept-all-outbound-traffic],[intercept-dns],[use-regional-control-plane],[access-log=ACCESS-LOG],[envoy-bootstrap=ENVOY-BOOTSTRAP],[exclude-outbound-ip-ranges=EXCLUDE-OUTBOUND-IP-RANGES],[exclude-outbound-port-ranges=EXCLUDE-OUTBOUND-PORT-RANGES],[mesh=MESH],[network=NETWORK],[project-number=PROJECT-NUMBER],[proxy-port=PROXY-PORT],[scope=SCOPE],[serving-ports=SERVING-PORTS],[source=SOURCE],[tracing=TRACING]
         Controls whether the Traffic Director service proxy (Envoy) and agent
         are installed and configured on the VM. "cloud-platform" scope is
         enabled automatically to allow connections to the Traffic Director API.

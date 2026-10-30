@@ -5,10 +5,17 @@ NAME
 SYNOPSIS
     gcloud network-security firewall-endpoints update
         (FIREWALL_ENDPOINT : --organization=ORGANIZATION --zone=ZONE) [--async]
-        [--description=DESCRIPTION] [--location=LOCATION]
+        [--block-partial-http] [--content-cloud-region=CONTENT_CLOUD_REGION]
+        [--description=DESCRIPTION] [--enable-wildfire]
+        [--enable-wildfire-analysis-logging] [--location=LOCATION]
         [--max-wait=MAX_WAIT; default="60m"]
         [--update-billing-project=BILLING_PROJECT]
         [--update-labels=[KEY=VALUE,...]]
+        [--wildfire-analysis-action=WILDFIRE_ANALYSIS_ACTION]
+        [--wildfire-analysis-timeout=WILDFIRE_ANALYSIS_TIMEOUT]
+        [--wildfire-lookup-action=WILDFIRE_LOOKUP_ACTION]
+        [--wildfire-lookup-timeout=WILDFIRE_LOOKUP_TIMEOUT]
+        [--wildfire-region=WILDFIRE_REGION]
         [--clear-labels | --remove-labels=[KEY,...]] [GCLOUD_WIDE_FLAG ...]
 
 DESCRIPTION
@@ -36,8 +43,17 @@ EXAMPLES
 
 POSITIONAL ARGUMENTS
      Firewall endpoint resource - Firewall Plus. The arguments in this group
-     can be used to specify the attributes of this resource. This resource can
-     be one of the following types: [firewall endpoint].
+     can be used to specify the attributes of this resource. (NOTE) Some
+     attributes are not given arguments in this group but can be set in other
+     ways.
+
+     To set the project attribute:
+      ◆ provide the argument FIREWALL_ENDPOINT on the command line with a
+        fully specified name;
+      ◆ set the property core/project. This resource can be one of the
+        following types:
+        [networksecurity.organizations.locations.firewallEndpoints,
+        networksecurity.projects.locations.firewallEndpoints].
 
      This must be specified.
 
@@ -57,7 +73,9 @@ POSITIONAL ARGUMENTS
           To set the organization attribute:
           ▸ provide the argument FIREWALL_ENDPOINT on the command line with a
             fully specified name;
-          ▸ provide the argument --organization on the command line.
+          ▸ provide the argument --organization on the command line. Must be
+            specified for resource of type
+            [networksecurity.organizations.locations.firewallEndpoints].
 
        --zone=ZONE
           Zone of the firewall endpoint.
@@ -74,8 +92,26 @@ FLAGS
         complete. The default is True. Enabled by default, use --no-async to
         disable.
 
+     --block-partial-http
+        Block HTTP partial responses. Defaults to false. Use
+        --block-partial-http to enable. To disable, use
+        --no-block-partial-http.
+
+     --content-cloud-region=CONTENT_CLOUD_REGION
+        The content cloud region the endpoint will use. Defaults to the nearest
+        available region.
+
      --description=DESCRIPTION
         Description of the endpoint
+
+     --enable-wildfire
+        Enable WildFire functionality on the endpoint. Use --enable-wildfire to
+        enable. To disable, use --no-enable-wildfire.
+
+     --enable-wildfire-analysis-logging
+        Enable WildFire inline cloud analysis submission timeout logging. This
+        is enabled by default. Use --no-enable-wildfire-analysis-logging to
+        disable.
 
      --location=LOCATION
         Location of the endpoint
@@ -99,6 +135,26 @@ FLAGS
         (-), underscores (_), lowercase characters, and numbers. Values must
         contain only hyphens (-), underscores (_), lowercase characters, and
         numbers.
+
+     --wildfire-analysis-action=WILDFIRE_ANALYSIS_ACTION
+        The action to take on WildFire inline cloud analysis timeout.
+        WILDFIRE_ANALYSIS_ACTION must be one of: ALLOW, DENY.
+
+     --wildfire-analysis-timeout=WILDFIRE_ANALYSIS_TIMEOUT
+        The timeout (in milliseconds) on a file being held while WildFire
+        inline cloud analysis is performed.
+
+     --wildfire-lookup-action=WILDFIRE_LOOKUP_ACTION
+        The action to take on WildFire real time signature lookup timeout.
+        WILDFIRE_LOOKUP_ACTION must be one of: ALLOW, DENY.
+
+     --wildfire-lookup-timeout=WILDFIRE_LOOKUP_TIMEOUT
+        The timeout (in milliseconds) to hold a file while the WildFire real
+        time signature cloud performs a signature lookup.
+
+     --wildfire-region=WILDFIRE_REGION
+        The region WildFire submissions from this endpoint will be sent to for
+        analysis by WildFire. Defaults to the nearest available region.
 
      At most one of these can be specified:
 

@@ -9,13 +9,15 @@ SYNOPSIS
         [--breakglass=JUSTIFICATION] [--clear-vpc-connector]
         [--concurrency=CONCURRENCY] [--container=CONTAINER] [--[no-]cpu-boost]
         [--[no-]cpu-throttling] [--[no-]default-url]
-        [--[no-]deploy-health-check] [--description=DESCRIPTION]
-        [--execution-environment=EXECUTION_ENVIRONMENT] [--gpu-type=GPU_TYPE]
-        [--[no-]gpu-zonal-redundancy] [--[no-]iap]
-        [--ingress=INGRESS; default="all"] [--[no-]invoker-iam-check]
-        [--max=MAX] [--max-instances=MAX_INSTANCES] [--mesh=MESH] [--min=MIN]
-        [--min-instances=MIN_INSTANCES] [--region=REGION]
-        [--remove-containers=[CONTAINER,...]]
+        [--[no-]deploy-health-check] [--description=DESCRIPTION] [--dry-run]
+        [--execution-environment=EXECUTION_ENVIRONMENT]
+        [--functional-type=FUNCTIONAL_TYPE] [--gpu-type=GPU_TYPE]
+        [--[no-]gpu-zonal-redundancy] [--grace-period=GRACE_PERIOD]
+        [--[no-]iap] [--[no-]identity-certificate]
+        [--identity-type=IDENTITY_TYPE] [--ingress=INGRESS; default="all"]
+        [--[no-]invoker-iam-check] [--max=MAX] [--max-instances=MAX_INSTANCES]
+        [--mesh=MESH] [--min=MIN] [--min-instances=MIN_INSTANCES] [--public]
+        [--region=REGION] [--remove-containers=[CONTAINER,...]]
         [--revision-suffix=REVISION_SUFFIX] [--scaling=SCALING]
         [--scaling-concurrency-target=SCALING_CONCURRENCY_TARGET]
         [--scaling-cpu-target=SCALING_CPU_TARGET]
@@ -37,7 +39,7 @@ SYNOPSIS
           --cpu=CPU --depends-on=[CONTAINER,...] --gpu=GPU --image=IMAGE
           --liveness-probe=[KEY=VALUE,...] --memory=MEMORY --port=PORT
           --readiness-probe=[KEY=VALUE,...]
-          --remove-volume-mount=[MOUNT_PATH,...]
+          --remove-volume-mount=[MOUNT_PATH,...] --[no-]sandbox-launcher
           --startup-probe=[KEY=VALUE,...]
           --[no-]use-http2 --workdir=WORKDIR --clear-env-vars
           | --env-vars-file=FILE_PATH | --set-env-vars=[KEY=VALUE,...]
@@ -148,6 +150,10 @@ FLAGS
      --description=DESCRIPTION
         Provides an optional, human-readable description of the service.
 
+     --dry-run
+        If set to true, only validates the configuration. The configuration is
+        not applied.
+
      --execution-environment=EXECUTION_ENVIRONMENT
         Selects the execution environment where the application will run.
         EXECUTION_ENVIRONMENT must be one of:
@@ -157,6 +163,19 @@ FLAGS
          gen2
             Run the application in a second generation execution environment.
 
+     --functional-type=FUNCTIONAL_TYPE
+        Specifies the function of the resource for automatic registration in
+        Agent Registry. Once configured on a resource, this property is
+        immutable and cannot be changed or cleared. FUNCTIONAL_TYPE must be one
+        of:
+
+         agent
+            Registers the resource as an AI agent in Agent Registry. Requires
+            --identity-type=agent-identity.
+         mcp-server
+            Registers the resource as a Model Context Protocol (MCP) server in
+            Agent Registry.
+
      --gpu-type=GPU_TYPE
         The GPU type to use.
 
@@ -164,9 +183,36 @@ FLAGS
         Set GPU zonal redundancy. Use --gpu-zonal-redundancy to enable and
         --no-gpu-zonal-redundancy to disable.
 
+     --grace-period=GRACE_PERIOD
+        The duration between SIGTERM and SIGKILL when shutting down instances.
+        For example, "10s", "5m". If you don't specify a unit, seconds is
+        assumed. For example, "10" is 10 seconds. Specify 0s to skip SIGTERM
+        and force kill immediately. Leave unspecified or specify "default" to
+        revert back to the default value. This feature is in private preview
+        and is only available to allowlisted projects. Contact your account
+        team or support to get your project allowlisted.
+
      --[no-]iap
         Whether to enable IAP for the Service. Use --iap to enable and --no-iap
         to disable.
+
+     --[no-]identity-certificate
+        Enables automatic provisioning of identity certificates from the trust
+        domain into the container environment. These certificates are used to
+        request certificate-bound access tokens for secure service-to-service
+        communication. Use --identity-certificate to enable and
+        --no-identity-certificate to disable.
+
+     --identity-type=IDENTITY_TYPE
+        Configures the type of identity assigned to the resource. IDENTITY_TYPE
+        must be one of:
+
+         agent-identity
+            Assigns a SPIFFE agent identity.
+         service-account
+            Uses a service account.
+         workload-identity
+            Uses a managed identity.
 
      --ingress=INGRESS; default="all"
         Set the ingress traffic sources allowed to call the service. For Cloud
@@ -224,6 +270,10 @@ FLAGS
         --min to set the minimum number of instances across all revisions of
         the Service which may be modified dynamically.
 
+     --public
+        Make the service public by disabling invoker IAM checks and IAP.
+        Equivalent to setting --no-invoker-iam-check and --no-iap.
+
      --region=REGION
         Region in which the resource can be found. Alternatively, set the
         property [run/region].
@@ -253,11 +303,11 @@ FLAGS
 
      --scaling-cpu-target=SCALING_CPU_TARGET
         This represents the CPU utilization target threshold for scaling up new
-        instances. Set any value between 0.1 and 0.95 inclusive. To unset this
+        instances. Set any value between 0.1 and 0.90 inclusive. To unset this
         field, pass the special value "default". To disable this scaling
         factor, pass the value "disabled". Please note that values are rounded
-        at the second decimal place, and that CPU and concurrency scaling
-        cannot both be disabled.
+        at the second decimal place. CPU and concurrency scaling cannot both be
+        disabled.
 
      --service-account=SERVICE_ACCOUNT
         the email address of an IAM service account associated with the
@@ -269,8 +319,8 @@ FLAGS
         --session-affinity to enable and --no-session-affinity to disable.
 
      --[no-]ssh
-        Whether to enable SSH access to the service's container instancesfor
-        inspection and debugging. Use --ssh to enable and --no-ssh to disable.
+        Whether to enable SSH access to the container for inspection and
+        debugging. Use --ssh to enable and --no-ssh to disable.
 
      --tag=TAG
         Traffic tag to assign to the newly created revision.
@@ -460,6 +510,10 @@ FLAGS
      --remove-volume-mount=[MOUNT_PATH,...]
         Removes the volume mounted at the specified path from the current
         container.
+
+     --[no-]sandbox-launcher
+        Set the container as a sandbox supervisor to launch sandboxes. Use
+        --sandbox-launcher to enable and --no-sandbox-launcher to disable.
 
      --startup-probe=[KEY=VALUE,...]
         Comma separated settings for startup probe in the form KEY=VALUE. Each

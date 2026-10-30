@@ -8,8 +8,8 @@ SYNOPSIS
         [--labels=[KEY=VALUE,...]]
         [--confidential-compute-type=CONFIDENTIAL_COMPUTE_TYPE
           --disable-public-ip --enable-ip-forwarding
-          --machine-type=MACHINE_TYPE; default="n1-standard-4"
-          --metadata=[KEY=VALUE,...] --min-cpu-platform=MIN_CPU_PLATFORM
+          --machine-type=MACHINE_TYPE --metadata=[KEY=VALUE,...]
+          --min-cpu-platform=MIN_CPU_PLATFORM
           --service-account-email=SERVICE_ACCOUNT_EMAIL --tags=[TAGS,...]
           --accelerator-core-count=ACCELERATOR_CORE_COUNT
           --accelerator-type=ACCELERATOR_TYPE
@@ -148,7 +148,7 @@ FLAGS
      --enable-ip-forwarding
         If specified, IP forwarding will be enabled for this instance.
 
-     --machine-type=MACHINE_TYPE; default="n1-standard-4"
+     --machine-type=MACHINE_TYPE
         The Compute Engine machine type
         (https://cloud.google.com/sdk/gcloud/reference/compute/machine-types)
         of this instance.
@@ -189,7 +189,7 @@ FLAGS
         NVIDIA_TESLA_P4, NVIDIA_TESLA_T4, NVIDIA_TESLA_A100, NVIDIA_A100_80GB,
         NVIDIA_TESLA_T4_VWS, NVIDIA_TESLA_P100_VWS, NVIDIA_TESLA_P4_VWS,
         NVIDIA_L4, NVIDIA_H100_80GB, NVIDIA_H100_MEGA_80GB, NVIDIA_H200_141GB,
-        NVIDIA_B200.
+        NVIDIA_B200, NVIDIA_RTX6000.
 
      Boot disk configurations.
 
@@ -378,7 +378,7 @@ FLAGS
 
      --nic-type=NIC_TYPE
         Type of the network interface card. NIC_TYPE must be one of:
-        VIRTIGO_NET, GVNIC.
+        VIRTIO_NET, GVNIC.
 
      Subnetwork resource - The name of the subnet that this instance is in.
      Format:
@@ -419,8 +419,14 @@ FLAGS
         key and specify the name of your reservation as its value.
 
      --reservation-type=RESERVATION_TYPE; default="any"
-        Type of the reservation. RESERVATION_TYPE must be one of: none, any,
-        specific.
+        Type of the reservation. RESERVATION_TYPE must be one of:
+
+         any
+            Consume any available, matching reservation.
+         none
+            Do not consume from any reserved capacity.
+         specific
+            Must consume from a specific reservation.
 
      --reservation-values=[VALUES,...]
         The label value of a reservation resource. To target a specific

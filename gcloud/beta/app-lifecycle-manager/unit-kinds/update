@@ -1,5 +1,5 @@
 NAME
-    gcloud beta app-lifecycle-manager unit-kinds update - update a Unit Kind
+    gcloud beta app-lifecycle-manager unit-kinds update - update a unit kind
 
 SYNOPSIS
     gcloud beta app-lifecycle-manager unit-kinds update UNIT_KIND
@@ -26,18 +26,26 @@ SYNOPSIS
           [to=TO],[variable=VARIABLE]] [GCLOUD_WIDE_FLAG ...]
 
 DESCRIPTION
-    (BETA) Update a Unit Kind
+    (BETA) Update an App Lifecycle Manager unit kind.
 
 EXAMPLES
-    To update the Unit Kind, run:
+    To set the default release of the unit kind named my-unit-kind in location
+    us-central1 to my-release, run:
 
-        $ gcloud beta app-lifecycle-manager unit-kinds update
+        $ gcloud beta app-lifecycle-manager unit-kinds update my-unit-kind \
+            --location=us-central1 --default-release=my-release
+
+    To add or update the label env=prod on the unit kind named my-unit-kind and
+    remove its default release, run:
+
+        $ gcloud beta app-lifecycle-manager unit-kinds update my-unit-kind \
+            --location=us-central1 --update-labels=env=prod \
+            --clear-default-release
 
 POSITIONAL ARGUMENTS
-     UnitKind resource - Identifier. The resource name (full URI of the
-     resource) following the standard naming scheme:
-
-         "projects/{project}/locations/{location}/unitKinds/{unitKind}" This represents a Cloud resource. (NOTE) Some attributes are not given arguments in this group but can be set in other ways.
+     UnitKind resource - Unit kind to update. This represents a Cloud resource.
+     (NOTE) Some attributes are not given arguments in this group but can be
+     set in other ways.
 
      To set the project attribute:
       ◆ provide the argument unit_kind on the command line with a fully
@@ -64,11 +72,11 @@ FLAGS
         value for resource location attribute. When the resource's full URI
         path is not provided, location will fallback to this flag value.
 
-     Saas resource - A reference to the Saas that defines the product (managed
-     service) that the producer wants to manage with App Lifecycle Manager.
-     Immutable once set. This represents a Cloud resource. (NOTE) Some
-     attributes are not given arguments in this group but can be set in other
-     ways.
+     Saas resource - SaaS offering that defines the product (managed service)
+     that the service producer manages with App Lifecycle Manager. The SaaS
+     offering cannot be changed after it is set. This represents a Cloud
+     resource. (NOTE) Some attributes are not given arguments in this group but
+     can be set in other ways.
 
      To set the project attribute:
       ◆ provide the argument --saas on the command line with a fully
@@ -87,26 +95,29 @@ FLAGS
         To set the saas attribute:
         ◆ provide the argument --saas on the command line.
 
-     AppParams contains the parameters for creating an AppHub Application.
+     Parameters for creating an App Hub application.
 
      --app-params-group=APP_PARAMS_GROUP
-        Grouping used to construct the name of the AppHub Application. Multiple
-        UnitKinds can specify the same group to use the same Application across
-        their respective units. Corresponds to the app_boundary_id in the ADC
-        composite ApplicationTemplate. Defaults to UnitKind.name
+        Grouping used to construct the name of the App Hub application.
+        Multiple unit kinds can specify the same group to use the same
+        application across their respective units. Corresponds to
+        app_boundary_id in the Application Design Center composite application
+        template. Defaults to the name of the unit kind.
 
      --clear-app-params
         Set unitKind.appParams back to default value.
 
-     Scope of an application.
+     Scope of the application.
 
      --scope-type=SCOPE_TYPE
-        Scope Type. SCOPE_TYPE must be one of:
+        Scope type of the application. Corresponds to scope in the Application
+        Design Center composite application template. Defaults to
+        type-regional. SCOPE_TYPE must be one of:
 
          type-global
-            Global type.
+            Global scope.
          type-regional
-            Regional type.
+            Regional scope.
 
      Update default_release.
 
@@ -117,10 +128,8 @@ FLAGS
 
        Release resource - Set default_release to new value.
 
-       A reference to the Release object to use as default for creating new
-       units of this Unit Kind.
-
-       If not specified, a new unit must explicitly reference which release to
+       Release to use by default when creating new units of this unit kind. If
+       not specified, each new unit must explicitly reference the release to
        use for its creation. This represents a Cloud resource. (NOTE) Some
        attributes are not given arguments in this group but can be set in other
        ways.
@@ -147,15 +156,16 @@ FLAGS
      At most one of these can be specified:
 
        --dependencies=[alias=ALIAS],[unitKind=UNITKIND]
-          Set dependencies to new value. List of other unit kinds that this
-          release will depend on. Dependencies will be automatically
-          provisioned if not found. Maximum 10.
+          Set dependencies to new value. Other unit kinds that this unit kind
+          depends on. Dependencies are automatically provisioned if not found.
+          A maximum of 10 dependencies can be specified. Dependencies cannot be
+          changed after the unit kind is created.
 
            alias
-              An alias for the dependency. Used for input variable mapping.
+              Alias for the dependency, used for input variable mapping.
 
            unitKind
-              The unit kind of the dependency.
+              Unit kind of the dependency.
 
           Shorthand Example:
 
@@ -172,15 +182,16 @@ FLAGS
        Or at least one of these can be specified:
 
          --add-dependencies=[alias=ALIAS],[unitKind=UNITKIND]
-            Add new value to dependencies list. List of other unit kinds that
-            this release will depend on. Dependencies will be automatically
-            provisioned if not found. Maximum 10.
+            Add new value to dependencies list. Other unit kinds that this unit
+            kind depends on. Dependencies are automatically provisioned if not
+            found. A maximum of 10 dependencies can be specified. Dependencies
+            cannot be changed after the unit kind is created.
 
              alias
-                An alias for the dependency. Used for input variable mapping.
+                Alias for the dependency, used for input variable mapping.
 
              unitKind
-                The unit kind of the dependency.
+                Unit kind of the dependency.
 
             Shorthand Example:
 
@@ -200,15 +211,17 @@ FLAGS
               Clear dependencies value and set to empty list.
 
            --remove-dependencies=[alias=ALIAS],[unitKind=UNITKIND]
-              Remove existing value from dependencies list. List of other unit
-              kinds that this release will depend on. Dependencies will be
-              automatically provisioned if not found. Maximum 10.
+              Remove existing value from dependencies list. Other unit kinds
+              that this unit kind depends on. Dependencies are automatically
+              provisioned if not found. A maximum of 10 dependencies can be
+              specified. Dependencies cannot be changed after the unit kind is
+              created.
 
                alias
-                  An alias for the dependency. Used for input variable mapping.
+                  Alias for the dependency, used for input variable mapping.
 
                unitKind
-                  The unit kind of the dependency.
+                  Unit kind of the dependency.
 
               Shorthand Example:
 
@@ -227,37 +240,39 @@ FLAGS
      At most one of these can be specified:
 
        --input-variable-mappings=[from=FROM],[to=TO],[variable=VARIABLE]
-          Set input_variable_mappings to new value. List of inputVariables for
-          this release that will either be retrieved from a dependency's
-          outputVariables, or will be passed on to a dependency's
-          inputVariables. Maximum 100.
+          Set input_variable_mappings to new value. Input variables of this
+          unit kind that are either retrieved from the output variables of a
+          dependency or passed on to the input variables of a dependency. A
+          maximum of 100 mappings can be specified.
 
            from
-              Output variables which will get their values from dependencies.
+              Output variable of a dependency from which the variable gets its
+              value.
 
                dependency
-                  Alias of the dependency that the outputVariable will pass its
-                  value to.
+                  Required, Alias of the dependency.
 
                outputVariable
-                  Name of the outputVariable on the dependency.
+                  Required, Name of the output variable on the dependency.
 
            to
-              Input variables whose values will be passed on to dependencies.
+              Input variable of a dependency to which the value of the variable
+              is passed on.
 
                dependency
-                  Alias of the dependency that the inputVariable will pass its
-                  value to.
+                  Required, Alias of the dependency that the variable passes
+                  its value to.
 
                ignoreForLookup
-                  Tells App Lifecycle Manager if this mapping should be used
-                  during lookup or not.
+                  If true, App Lifecycle Manager does not use the input
+                  variable as a lookup key when looking for an existing
+                  dependency unit.
 
                inputVariable
-                  Name of the inputVariable on the dependency.
+                  Required, Name of the input variable on the dependency.
 
            variable
-              name of the variable.
+              Required, Name of the variable.
 
           Shorthand Example:
 
@@ -274,37 +289,39 @@ FLAGS
        Or at least one of these can be specified:
 
          --add-input-variable-mappings=[from=FROM],[to=TO],[variable=VARIABLE]
-            Add new value to input_variable_mappings list. List of
-            inputVariables for this release that will either be retrieved from
-            a dependency's outputVariables, or will be passed on to a
-            dependency's inputVariables. Maximum 100.
+            Add new value to input_variable_mappings list. Input variables of
+            this unit kind that are either retrieved from the output variables
+            of a dependency or passed on to the input variables of a
+            dependency. A maximum of 100 mappings can be specified.
 
              from
-                Output variables which will get their values from dependencies.
+                Output variable of a dependency from which the variable gets
+                its value.
 
                  dependency
-                    Alias of the dependency that the outputVariable will pass
-                    its value to.
+                    Required, Alias of the dependency.
 
                  outputVariable
-                    Name of the outputVariable on the dependency.
+                    Required, Name of the output variable on the dependency.
 
              to
-                Input variables whose values will be passed on to dependencies.
+                Input variable of a dependency to which the value of the
+                variable is passed on.
 
                  dependency
-                    Alias of the dependency that the inputVariable will pass
+                    Required, Alias of the dependency that the variable passes
                     its value to.
 
                  ignoreForLookup
-                    Tells App Lifecycle Manager if this mapping should be used
-                    during lookup or not.
+                    If true, App Lifecycle Manager does not use the input
+                    variable as a lookup key when looking for an existing
+                    dependency unit.
 
                  inputVariable
-                    Name of the inputVariable on the dependency.
+                    Required, Name of the input variable on the dependency.
 
              variable
-                name of the variable.
+                Required, Name of the variable.
 
             Shorthand Example:
 
@@ -324,39 +341,40 @@ FLAGS
               Clear input_variable_mappings value and set to empty list.
 
            --remove-input-variable-mappings=[from=FROM],[to=TO],[variable=VARIABLE]
-              Remove existing value from input_variable_mappings list. List of
-              inputVariables for this release that will either be retrieved
-              from a dependency's outputVariables, or will be passed on to a
-              dependency's inputVariables. Maximum 100.
+              Remove existing value from input_variable_mappings list. Input
+              variables of this unit kind that are either retrieved from the
+              output variables of a dependency or passed on to the input
+              variables of a dependency. A maximum of 100 mappings can be
+              specified.
 
                from
-                  Output variables which will get their values from
-                  dependencies.
+                  Output variable of a dependency from which the variable gets
+                  its value.
 
                    dependency
-                      Alias of the dependency that the outputVariable will pass
-                      its value to.
+                      Required, Alias of the dependency.
 
                    outputVariable
-                      Name of the outputVariable on the dependency.
+                      Required, Name of the output variable on the dependency.
 
                to
-                  Input variables whose values will be passed on to
-                  dependencies.
+                  Input variable of a dependency to which the value of the
+                  variable is passed on.
 
                    dependency
-                      Alias of the dependency that the inputVariable will pass
-                      its value to.
+                      Required, Alias of the dependency that the variable
+                      passes its value to.
 
                    ignoreForLookup
-                      Tells App Lifecycle Manager if this mapping should be
-                      used during lookup or not.
+                      If true, App Lifecycle Manager does not use the input
+                      variable as a lookup key when looking for an existing
+                      dependency unit.
 
                    inputVariable
-                      Name of the inputVariable on the dependency.
+                      Required, Name of the input variable on the dependency.
 
                variable
-                  name of the variable.
+                  Required, Name of the variable.
 
               Shorthand Example:
 
@@ -375,8 +393,8 @@ FLAGS
      At most one of these can be specified:
 
        --labels=[LABELS,...]
-          Set labels to new value. The labels on the resource, which can be
-          used for categorization. similar to Kubernetes resource labels.
+          Set labels to new value. Labels on the resource, which can be used
+          for categorization, similar to Kubernetes resource labels.
 
            KEY
               Keys must start with a lowercase character and contain only
@@ -401,9 +419,9 @@ FLAGS
        Or at least one of these can be specified:
 
          --update-labels=[UPDATE_LABELS,...]
-            Update labels value or add key value pair. The labels on the
-            resource, which can be used for categorization. similar to
-            Kubernetes resource labels.
+            Update labels value or add key value pair. Labels on the resource,
+            which can be used for categorization, similar to Kubernetes
+            resource labels.
 
              KEY
                 Keys must start with a lowercase character and contain only
@@ -451,36 +469,38 @@ FLAGS
      At most one of these can be specified:
 
        --output-variable-mappings=[from=FROM],[to=TO],[variable=VARIABLE]
-          Set output_variable_mappings to new value. List of outputVariables
-          for this unit kind will be passed to this unit's outputVariables.
-          Maximum 100.
+          Set output_variable_mappings to new value. Output variables of this
+          unit kind that are passed to the output variables of the unit. A
+          maximum of 100 mappings can be specified.
 
            from
-              Output variables which will get their values from dependencies.
+              Output variable of a dependency from which the variable gets its
+              value.
 
                dependency
-                  Alias of the dependency that the outputVariable will pass its
-                  value to.
+                  Required, Alias of the dependency.
 
                outputVariable
-                  Name of the outputVariable on the dependency.
+                  Required, Name of the output variable on the dependency.
 
            to
-              Input variables whose values will be passed on to dependencies.
+              Input variable of a dependency to which the value of the variable
+              is passed on.
 
                dependency
-                  Alias of the dependency that the inputVariable will pass its
-                  value to.
+                  Required, Alias of the dependency that the variable passes
+                  its value to.
 
                ignoreForLookup
-                  Tells App Lifecycle Manager if this mapping should be used
-                  during lookup or not.
+                  If true, App Lifecycle Manager does not use the input
+                  variable as a lookup key when looking for an existing
+                  dependency unit.
 
                inputVariable
-                  Name of the inputVariable on the dependency.
+                  Required, Name of the input variable on the dependency.
 
            variable
-              name of the variable.
+              Required, Name of the variable.
 
           Shorthand Example:
 
@@ -497,36 +517,38 @@ FLAGS
        Or at least one of these can be specified:
 
          --add-output-variable-mappings=[from=FROM],[to=TO],[variable=VARIABLE]
-            Add new value to output_variable_mappings list. List of
-            outputVariables for this unit kind will be passed to this unit's
-            outputVariables. Maximum 100.
+            Add new value to output_variable_mappings list. Output variables of
+            this unit kind that are passed to the output variables of the unit.
+            A maximum of 100 mappings can be specified.
 
              from
-                Output variables which will get their values from dependencies.
+                Output variable of a dependency from which the variable gets
+                its value.
 
                  dependency
-                    Alias of the dependency that the outputVariable will pass
-                    its value to.
+                    Required, Alias of the dependency.
 
                  outputVariable
-                    Name of the outputVariable on the dependency.
+                    Required, Name of the output variable on the dependency.
 
              to
-                Input variables whose values will be passed on to dependencies.
+                Input variable of a dependency to which the value of the
+                variable is passed on.
 
                  dependency
-                    Alias of the dependency that the inputVariable will pass
+                    Required, Alias of the dependency that the variable passes
                     its value to.
 
                  ignoreForLookup
-                    Tells App Lifecycle Manager if this mapping should be used
-                    during lookup or not.
+                    If true, App Lifecycle Manager does not use the input
+                    variable as a lookup key when looking for an existing
+                    dependency unit.
 
                  inputVariable
-                    Name of the inputVariable on the dependency.
+                    Required, Name of the input variable on the dependency.
 
              variable
-                name of the variable.
+                Required, Name of the variable.
 
             Shorthand Example:
 
@@ -546,38 +568,39 @@ FLAGS
               Clear output_variable_mappings value and set to empty list.
 
            --remove-output-variable-mappings=[from=FROM],[to=TO],[variable=VARIABLE]
-              Remove existing value from output_variable_mappings list. List of
-              outputVariables for this unit kind will be passed to this unit's
-              outputVariables. Maximum 100.
+              Remove existing value from output_variable_mappings list. Output
+              variables of this unit kind that are passed to the output
+              variables of the unit. A maximum of 100 mappings can be
+              specified.
 
                from
-                  Output variables which will get their values from
-                  dependencies.
+                  Output variable of a dependency from which the variable gets
+                  its value.
 
                    dependency
-                      Alias of the dependency that the outputVariable will pass
-                      its value to.
+                      Required, Alias of the dependency.
 
                    outputVariable
-                      Name of the outputVariable on the dependency.
+                      Required, Name of the output variable on the dependency.
 
                to
-                  Input variables whose values will be passed on to
-                  dependencies.
+                  Input variable of a dependency to which the value of the
+                  variable is passed on.
 
                    dependency
-                      Alias of the dependency that the inputVariable will pass
-                      its value to.
+                      Required, Alias of the dependency that the variable
+                      passes its value to.
 
                    ignoreForLookup
-                      Tells App Lifecycle Manager if this mapping should be
-                      used during lookup or not.
+                      If true, App Lifecycle Manager does not use the input
+                      variable as a lookup key when looking for an existing
+                      dependency unit.
 
                    inputVariable
-                      Name of the inputVariable on the dependency.
+                      Required, Name of the input variable on the dependency.
 
                variable
-                  name of the variable.
+                  Required, Name of the variable.
 
               Shorthand Example:
 
@@ -601,7 +624,8 @@ GCLOUD WIDE FLAGS
 
 API REFERENCE
     This command uses the saasservicemgmt/v1beta1 API. The full documentation
-    for this API can be found at: https://cloud.google.com/saas-runtime/docs
+    for this API can be found at:
+    https://docs.cloud.google.com/app-lifecycle-manager
 
 NOTES
     This command is currently in beta and might change without notice.

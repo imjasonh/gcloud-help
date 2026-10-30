@@ -28,6 +28,8 @@ SYNOPSIS
           | --system-config-from-file=PATH_TO_FILE | --tags=[TAG,...]
           | --windows-os-version=WINDOWS_OS_VERSION
           | --workload-metadata=WORKLOAD_METADATA
+          | --add-maintenance-exclusion-until-end-of-support
+          | --remove-maintenance-exclusion-until-end-of-support
           | --autoscaled-rollout-policy=[wait-for-drain-duration=WAIT-FOR-DRAIN-DURATION] --enable-blue-green-upgrade --enable-surge-upgrade --max-surge-upgrade=MAX_SURGE_UPGRADE --max-unavailable-upgrade=MAX_UNAVAILABLE_UPGRADE --node-pool-soak-duration=NODE_POOL_SOAK_DURATION --standard-rollout-policy=[batch-node-count=BATCH_NODE_COUNT,
           batch-percent=BATCH_NODE_PERCENTAGE,
           batch-soak-duration=BATCH_SOAK_DURATION,...]
@@ -43,7 +45,7 @@ SYNOPSIS
           | --node-drain-grace-period-seconds=NODE_DRAIN_GRACE_PERIOD_SECONDS
           --node-drain-pdb-timeout-seconds=NODE_DRAIN_PDB_TIMEOUT_SECONDS
           --respect-pdb-during-node-pool-deletion) [--async]
-        [--cluster=CLUSTER]
+        [--cluster=CLUSTER] [--node-config-update-mode=NODE_CONFIG_UPDATE_MODE]
         [--location=LOCATION | --region=REGION | --zone=ZONE, -z ZONE]
         [GCLOUD_WIDE_FLAG ...]
 
@@ -343,7 +345,10 @@ REQUIRED FLAGS
 
        --system-config-from-file=PATH_TO_FILE
           Path of the YAML/JSON file that contains the node configuration,
-          including Linux kernel parameters (sysctls) and kubelet configs.
+          including Linux kernel parameters (sysctls) and kubelet configs. For
+          more information about the configuration options, such as supported
+          machine series and limits, see Customize node system config
+          (https://docs.cloud.google.com/kubernetes-engine/docs/how-to/node-system-config#kubelet-options).
 
           Examples:
 
@@ -372,6 +377,11 @@ REQUIRED FLAGS
                 cgroupMode: 'CGROUP_MODE_V2'
                 nodeKernelModuleLoading:
                   policy: 'ENFORCE_SIGNED_MODULES'
+                nodeVfioConfig:
+                  dmaEntryLimit: 65536
+                diskIoScheduler:
+                  nodeSystemIoScheduler: 'bfq'
+                  nodeAttachedDiskIoScheduler: 'mq-deadline'
 
           List of supported kubelet configs in 'kubeletConfig'.
 
@@ -444,6 +454,10 @@ REQUIRED FLAGS
                                                     between [2, 5].)
             crashLoopBackOff                        specify crashloopbackoff
                                                     thresholds
+            reservedSystemCpus                      string. The list of CPUs
+                                                    reserved for host system
+                                                    services (for example, '0-3'
+                                                    or '0,1').
 
           List of supported keys in memoryManager in 'kubeletConfig'.
 
@@ -768,6 +782,22 @@ REQUIRED FLAGS
                                                         DULES,
                                                         POLICY_UNSPECIFIED
 
+          List of supported keys in 'nodeVfioConfig' under 'linuxConfig'.
+
+            KEY                                         VALUE
+            dmaEntryLimit                               integer between [65535,
+                                                        4194304]
+
+          List of supported keys in 'diskIoScheduler' under 'linuxConfig'.
+
+            KEY                                         VALUE
+            nodeSystemIoScheduler                       string. Supported
+                                                        values: 'mq-deadline',
+                                                        'bfq', 'kyber', 'none'.
+            nodeAttachedDiskIoScheduler                 string. Supported
+                                                        values: 'mq-deadline',
+                                                        'bfq', 'kyber', 'none'.
+
           The upper limit for total allocated hugepage size differs based upon
           machine size.
 
@@ -869,11 +899,13 @@ REQUIRED FLAGS
 
        --windows-os-version=WINDOWS_OS_VERSION
           Specifies the Windows Server Image to use when creating a Windows
-          node pool. Valid variants can be "ltsc2019", "ltsc2022". It means
-          using LTSC2019 server image or LTSC2022 server image. If the node
-          pool doesn't specify a Windows Server Image Os version, then Ltsc2019
-          will be the default one to use. WINDOWS_OS_VERSION must be one of:
-          ltsc2019, ltsc2022.
+          node pool. Valid variants can be "ltsc2019", "ltsc2022", "ltsc2025".
+          It means using LTSC2019 server image, LTSC2022 server image or
+          LTSC2025 server image. If the node pool doesn't specify a Windows
+          Server Image OS version, then the default depends on the node
+          version: Ltsc2019 for node versions before 1.37, and Ltsc2022 for
+          node versions 1.37 and later. WINDOWS_OS_VERSION must be one of:
+          ltsc2019, ltsc2022, ltsc2025.
 
        --workload-metadata=WORKLOAD_METADATA
           Type of metadata server available to pods running in the node pool.
@@ -907,6 +939,16 @@ REQUIRED FLAGS
               process for cluster nodes is being redesigned with significant
               security improvements. This feature is scheduled to be deprecated
               in the future and later removed.
+
+       Or at most one of these can be specified:
+
+         Node pool maintenance exclusions
+
+         --add-maintenance-exclusion-until-end-of-support
+            Add node pool maintenance exclusion until the end of support.
+
+         --remove-maintenance-exclusion-until-end-of-support
+            Remove node pool maintenance exclusion until the end of support.
 
        Or at least one of these can be specified:
 
@@ -1134,6 +1176,17 @@ OPTIONAL FLAGS
      --cluster=CLUSTER
         The name of the cluster. Overrides the default container/cluster
         property value for this command invocation.
+
+     --node-config-update-mode=NODE_CONFIG_UPDATE_MODE
+        Specifies the rollout strategy to apply node pool configuration updates
+        in-place.
+
+        ◆ LIVE_UPDATE_WITHOUT_DRAIN - Node configuration updates are applied
+          in-place on the running VM without VM recreation and without draining
+          workloads/pods.
+
+        NODE_CONFIG_UPDATE_MODE must be (only one value is supported):
+        LIVE_UPDATE_WITHOUT_DRAIN.
 
      At most one of these can be specified:
 

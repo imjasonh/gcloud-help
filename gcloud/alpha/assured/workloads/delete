@@ -4,19 +4,38 @@ NAME
 
 SYNOPSIS
     gcloud alpha assured workloads delete
-        (WORKLOAD : --location=LOCATION --organization=ORGANIZATION)
-        [--etag=ETAG] [GCLOUD_WIDE_FLAG ...]
+        (WORKLOAD : --location=LOCATION --organization=ORGANIZATION) [--async]
+        [--etag=ETAG] [--version=VERSION; default="v1"] [GCLOUD_WIDE_FLAG ...]
 
 DESCRIPTION
     (ALPHA) Delete a given Assured Workloads environment.
 
 EXAMPLES
-    To delete an Assured Workload environment in the us-central1 region,
-    belonging to an organization with ID 123, with workload ID 456 and an etag
-    of 789, run:
+    To delete a V1 Assured Workload using a full resource name:
 
         $ gcloud alpha assured workloads delete \
             organizations/123/locations/us-central1/workloads/456 --etag=789
+
+    To delete a V1 Assured Workload using discrete resource flags:
+
+        $ gcloud alpha assured workloads delete 456 --organization=123 \
+            --location=us-central1 --etag=789
+
+    To delete a V2 Assured Workload using a full resource name:
+
+        $ gcloud alpha assured workloads delete \
+            organizations/123/locations/us-central1/workloads/456 \
+            --version=v2
+
+    To delete a V2 Assured Workload using discrete resource flags:
+
+        $ gcloud alpha assured workloads delete 456 --organization=123 \
+            --location=us-central1 --version=v2
+
+    To delete a V2 Assured Workload asynchronously:
+
+        $ gcloud alpha assured workloads delete 456 --organization=123 \
+            --location=us-central1 --async --version=v2
 
 POSITIONAL ARGUMENTS
      Workload resource - The Assured Workloads environment resource to delete.
@@ -51,9 +70,16 @@ POSITIONAL ARGUMENTS
           ▸ provide the argument --organization on the command line.
 
 FLAGS
+     --async
+        Return immediately, without waiting for the operation in progress to
+        complete.
+
      --etag=ETAG
-        The etag acquired by reading the Assured Workloads environment or AW
-        "resource".
+        The etag acquired by reading the Assured Workloads environment.
+
+     --version=VERSION; default="v1"
+        Assured Workloads API version to use. Options are v1 and v2. Defaults
+        to v1. VERSION must be one of: v1, v2.
 
 GCLOUD WIDE FLAGS
     These flags are available to all commands: --access-token-file, --account,

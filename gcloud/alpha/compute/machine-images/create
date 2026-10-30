@@ -6,11 +6,14 @@ SYNOPSIS
     gcloud alpha compute machine-images create IMAGE
         --source-instance=SOURCE_INSTANCE [--csek-key-file=FILE]
         [--description=DESCRIPTION] [--guest-flush]
+        [--kms-key-service-account=KMS_KEY_SERVICE_ACCOUNT]
         [--no-require-csek-key-create]
         [--resource-manager-tags=[KEY=VALUE,...]]
         [--source-disk-csek-key=[PROPERTY=VALUE,...]]
         [--source-instance-zone=SOURCE_INSTANCE_ZONE]
         [--storage-location=LOCATION]
+        [--exclude-disks=DISK_DEVICE_NAME[,DISK_DEVICE_NAME],[...]
+          | --include-disks=DISK_DEVICE_NAME[,DISK_DEVICE_NAME],[...]]
         [--kms-key=KMS_KEY : --kms-keyring=KMS_KEYRING
           --kms-location=KMS_LOCATION --kms-project=KMS_PROJECT]
         [GCLOUD_WIDE_FLAG ...]
@@ -35,13 +38,14 @@ REQUIRED FLAGS
 
 OPTIONAL FLAGS
      --csek-key-file=FILE
-        Path to a Customer-Supplied Encryption Key (CSEK) key file that maps
-        Compute Engine machine images to user managed keys to be used when
-        creating, mounting, or taking snapshots of disks.
+        (DEPRECATED) Path to a Customer-Supplied Encryption Key (CSEK) key file
+        that maps Compute Engine machine images to user managed keys to be used
+        when creating, mounting, or taking snapshots of disks.
 
-        If you pass - as value of the flag, the CSEK is read from stdin. See
-        https://cloud.google.com/compute/docs/disks/customer-supplied-encryption
-        for more details.
+            If you pass `-` as value of the flag, the CSEK is read from stdin.
+            See https://cloud.google.com/compute/docs/disks/customer-supplied-encryption for more details.
+
+        The --csek-key-file flag is deprecated.
 
      --description=DESCRIPTION
         Specifies a text description of the machine image.
@@ -50,33 +54,40 @@ OPTIONAL FLAGS
         Create an application-consistent machine image by informing the OS to
         prepare for the snapshot process.
 
+     --kms-key-service-account=KMS_KEY_SERVICE_ACCOUNT
+        Service account being used for the encryption request for the given KMS
+        key.
+
      --require-csek-key-create
-        Refuse to create machine images not protected by a user managed key in
-        the key file when --csek-key-file is given. This behavior is enabled by
-        default to prevent incorrect gcloud invocations from accidentally
-        creating machine images with no user managed key. Disabling the check
-        allows creation of some machine images without a matching
-        Customer-Supplied Encryption Key in the supplied --csek-key-file. See
+        (DEPRECATED) Refuse to create machine images not protected by a user
+        managed key in the key file when --csek-key-file is given. This
+        behavior is enabled by default to prevent incorrect gcloud invocations
+        from accidentally creating machine images with no user managed key.
+        Disabling the check allows creation of some machine images without a
+        matching Customer-Supplied Encryption Key in the supplied
+        --csek-key-file. See
         https://cloud.google.com/compute/docs/disks/customer-supplied-encryption
-        for more details. Enabled by default, use --no-require-csek-key-create
-        to disable.
+        for more details.
+
+        The --require-csek-key-create flag is deprecated. Enabled by default,
+        use --no-require-csek-key-create to disable.
 
      --resource-manager-tags=[KEY=VALUE,...]
         A comma-separated list of Resource Manager tags to apply to the machine
         image.
 
      --source-disk-csek-key=[PROPERTY=VALUE,...]
-        Customer-supplied encryption key of the disk attached to the source
-        instance. Required if the source disk is protected by a
+        (DEPRECATED) Customer-supplied encryption key of the disk attached to
+        the source instance. Required if the source disk is protected by a
         customer-supplied encryption key. This flag can be repeated to specify
         multiple attached disks.
 
-         disk
-            URL of the disk attached to the source instance. This can be a full
-            or valid partial URL
+            *disk*::: URL of the disk attached to the source instance.
+            This can be a full or   valid partial URL
 
-         csek-key-file
-            path to customer-supplied encryption key.
+            *csek-key-file*::: path to customer-supplied encryption key.
+
+        The --source-disk-csek-key flag is deprecated.
 
      --source-instance-zone=SOURCE_INSTANCE_ZONE
         Zone of the instance to operate on. If not specified and the
@@ -103,6 +114,20 @@ OPTIONAL FLAGS
         Google Cloud Storage location, either regional or multi-regional, where
         machine image's content is to be stored. If absent, a nearby regional
         or multi-regional location is chosen automatically.
+
+     At most one of these can be specified:
+
+       --exclude-disks=DISK_DEVICE_NAME[,DISK_DEVICE_NAME],[...]
+          Specifies a filter for disks to be excluded from the machine image.
+          The filter is a comma-separated list of disk device names. Excluding
+          the boot disk device name is not permitted. Cannot be used in
+          conjunction with --include-disks.
+
+       --include-disks=DISK_DEVICE_NAME[,DISK_DEVICE_NAME],[...]
+          Specifies a filter for disks to be included in the machine image. The
+          filter is a comma-separated list of disk device names and must always
+          include the boot disk's device name. Cannot be used in conjunction
+          with --exclude-disks.
 
      Key resource - The Cloud KMS (Key Management Service) cryptokey that will
      be used to protect the machine image. The 'Compute Engine Service Agent'

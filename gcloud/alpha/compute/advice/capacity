@@ -6,7 +6,8 @@ SYNOPSIS
     gcloud alpha compute advice capacity
         --provisioning-model=PROVISIONING_MODEL --size=SIZE
         --target-distribution-shape=TARGET_DISTRIBUTION_SHAPE
-        (--instance-selection=INSTANCE_SELECTION
+        (--instance-flexibility-policy=[INSTANCE_FLEXIBILITY_POLICY,...]
+          | --instance-selection=INSTANCE_SELECTION
           --instance-selection-machine-types=[MACHINE_TYPE,...])
         [--accelerator-topology=ACCELERATOR_TOPOLOGY]
         [--max-run-duration=MAX_RUN_DURATION] [--region=REGION]
@@ -93,15 +94,26 @@ REQUIRED FLAGS
 
      Specifies the machine types for which advice is being sought.
 
-     At least one of these must be specified:
+     Exactly one of these must be specified:
 
-       --instance-selection=INSTANCE_SELECTION
-          Named selection of machine types. For example,
-          --instance-selection="name=instance-selection-1,machine-type=e2-standard-8,machine-type=t2d-standard-8".
+       --instance-flexibility-policy=[INSTANCE_FLEXIBILITY_POLICY,...]
+          Specifies the instance flexibility policy. This policy lets you
+          define one or more named selections of machine types for which
+          capacity advice is sought. Within each selection, you can list your
+          preferred machine types, assign an optional rank to indicate priority
+          (lower rank values are considered higher priority), and specify
+          additional instance properties, such as minimum CPU platform and disk
+          configurations.
 
-       --instance-selection-machine-types=[MACHINE_TYPE,...]
-          Specifies a comma-separated list of preferred machine types for
-          creating virtual machines.
+       Or at least one of these can be specified:
+
+         --instance-selection=INSTANCE_SELECTION
+            Named selection of machine types. For example,
+            --instance-selection="name=instance-selection-1,machine-type=e2-standard-8,machine-type=t2d-standard-8".
+
+         --instance-selection-machine-types=[MACHINE_TYPE,...]
+            Specifies a comma-separated list of preferred machine types for
+            creating virtual machines.
 
 OPTIONAL FLAGS
      --accelerator-topology=ACCELERATOR_TOPOLOGY
@@ -155,5 +167,9 @@ NOTES
     This command is currently in alpha and might change without notice. If this
     command fails with API permission errors despite specifying the correct
     project, you might be trying to access an API with an invitation-only early
-    access allowlist.
+    access allowlist. These variants are also available:
+
+        $ gcloud compute advice capacity
+
+        $ gcloud beta compute advice capacity
 

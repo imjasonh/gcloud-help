@@ -3,11 +3,11 @@ NAME
         Lustre instance
 
 SYNOPSIS
-    gcloud lustre instances update (INSTANCE : --location=LOCATION) [--async]
+    gcloud lustre instances update INSTANCE [--async]
         [--capacity-gib=CAPACITY_GIB] [--description=DESCRIPTION]
-        [--[no-]gke-support-enabled]
+        [--[no-]gke-support-enabled] [--location=LOCATION]
         [--per-unit-storage-throughput=PER_UNIT_STORAGE_THROUGHPUT]
-        [--placement-policy=PLACEMENT_POLICY] [--request-id=REQUEST_ID]
+        [--request-id=REQUEST_ID] [--target-version=TARGET_VERSION]
         [--clear- --default-squash-gid=DEFAULT_SQUASH_GID
           --default-squash-mode=DEFAULT_SQUASH_MODE
           --default-squash-uid=DEFAULT_SQUASH_UID
@@ -33,7 +33,9 @@ SYNOPSIS
           [startTime=STARTTIME]]
         [--labels=[LABELS,...]
           | --update-labels=[UPDATE_LABELS,...] --clear-labels
-          | --remove-labels=REMOVE_LABELS] [GCLOUD_WIDE_FLAG ...]
+          | --remove-labels=REMOVE_LABELS]
+        [--region=REGION --clear-placement-policy
+          | --placement-policy=PLACEMENT_POLICY] [GCLOUD_WIDE_FLAG ...]
 
 DESCRIPTION
     Updates the parameters of a single Managed Lustre instance.
@@ -46,16 +48,20 @@ EXAMPLES
             --location=us-central1-a --description="<updated description>"
 
 POSITIONAL ARGUMENTS
-     Instance resource - Identifier. The name of the instance. The arguments in
-     this group can be used to specify the attributes of this resource. (NOTE)
-     Some attributes are not given arguments in this group but can be set in
-     other ways.
+     Instance resource - Identifier. The name of the instance. This represents
+     a Cloud resource. (NOTE) Some attributes are not given arguments in this
+     group but can be set in other ways.
 
      To set the project attribute:
       ◆ provide the argument instance on the command line with a fully
         specified name;
       ◆ provide the argument --project on the command line;
       ◆ set the property core/project.
+
+     To set the location attribute:
+      ◆ provide the argument instance on the command line with a fully
+        specified name;
+      ◆ provide the argument --location on the command line.
 
      This must be specified.
 
@@ -65,17 +71,6 @@ POSITIONAL ARGUMENTS
           To set the instance attribute:
           ▸ provide the argument instance on the command line.
 
-          This positional argument must be specified if any of the other
-          arguments in this group are specified.
-
-       --location=LOCATION
-          The location id of the instance resource.
-
-          To set the location attribute:
-          ▸ provide the argument instance on the command line with a fully
-            specified name;
-          ▸ provide the argument --location on the command line.
-
 FLAGS
      --async
         Return immediately, without waiting for the operation in progress to
@@ -83,9 +78,8 @@ FLAGS
 
      --capacity-gib=CAPACITY_GIB
         The storage capacity of the instance in gibibytes (GiB). Allowed values
-        are from 9000 to 7632000, depending on the perUnitStorageThroughput.
-        See Performance tiers and maximum storage capacities
-        (https://cloud.google.com/managed-lustre/docs/create-instance#performance-tiers)
+        depend on the per_unit_storage_throughput. See Performance tiers
+        (https://docs.cloud.google.com/managed-lustre/docs/performance-tiers)
         for specific minimums, maximums, and step sizes for each performance
         tier.
 
@@ -93,23 +87,24 @@ FLAGS
         A user-readable description of the instance.
 
      --[no-]gke-support-enabled
-        Indicates whether you want to enable support for GKE clients. By
-        default, GKE clients are not supported. Deprecated. No longer required
-        for GKE instance creation. Use --gke-support-enabled to enable and
+        Deprecated: No longer required for GKE instance creation. Indicates
+        whether you want to enable support for GKE clients. By default, GKE
+        clients are not supported. Use --gke-support-enabled to enable and
         --no-gke-support-enabled to disable.
 
+     --location=LOCATION
+        For resources [instance, placement-policy], provides fallback value for
+        resource location attribute. When the resource's full URI path is not
+        provided, location will fallback to this flag value.
+
      --per-unit-storage-throughput=PER_UNIT_STORAGE_THROUGHPUT
-        The throughput of the instance in MBps per TiB. Valid values are 125,
-        250, 500, 1000. See Performance tiers and maximum storage capacities
-        (https://cloud.google.com/managed-lustre/docs/create-instance#performance-tiers)
+        The throughput of the instance in MBps per TiB. Valid values are 0,
+        125, 250, 500, 1000. See Performance tiers
+        (https://docs.cloud.google.com/managed-lustre/docs/performance-tiers)
         for more information.
 
         If the instance is using the Dynamic tier, this field must not be set
         or must be set to zero.
-
-     --placement-policy=PLACEMENT_POLICY
-        The placement policy name for the instance in the format of
-        projects/{project}/locations/{location}/resourcePolicies/{resource_policy}
 
      --request-id=REQUEST_ID
         An optional request ID to identify requests. Specify a unique request
@@ -125,6 +120,12 @@ FLAGS
 
         The request ID must be a valid UUID with the exception that zero UUID
         is not supported (00000000-0000-0000-0000-000000000000).
+
+     Arguments for the target version.
+
+     --target-version=TARGET_VERSION
+        The target version for the instance. To trigger an upgrade, specify a
+        version listed in available_version, or latest for the newest version.
 
      IP-based access rules for the Managed Lustre instance. These options
      define the root user squash configuration.
@@ -145,34 +146,23 @@ FLAGS
          no-squash
             Squash is disabled.
 
-            If set inside an
-            [AccessRule][google.cloud.lustre.v1.AccessRulesOptions.AccessRule],
-            root users matching the [ip_ranges][AccessRule.ip_ranges] are not
-            squashed.
+            If set inside an AccessRule, root users matching the
+            ip_address_ranges are not squashed.
 
-            If set as the
-            [default_squash_mode][google.cloud.lustre.v1.AccessRulesOptions.default_squash_mode],
-            root squash is disabled for this instance.
+            If set as the default_squash_mode, root squash is disabled for this
+            instance.
 
             If the default squash mode is NO_SQUASH, do not set the
-            [default_squash_uid][google.cloud.lustre.v1.AccessRulesOptions.default_squash_uid]
-            or
-            [default_squash_gid][google.cloud.lustre.v1.AccessRulesOptions.default_squash_gid],
-            or an invalid argument error is returned.
+            default_squash_uid or default_squash_gid, or an invalid argument
+            error is returned.
          root-squash
             Root user squash is enabled.
 
-            Not supported inside an
-            [AccessRule][google.cloud.lustre.v1.AccessRulesOptions.AccessRule].
+            Not supported inside an AccessRule.
 
-            If set as the
-            [default_squash_mode][google.cloud.lustre.v1.AccessRulesOptions.default_squash_mode],
-            root users not matching any of the
-            [access_rules][google.cloud.lustre.v1.AccessRulesOptions.access_rules]
-            are squashed to the
-            [default_squash_uid][google.cloud.lustre.v1.AccessRulesOptions.default_squash_uid]
-            and
-            [default_squash_gid][google.cloud.lustre.v1.AccessRulesOptions.default_squash_gid].
+            If set as the default_squash_mode, root users not matching any of
+            the access_rules are squashed to the default_squash_uid and
+            default_squash_gid.
 
      --default-squash-uid=DEFAULT_SQUASH_UID
         The user squash UID for the default access rule. This user squash UID
@@ -194,7 +184,7 @@ FLAGS
 
            name
               The name of the access rule policy group. Must be 16 characters
-              or less and include only alphanumeric characters or ''.
+              or less and include only alphanumeric characters or underscores.
 
            squashMode
               Squash mode for the access rule.
@@ -224,7 +214,8 @@ FLAGS
 
              name
                 The name of the access rule policy group. Must be 16 characters
-                or less and include only alphanumeric characters or ''.
+                or less and include only alphanumeric characters or
+                underscores.
 
              squashMode
                 Squash mode for the access rule.
@@ -258,7 +249,7 @@ FLAGS
                name
                   The name of the access rule policy group. Must be 16
                   characters or less and include only alphanumeric characters
-                  or ''.
+                  or underscores.
 
                squashMode
                   Squash mode for the access rule.
@@ -728,6 +719,58 @@ FLAGS
               File Example:
 
                   --remove-labels=path_to_file.(yaml|json)
+
+     All arguments needed to update placement_policy.
+
+     --region=REGION
+        The region id of the resourcePolicy resource.
+
+        To set the region attribute:
+        ◆ provide the argument --current on the command line with a fully
+          specified name;
+        ◆ provide the argument --region on the command line. Must be
+          specified for resource of type
+          [lustre.projects.regions.resourcePolicies].
+
+     Update placement_policy.
+
+     At most one of these can be specified:
+
+       --clear-placement-policy
+          Clear placement_policy value and set to null.
+
+       ResourcePolicy resource - Set placement_policy to new value.
+
+       The placement policy name for the instance in the format of
+       projects/{project}/locations/{location}/resourcePolicies/{resource_policy}
+       This represents a Cloud resource. (NOTE) Some attributes are not given
+       arguments in this group but can be set in other ways.
+
+       To set the project attribute:
+        ▸ provide the argument --placement-policy on the command line with a
+          fully specified name;
+        ▸ provide the argument --project on the command line;
+        ▸ set the property core/project.
+
+       To set the location attribute:
+        ▸ provide the argument --placement-policy on the command line with a
+          fully specified name;
+        ▸ provide the argument --location on the command line.
+
+       To set the region attribute:
+        ▸ provide the argument --placement-policy on the command line with a
+          fully specified name;
+        ▸ provide the argument --region on the command line. This resource
+          can be one of the following types:
+          [lustre.projects.locations.resourcePolicies,
+          lustre.projects.regions.resourcePolicies].
+
+       --placement-policy=PLACEMENT_POLICY
+          ID of the resourcePolicy or fully qualified identifier for the
+          resourcePolicy.
+
+          To set the resource_policy attribute:
+          ▸ provide the argument --placement-policy on the command line.
 
 GCLOUD WIDE FLAGS
     These flags are available to all commands: --access-token-file, --account,

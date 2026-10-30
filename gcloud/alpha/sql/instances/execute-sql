@@ -5,22 +5,33 @@ NAME
 SYNOPSIS
     gcloud alpha sql instances execute-sql INSTANCE --sql=SQL
         [--database=DATABASE, -d DATABASE]
-        [--partial_result_mode=PARTIAL_RESULT_MODE] [--row_limit=ROW_LIMIT]
-        [GCLOUD_WIDE_FLAG ...]
+        [--partial-result-mode=PARTIAL_RESULT_MODE]
+        [--password-secret-version=PASSWORD_SECRET_VERSION]
+        [--row-limit=ROW_LIMIT] [--user=USER] [GCLOUD_WIDE_FLAG ...]
 
 DESCRIPTION
-    (ALPHA) Executes a statement on a Cloud SQL instance. It will use the
-    credentials of the specified Google Cloud account to connect to the
-    instance, so an IAM user with the same name must exist in the instance.
-    WARNING: The requests and responses might transit through intermediate
-    locations between your client and the location of the target instance.
+    (ALPHA) Executes a statement on a Cloud SQL instance. Before executing
+    statements, follow Cloud SQL Data API's instructions to configure your
+    database user and permissions. Note: The requests and responses might
+    transit through intermediate locations between your client and the location
+    of the target instance.
 
 EXAMPLES
-    To execute a statement on a Cloud SQL instance, run:
+    To execute a statement on a Cloud SQL instance using IAM database
+    authentication, run:
 
         $ gcloud alpha sql instances execute-sql my-instance-name \
             --sql="ALTER TABLE employees RENAME TO personnel;" \
             --database=my-db
+
+    To execute a statement on a Cloud SQL instance using password
+    authentication, run:
+
+        $ gcloud alpha sql instances execute-sql my-instance-name \
+            --sql="ALTER TABLE employees RENAME TO personnel;" \
+            --database=my-db --user=my-user \
+            --password-secret-version=projects/my-project/locations/\
+        secret-location/secrets/my-secret/versions/latest
 
 POSITIONAL ARGUMENTS
      INSTANCE
@@ -36,7 +47,7 @@ OPTIONAL FLAGS
      --database=DATABASE, -d DATABASE
         Database on which the statement is executed.
 
-     --partial_result_mode=PARTIAL_RESULT_MODE
+     --partial-result-mode=PARTIAL_RESULT_MODE
         Controls how the API responds when the SQL execution result is
         incomplete due to size limit or other reasons. The default mode is to
         return an error instead of returning a partial result.
@@ -53,8 +64,22 @@ OPTIONAL FLAGS
             Unspecified mode, effectively the same as
             <code>FAIL_PARTIAL_RESULT</code>.
 
-     --row_limit=ROW_LIMIT
+     --password-secret-version=PASSWORD_SECRET_VERSION
+        The resource name of the Secret Manager secret holding the password for
+        the database user. The secret should be created using the regional
+        endpoint and stored in the same region as the Cloud SQL instance. The
+        expected resource name format is
+        <code>projects/{project}/locations/{location}/secrets/{secret}/versions/{secret_version}</code>.
+        Used together with <code>--user</code>. If not specified, IAM database
+        authentication is used.
+
+     --row-limit=ROW_LIMIT
         Maximum number of rows to return. The default is unlimited.
+
+     --user=USER
+        The database user to authenticate as. Used together with
+        <code>--password-secret-version</code>. If not specified, IAM database
+        authentication is used.
 
 GCLOUD WIDE FLAGS
     These flags are available to all commands: --access-token-file, --account,

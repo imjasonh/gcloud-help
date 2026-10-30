@@ -7,7 +7,7 @@ SYNOPSIS
         --unit-kind=UNIT_KIND [--annotations=[ANNOTATIONS,...]]
         [--labels=[LABELS,...]] [--location=LOCATION]
         [--obsolete-flags=[OBSOLETE_FLAGS,...]]
-        [--all-flags | --flag-sets=[FLAG_SETS,...]
+        [--all-flags | --flag-sets=[FLAG_SETS,...] | --flags=[FLAGS,...]
           | --revisions=[REVISIONS,...]] [GCLOUD_WIDE_FLAG ...]
 
 DESCRIPTION
@@ -16,6 +16,12 @@ DESCRIPTION
     the immutable input for a Rollout.
 
 EXAMPLES
+    To create a Flag Release for specific flags, run:
+
+        $ gcloud beta app-lifecycle-manager flags releases create \
+          my-release --unit-kind=my-unit-kind --flags=flag-1,flag-2 \
+          --location=global
+
     To create a targeted Flag Release for specific flag revisions, run:
 
         $ gcloud beta app-lifecycle-manager flags releases create \
@@ -129,10 +135,10 @@ OPTIONAL FLAGS
             --labels=path_to_file.(yaml|json)
 
      --location=LOCATION
-        For resources [flag_release, obsolete-flags, revisions, unit-kind],
-        provides fallback value for resource location attribute. When the
-        resource's full URI path is not provided, location will fallback to
-        this flag value.
+        For resources [flag_release, flags, obsolete-flags, revisions,
+        unit-kind], provides fallback value for resource location attribute.
+        When the resource's full URI path is not provided, location will
+        fallback to this flag value.
 
      Flag resource - Flags (IDs) to be removed from the given UnitKind and all
      the related Units. If Flag (ID) is provided here, its Flag Revisions will
@@ -172,6 +178,29 @@ OPTIONAL FLAGS
 
        Or at least one of these can be specified:
 
+         Flag resource - Flags (IDs) to be rolled out. This represents a Cloud
+         resource. (NOTE) Some attributes are not given arguments in this group
+         but can be set in other ways.
+
+         To set the project attribute:
+          ▫ provide the argument --flags on the command line with a fully
+            specified name;
+          ▫ provide the argument --project on the command line;
+          ▫ set the property core/project.
+
+         To set the location attribute:
+          ▫ provide the argument --flags on the command line with a fully
+            specified name;
+          ▫ provide the argument --location on the command line.
+
+         --flags=[FLAGS,...]
+            IDs of the flags or fully qualified identifiers for the flags.
+
+            To set the flag attribute:
+            ▫ provide the argument --flags on the command line.
+
+       Or at least one of these can be specified:
+
          FlagRevision resource - Flag Revisions (IDs) to be rolled out. This
          represents a Cloud resource. (NOTE) Some attributes are not given
          arguments in this group but can be set in other ways.
@@ -204,7 +233,8 @@ GCLOUD WIDE FLAGS
 
 API REFERENCE
     This command uses the saasservicemgmt/v1beta1 API. The full documentation
-    for this API can be found at: https://cloud.google.com/saas-runtime/docs
+    for this API can be found at:
+    https://docs.cloud.google.com/app-lifecycle-manager
 
 NOTES
     This command is currently in beta and might change without notice.

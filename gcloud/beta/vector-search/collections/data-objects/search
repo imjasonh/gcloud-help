@@ -17,8 +17,9 @@ SYNOPSIS
         [--output-data-fields=[DATA_OUTPUT_FIELD,...]
           --output-metadata-fields=[METADATA_OUTPUT_FIELD,...]
           --output-vector-fields=[VECTOR_OUTPUT_FIELD,...]]
-        [--use-knn | [--use-index=INDEX
-          : --dense-scann-initial-candidate-count=CANDIDATE_COUNT
+        [--use-knn
+          | [--use-index=INDEX : --dense-scann-target-recall=TARGET_RECALL
+          | --dense-scann-initial-candidate-count=CANDIDATE_COUNT
           --dense-scann-search-leaves-pct=PERCENTAGE]] [GCLOUD_WIDE_FLAG ...]
 
 DESCRIPTION
@@ -59,6 +60,16 @@ EXAMPLES
             --collection=my-collection --location=us-central1 \
             --vector-search-field="genre_embedding" \
             --vector-from-file="vector.json" --use-knn --top-k=7
+
+    To search data objects from collection my-collection in location
+    us-central1 using vector search with an index hint and a target recall of
+    0.95, run:
+
+        $ gcloud beta vector-search collections data-objects search \
+            --collection=my-collection --location=us-central1 \
+            --vector-search-field="genre_embedding" \
+            --vector-from-file="vector.json" --use-index="my-index" \
+            --dense-scann-target-recall=0.95
 
 REQUIRED FLAGS
      --collection=COLLECTION
@@ -214,12 +225,26 @@ OPTIONAL FLAGS
             This flag argument must be specified if any of the other arguments
             in this group are specified.
 
-         --dense-scann-initial-candidate-count=CANDIDATE_COUNT
-            The number of initial candidates for dense ScaNN.
+         Dense ScaNN Tuning
 
-         --dense-scann-search-leaves-pct=PERCENTAGE
-            The percentage of leaves to search for dense ScaNN, in the range
-            [0, 100].
+         At most one of these can be specified:
+
+           --dense-scann-target-recall=TARGET_RECALL
+              Optional advanced tuning parameter: the query-time target recall
+              for dense ScaNN search, a value in [0, 1]. Cannot be combined
+              with --dense-scann-search-leaves-pct or
+              --dense-scann-initial-candidate-count.
+
+           Or at least one of these can be specified:
+
+             Low-level Dense ScaNN Overrides
+
+             --dense-scann-initial-candidate-count=CANDIDATE_COUNT
+                The number of initial candidates for dense ScaNN.
+
+             --dense-scann-search-leaves-pct=PERCENTAGE
+                The percentage of leaves to search for dense ScaNN, in the
+                range [0, 100].
 
 GCLOUD WIDE FLAGS
     These flags are available to all commands: --access-token-file, --account,

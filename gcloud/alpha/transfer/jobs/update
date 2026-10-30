@@ -18,17 +18,19 @@ SYNOPSIS
         [--clear-schedule --schedule-starts=SCHEDULE_STARTS
           --schedule-repeats-every=SCHEDULE_REPEATS_EVERY
           --schedule-repeats-until=SCHEDULE_REPEATS_UNTIL]
-        [--clear-include-prefixes --clear-exclude-prefixes
+        [--clear-include-prefixes --clear-exclude-prefixes --clear-match-glob
           --clear-include-modified-before-absolute
           --clear-include-modified-after-absolute
           --clear-include-modified-before-relative
           --clear-include-modified-after-relative
+          --clear-include-storage-classes
           --include-prefixes=[INCLUDED_PREFIXES,...]
-          --exclude-prefixes=[EXCLUDED_PREFIXES,...]
+          --exclude-prefixes=[EXCLUDED_PREFIXES,...] --match-glob=MATCH_GLOB
           --include-modified-before-absolute=INCLUDE_MODIFIED_BEFORE_ABSOLUTE
           --include-modified-after-absolute=INCLUDE_MODIFIED_AFTER_ABSOLUTE
           --include-modified-before-relative=INCLUDE_MODIFIED_BEFORE_RELATIVE
-          --include-modified-after-relative=INCLUDE_MODIFIED_AFTER_RELATIVE]
+          --include-modified-after-relative=INCLUDE_MODIFIED_AFTER_RELATIVE
+          --include-storage-classes=[INCLUDED_STORAGE_CLASSES,...]]
         [--clear-delete-from --clear-preserve-metadata
           --clear-custom-storage-class --overwrite-when=OVERWRITE_WHEN
           --delete-from=DELETE_FROM --preserve-metadata=[METADATA_FIELDS,...]
@@ -192,36 +194,37 @@ FLAGS
 
      EVENT STREAM
 
-     Configure an event stream to transfer data whenever it is added or changed
-     at your source, enabling you to act on the data in near real time. This
-     event-driven transfer execution mode is available for transfers from
-     Google Cloud Storage and Amazon S3. For formatting information, see
-     https://cloud.google.com/sdk/gcloud/reference/topic/datetimes.
+     Configure an event-driven transfer to transfer data whenever it is added
+     or changed at your source. Event-driven transfers are available from
+     Google Cloud Storage, Amazon S3, and Azure Blob Storage sources. For more
+     information, see
+     https://docs.cloud.google.com/storage-transfer/docs/event-driven-transfers.
 
      --event-stream-name=EVENT_STREAM_NAME
-        Specify an event stream that Storage Transfer Service can use to listen
-        for when objects are created or updated. For Google Cloud Storage
-        sources, specify a Cloud Pub/Sub subscription, using format
-        "projects/yourproject/subscriptions/yoursubscription". For Amazon S3
-        sources, specify the Amazon Resource Name (ARN) of an Amazon Simple
-        Queue Service (SQS) queue using format
-        "arn:aws:sqs:region:account_id:queue_name".
+        Specify the event stream used to listen for object creations and
+        updates. Supported formats by source are:
+        ◆ Cloud Storage: A Cloud Pub/Sub subscription
+          (projects/project_id/subscriptions/subscription_id).
+        ◆ Amazon S3: An Amazon SQS queue ARN
+          (arn:aws:sqs:region:account_id:queue_name).
+        ◆ Azure Storage: An Azure Event Grid topic
+          (azure_storage_account.queue.core.windows.net/queue_name).
 
      --event-stream-starts=EVENT_STREAM_STARTS
-        Set when to start listening for events UTC using the
+        When to start listening for events, in UTC using the
         %Y-%m-%dT%H:%M:%S%z datetime format (e.g., 2020-04-12T06:42:12+04:00).
-        If not set, the job will start running and listening for events upon
-        the successful submission of the create job command.
+        If not set, the job starts running and listening for events upon the
+        successful submission of the create job command.
 
      --event-stream-expires=EVENT_STREAM_EXPIRES
-        Set when to stop listening for events UTC using the %Y-%m-%dT%H:%M:%S%z
+        When to stop listening for events, in UTC using the %Y-%m-%dT%H:%M:%S%z
         datetime format (e.g., 2020-04-12T06:42:12+04:00). If not set, the job
-        will continue running and listening for events indefinitely.
+        continues running and listening for events indefinitely.
 
      --clear-event-stream
         Remove the job's entire event stream configuration by clearing all
-        scheduling all event stream flags. The job will no longer listen for
-        events unless a new configuratin is specified.
+        event stream flags. The job will no longer listen for events unless a
+        new configuration is specified.
 
      SCHEDULE
 
@@ -271,6 +274,9 @@ FLAGS
         Remove the list of object prefixes to exclude from the object
         conditions.
 
+     --clear-match-glob
+        Remove the glob pattern from the object conditions.
+
      --clear-include-modified-before-absolute
         Remove the maximum modification datetime from the object conditions.
 
@@ -285,6 +291,9 @@ FLAGS
         Remove the minimum duration since modification from the object
         conditions.
 
+     --clear-include-storage-classes
+        Remove the storage class filter from the object conditions.
+
      --include-prefixes=[INCLUDED_PREFIXES,...]
         Include only objects that start with the specified prefix(es). Separate
         multiple prefixes with commas, omitting spaces after the commas (e.g.,
@@ -294,6 +303,11 @@ FLAGS
         Exclude any objects that start with the prefix(es) entered. Separate
         multiple prefixes with commas, omitting spaces after the commas (e.g.,
         --exclude-prefixes=foo,bar).
+
+     --match-glob=MATCH_GLOB
+        Include only objects that match the specified glob pattern. For more
+        information about glob patterns, see
+        https://docs.cloud.google.com/storage-transfer/docs/filter-by-glob-pattern
 
      --include-modified-before-absolute=INCLUDE_MODIFIED_BEFORE_ABSOLUTE
         Include objects last modified before an absolute date/time. Ex. by
@@ -320,6 +334,15 @@ FLAGS
         objects last modified less than 10 days before its start time. Use the
         absolute duration format (ex. 1m for 1 month; 1h30m for 1 hour 30
         minutes).
+
+     --include-storage-classes=[INCLUDED_STORAGE_CLASSES,...]
+        Include only objects belonging to the specified Amazon S3 Storage
+        classes. Objects in other storage classes are skipped. Separate
+        multiple classes with commas, omitting spaces E.g.,
+        --include-storage-classes=STANDARD,GLACIER. See Filter source objects
+        by storage class
+        (https://cloud.google.com/storage-transfer/docs/filtering-objects#filter-storage-class)
+        for more information.
 
      TRANSFER OPTIONS
 
@@ -387,7 +410,7 @@ FLAGS
 
      NOTIFICATION CONFIG
 
-     A configuration for receiving notifications oftransfer operation status
+     A configuration for receiving notifications of transfer operation status
      changes via Cloud Pub/Sub.
 
      --clear-notification-config

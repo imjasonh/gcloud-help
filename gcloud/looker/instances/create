@@ -4,9 +4,11 @@ NAME
 SYNOPSIS
     gcloud looker instances create (INSTANCE : --region=REGION)
         --edition=EDITION --oauth-client-id=OAUTH_CLIENT_ID
-        --oauth-client-secret=OAUTH_CLIENT_SECRET [--async]
+        --oauth-client-secret=OAUTH_CLIENT_SECRET
+        [--accelerated-security-patch-enabled] [--async]
         [--catalog-integration-opt-out] [--class-type=CLASS_TYPE]
-        [--fips-enabled] [--kms-key=KMS_KEY] [--no-public-ip-enabled]
+        [--endpoint-mode=ENDPOINT_MODE] [--fips-enabled] [--kms-key=KMS_KEY]
+        [--no-public-ip-enabled] [--release-channel=RELEASE_CHANNEL]
         [--consumer-network=CONSUMER_NETWORK --private-ip-enabled
           : --reserved-range=RESERVED_RANGE]
         [--deny-maintenance-period-end-date=DENY_MAINTENANCE_PERIOD_END_DATE
@@ -83,6 +85,21 @@ REQUIRED FLAGS
             features for a wide variety of internal BI and analytics use cases.
             This can be purchased via an annual contract.
 
+         core-l-annual
+            A Subscription Enterprise Plus Annual edition of Looker (Google
+            Cloud core) product. For enterprise-sized rollouts involving
+            large-scale implementations.
+
+         core-m-annual
+            A Subscription Enterprise Annual edition of Looker (Google Cloud
+            core) product. Designed for medium-sized ongoing business use
+            cases.
+
+         core-s-annual
+            A Subscription Standard Annual edition of Looker (Google Cloud
+            core) product. Intended for a single-team project or a standalone
+            startup.
+
          core-standard
             A Looker (Google Cloud core) product for small organizations or
             teams with fewer than 50 users. This will be billed monthly while
@@ -102,8 +119,33 @@ REQUIRED FLAGS
          core-trial-enterprise
             An enterprise trial edition of Looker (Google Cloud core) product.
 
+         core-trial-l-annual
+            A Subscription Trial Enterprise Plus Annual edition of Looker
+            (Google Cloud core) product. For enterprise-sized rollouts
+            involving large-scale implementations.
+
+         core-trial-m-annual
+            A Subscription Trial Enterprise Annual edition of Looker (Google
+            Cloud core) product. Designed for medium-sized ongoing business use
+            cases.
+
+         core-trial-s-annual
+            A Subscription Trial Standard Annual edition of Looker (Google
+            Cloud core) product. Intended for a single-team project or a
+            standalone startup.
+
          core-trial-standard
             A standard trial edition of Looker (Google Cloud core) product.
+
+         core-trial-xl-annual
+            A Subscription Trial Enterprise Ultra Annual edition of Looker
+            (Google Cloud core) product. This is the largest tier for massive
+            enterprise deployments.
+
+         core-xl-annual
+            A Subscription Enterprise Ultra Annual edition of Looker (Google
+            Cloud core) product. This is the largest tier for massive
+            enterprise deployments.
 
          nonprod-core-embed-annual
             A non-production edition of Looker (Google Cloud core) product for
@@ -116,10 +158,25 @@ REQUIRED FLAGS
             enhanced security features for a wide variety of internal BI and
             analytics use cases. This can be purchased via an annual contract.
 
+         nonprod-core-l-annual
+            A Non-prod Subscription Enterprise Plus Annual edition of Looker
+            (Google Cloud core) product. For enterprise-sized rollouts
+            involving large-scale implementations.
+
+         nonprod-core-m-annual
+            A Non-prod Subscription Enterprise Annual edition of Looker (Google
+            Cloud core) product. Designed for medium-sized ongoing business use
+            cases.
+
          nonprod-core-standard-annual
             A non-production edition of Looker (Google Cloud core) product for
             small organizations or teams with fewer than 50 users. This can be
             purchased via an annual contract.
+
+         nonprod-core-xl-annual
+            A Non-prod Subscription Enterprise Ultra Annual edition of Looker
+            (Google Cloud core) product. This is the largest tier for massive
+            enterprise deployments.
 
      --oauth-client-id=OAUTH_CLIENT_ID
         The client ID from an external OAuth application.
@@ -138,6 +195,13 @@ REQUIRED FLAGS
         https://developers.google.com/identity/protocols/oauth2/web-server#creatingcred
 
 OPTIONAL FLAGS
+     Accelerated Security Patch - Looker (Google Cloud core) releases security
+     patches to your instance.
+
+     --accelerated-security-patch-enabled
+        If specified, accelerated security patch will be enabled, otherwise it
+        will be disabled by default.
+
      --async
         Return immediately, without waiting for the operation in progress to
         complete.
@@ -152,6 +216,24 @@ OPTIONAL FLAGS
      --class-type=CLASS_TYPE
         The class type of the Looker instance. CLASS_TYPE must be one of: p1,
         r1.
+
+     --endpoint-mode=ENDPOINT_MODE
+        Specifies endpoint mode for a given command. Regional endpoints provide
+        enhanced data residency and reliability by ensuring your request is
+        handled entirely within the specified Google Cloud region. This differs
+        from global endpoints, which may process parts of the request outside
+        the target region. Overrides the default regional/endpoint_mode
+        property value for this command invocation. ENDPOINT_MODE must be one
+        of:
+
+         global
+            (Default) Use global rather than regional endpoints.
+         regional
+            Only use regional endpoints. An error will be raised if a regional
+            endpoint is not available for a given command.
+         regional-preferred
+            Use regional endpoints when available, otherwise use global
+            endpoints. Recommended for most users.
 
      --fips-enabled
         This specifies whether FIPS is enabled on the Looker instance.
@@ -170,6 +252,37 @@ OPTIONAL FLAGS
      --public-ip-enabled
         This specifies whether public IP is enabled on the Looker instance.
         Enabled by default, use --no-public-ip-enabled to disable.
+
+     Release Channel - Looker (Google Cloud core) releases updates to your
+     instance through release channels.
+
+     --release-channel=RELEASE_CHANNEL
+        The selected release channel for the instance. For more details on
+        release channels, review
+        https://cloud.google.com/looker/docs/looker-core-release-process#release_channels.
+        RELEASE_CHANNEL must be one of:
+
+         no-channel
+            Maintains existing monthly update cadence and features. This
+            channel will remain available for a limited period to prevent
+            immediate deployment disruptions.
+
+         rapid
+            Access new features as soon as they are released. Use the Rapid
+            channel to thoroughly test upcoming versions in your development or
+            non-production environments before they roll out to production.
+            Note: This channel is excluded from the Looker SLA.
+
+         regular
+            Maintain a reliable balance between feature availability and
+            platform stability. Versions in the Regular channel are qualified
+            over a longer period and are recommended for critical production
+            workloads.
+
+         stable
+            Versions in the Stable channel prioritize stability and are ideal
+            for production workloads that require the most conservative update
+            schedule.
 
      Private IP - Assigns an internal, Google-hosted VPC IP address. Private IP
      connectivity requires additional APIs and permissions. Private IP cannot
@@ -266,6 +379,12 @@ GCLOUD WIDE FLAGS
 API REFERENCE
     This command uses the looker/v1 API. The full documentation for this API
     can be found at: https://cloud.google.com/looker/docs/reference/rest/
+
+REGIONAL ENDPOINTS
+    This command supports regional endpoints. To use regional endpoints for
+    this command, use the --endpoint-mode=regional-preferred flag. To use
+    regional endpoints by default, run $ gcloud config set
+    regional/endpoint_mode regional-preferred.
 
 NOTES
     This variant is also available:

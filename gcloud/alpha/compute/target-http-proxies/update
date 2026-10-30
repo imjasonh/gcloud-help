@@ -3,7 +3,8 @@ NAME
         proxy
 
 SYNOPSIS
-    gcloud alpha compute target-http-proxies update NAME --url-map=URL_MAP
+    gcloud alpha compute target-http-proxies update NAME [--url-map=URL_MAP]
+        [--clear-http-filters | --http-filters=[HTTP_FILTERS,...]]
         [--clear-http-keep-alive-timeout-sec
           | --http-keep-alive-timeout-sec=HTTP_KEEP_ALIVE_TIMEOUT_SEC]
         [--global | --region=REGION]
@@ -35,14 +36,43 @@ POSITIONAL ARGUMENTS
      NAME
         Name of the target HTTP proxy to update.
 
-REQUIRED FLAGS
+FLAGS
      --url-map=URL_MAP
         A reference to a URL map resource. A URL map defines the mapping of
         URLs to backend services. Before you can refer to a URL map, you must
         create the URL map. To delete a URL map that a target proxy is
         referring to, you must first delete the target HTTP proxy.
 
-OPTIONAL FLAGS
+     At most one of these can be specified:
+
+       --clear-http-filters
+          Clear existing HTTP filters.
+
+       Or at least one of these can be specified:
+
+         Http filter resource - The http filters to attach. This represents a
+         Cloud resource. (NOTE) Some attributes are not given arguments in this
+         group but can be set in other ways.
+
+         To set the project attribute:
+          ▫ provide the argument --http-filters on the command line with a
+            fully specified name;
+          ▫ provide the argument --project on the command line;
+          ▫ set the property core/project.
+
+         To set the location attribute:
+          ▫ provide the argument --http-filters on the command line with a
+            fully specified name;
+          ▫ provide the argument --region on the command line;
+          ▫ default value of location is [global].
+
+         --http-filters=[HTTP_FILTERS,...]
+            IDs of the http filters or fully qualified identifiers for the http
+            filters.
+
+            To set the http_filter attribute:
+            ▫ provide the argument --http-filters on the command line.
+
      At most one of these can be specified:
 
        --clear-http-keep-alive-timeout-sec

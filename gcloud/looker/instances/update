@@ -3,11 +3,12 @@ NAME
 
 SYNOPSIS
     gcloud looker instances update (INSTANCE : --region=REGION)
+        [--accelerated-security-patch-enabled]
         [--allowed-email-domains=[ALLOWED_EMAIL_DOMAINS,...]] [--async]
         [--catalog-integration-opt-out] [--class-type=CLASS_TYPE]
-        [--custom-domain=CUSTOM_DOMAIN]
+        [--custom-domain=CUSTOM_DOMAIN] [--endpoint-mode=ENDPOINT_MODE]
         [--linked-lsp-project-number=LINKED_LSP_PROJECT_NUMBER]
-        [--public-ip-enabled]
+        [--public-ip-enabled] [--release-channel=RELEASE_CHANNEL]
         [--add-developer-users=ADD_DEVELOPER_USERS
           --add-standard-users=ADD_STANDARD_USERS
           --add-viewer-users=ADD_VIEWER_USERS]
@@ -78,6 +79,13 @@ POSITIONAL ARGUMENTS
           ▸ set the property looker/region.
 
 FLAGS
+     Accelerated Security Patch - Looker (Google Cloud core) releases security
+     patches to your instance.
+
+     --accelerated-security-patch-enabled
+        If specified, accelerated security patch will be enabled. Use
+        --no-accelerated-security-patch-enabled to disable it.
+
      Email Domain Allowlist for Scheduled Content - Define the email domains to
      which your users can deliver Looker (Google Cloud core) content.
 
@@ -111,11 +119,60 @@ FLAGS
      --custom-domain=CUSTOM_DOMAIN
         Domain name wanted to serve the Looker instance.
 
+     --endpoint-mode=ENDPOINT_MODE
+        Specifies endpoint mode for a given command. Regional endpoints provide
+        enhanced data residency and reliability by ensuring your request is
+        handled entirely within the specified Google Cloud region. This differs
+        from global endpoints, which may process parts of the request outside
+        the target region. Overrides the default regional/endpoint_mode
+        property value for this command invocation. ENDPOINT_MODE must be one
+        of:
+
+         global
+            (Default) Use global rather than regional endpoints.
+         regional
+            Only use regional endpoints. An error will be raised if a regional
+            endpoint is not available for a given command.
+         regional-preferred
+            Use regional endpoints when available, otherwise use global
+            endpoints. Recommended for most users.
+
      --linked-lsp-project-number=LINKED_LSP_PROJECT_NUMBER
         The Looker Studio Pro project number to be linked.
 
      --public-ip-enabled
         This specifies whether public IP is enabled on the Looker instance.
+
+     Release Channel - Looker (Google Cloud core) releases updates to your
+     instance through release channels.
+
+     --release-channel=RELEASE_CHANNEL
+        The selected release channel for the instance. For more details on
+        release channels, review
+        https://cloud.google.com/looker/docs/looker-core-release-process#release_channels.
+        RELEASE_CHANNEL must be one of:
+
+         no-channel
+            Maintains existing monthly update cadence and features. This
+            channel will remain available for a limited period to prevent
+            immediate deployment disruptions.
+
+         rapid
+            Access new features as soon as they are released. Use the Rapid
+            channel to thoroughly test upcoming versions in your development or
+            non-production environments before they roll out to production.
+            Note: This channel is excluded from the Looker SLA.
+
+         regular
+            Maintain a reliable balance between feature availability and
+            platform stability. Versions in the Regular channel are qualified
+            over a longer period and are recommended for critical production
+            workloads.
+
+         stable
+            Versions in the Stable channel prioritize stability and are ideal
+            for production workloads that require the most conservative update
+            schedule.
 
      User Allocations - There are ten Standard and two Developer users included
      in the cost of the product. You can allocate additional Standard, Viewer,
@@ -281,6 +338,12 @@ GCLOUD WIDE FLAGS
 API REFERENCE
     This command uses the looker/v1 API. The full documentation for this API
     can be found at: https://cloud.google.com/looker/docs/reference/rest/
+
+REGIONAL ENDPOINTS
+    This command supports regional endpoints. To use regional endpoints for
+    this command, use the --endpoint-mode=regional-preferred flag. To use
+    regional endpoints by default, run $ gcloud config set
+    regional/endpoint_mode regional-preferred.
 
 NOTES
     This variant is also available:

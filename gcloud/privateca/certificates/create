@@ -9,7 +9,8 @@ SYNOPSIS
         ([--csr=CSR : --rdn-sequence-subject] | [(--dns-san=[DNS_SAN,...]
           --email-san=[EMAIL_SAN,...] --ip-san=[IP_SAN,...]
           --subject=[SUBJECT,...] --uri-san=[URI_SAN,...])
-          (--generate-key --key-output-file=KEY_OUTPUT_FILE
+          ([--generate-key --key-output-file=KEY_OUTPUT_FILE
+          : --key-algorithm=KEY_ALGORITHM; default="rsa-2048"]
           | [--kms-key-version=KMS_KEY_VERSION : --kms-key=KMS_KEY
           --kms-keyring=KMS_KEYRING
           --kms-location=KMS_LOCATION --kms-project=KMS_PROJECT])
@@ -25,8 +26,9 @@ SYNOPSIS
           --name-permitted-email=[NAME_PERMITTED_EMAIL,...]
           --name-permitted-ip=[NAME_PERMITTED_IP,...]
           --name-permitted-uri=[NAME_PERMITTED_URI,...]]) [--ca=CA]
-        [--labels=[KEY=VALUE,...]] [--subject-key-id=SUBJECT_KEY_ID]
-        [--validity=VALIDITY; default="P30D"]
+        [--labels=[KEY=VALUE,...]]
+        [--requested-not-before-time=REQUESTED_NOT_BEFORE_TIME]
+        [--subject-key-id=SUBJECT_KEY_ID] [--validity=VALIDITY; default="P30D"]
         [--template=TEMPLATE : --template-location=TEMPLATE_LOCATION]
         [GCLOUD_WIDE_FLAG ...]
 
@@ -151,8 +153,8 @@ REQUIRED FLAGS
          To generate a new key pair, use the following:
 
          --generate-key
-            Use this flag to have a new RSA-2048 private key securely generated
-            on your machine.
+            Use this flag to have a new private key securely generated on your
+            machine.
 
             This flag argument must be specified if any of the other arguments
             in this group are specified.
@@ -168,6 +170,11 @@ REQUIRED FLAGS
 
             This flag argument must be specified if any of the other arguments
             in this group are specified.
+
+         --key-algorithm=KEY_ALGORITHM; default="rsa-2048"
+            The crypto algorithm to use for generating the client-side private
+            key. KEY_ALGORITHM must be one of: rsa-2048, rsa-3072, rsa-4096,
+            ec-p256, ec-p384.
 
          Key version resource - An existing KMS key version backing this
          certificate. The arguments in this group can be used to specify the
@@ -342,6 +349,10 @@ OPTIONAL FLAGS
         (-), underscores (_), lowercase characters, and numbers. Values must
         contain only hyphens (-), underscores (_), lowercase characters, and
         numbers.
+
+     --requested-not-before-time=REQUESTED_NOT_BEFORE_TIME
+        The requested not before time for the certificate, in ISO 8601 format
+        (e.g., 2026-04-29T23:18:06Z).
 
      --subject-key-id=SUBJECT_KEY_ID
         Optional field to specify subject key ID for certificate. DO NOT USE

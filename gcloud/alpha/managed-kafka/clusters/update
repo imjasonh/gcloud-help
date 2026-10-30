@@ -4,8 +4,11 @@ NAME
 
 SYNOPSIS
     gcloud alpha managed-kafka clusters update (CLUSTER : --location=LOCATION)
-        (--auto-rebalance --broker-disk-size-gib=BROKER_DISK_SIZE_GIB --cpu=CPU
-          --labels=[KEY=VALUE,...] --memory=MEMORY
+        (--allowed-source-ip-ranges=[ALLOWED_SOURCE_IP_RANGES,...]
+          --auto-rebalance --broker-disk=BROKER_DISK --cpu=CPU
+          --dns-zone-target=DNS_ZONE_TARGET --labels=[KEY=VALUE,...]
+          --memory=MEMORY --psc-resource-target=PSC_RESOURCE_TARGET
+          --[no-]public-cluster
           --ssl-principal-mapping-rules=SSL_PRINCIPAL_MAPPING_RULES
           --subnets=[SUBNETS,...] --clear-mtls-ca-pools
           | --mtls-ca-pools=[MTLS_CA_POOLS,...])
@@ -59,18 +62,38 @@ POSITIONAL ARGUMENTS
 REQUIRED FLAGS
      At least one of these must be specified:
 
+       --allowed-source-ip-ranges=[ALLOWED_SOURCE_IP_RANGES,...]
+          A comma-separated list of IPv4 ranges in CIDR notation that are
+          allowed to connect to the public cluster. Use this flag only if
+          --public-cluster is enabled. Example:
+          --allowed-source-ip-ranges=203.0.113.0/24,198.51.100.0/24. To protect
+          your cluster, allow access from only trusted external IP ranges.
+          Don't expose your cluster to untrusted ranges.
+
        --auto-rebalance
           Whether the automatic rebalancing is enabled. If automatic
           rebalancing is enabled, topic partitions are rebalanced among brokers
           when the number of CPUs in the cluster changes. Automatic rebalancing
           is enabled by default. Use --no-auto-rebalance to disable this flag.
 
-       --broker-disk-size-gib=BROKER_DISK_SIZE_GIB
-          The amount of local disk to provision for each broker in Gibibytes.
-          Minimum: 100 GiB.
+       --broker-disk=BROKER_DISK
+          The amount of local disk to provision for each broker. Can be
+          specified as a plain integer (defaults to GiB) or with units (e.g.,
+          500Gi, 500GiB, 1Ti, 1TiB). Minimum: 100 Gibibytes.
 
        --cpu=CPU
           The number of vCPUs to provision for the cluster. The minimum is 3.
+
+       --dns-zone-target=DNS_ZONE_TARGET
+          The Private DNS Zone target config. DNS_ZONE_TARGET must be one of:
+
+           cluster-project
+              The DNS Zone is created in the Cluster's project.
+           cluster-project-manual-binding
+              The DNS Zone is created in the Cluster's project, and automated
+              binding is skipped.
+           network-project
+              The DNS Zone is created in the VPC Network's project.
 
        --labels=[KEY=VALUE,...]
           List of label KEY=VALUE pairs to add. Keys must start with a
@@ -81,6 +104,20 @@ REQUIRED FLAGS
        --memory=MEMORY
           The memory to provision for the cluster in bytes. The value must be
           between 1 GiB and 8 GiB per vCPU. Ex. 1024Mi, 4Gi.
+
+       --psc-resource-target=PSC_RESOURCE_TARGET
+          The Private Service Connect (PSC) resource target config.
+          PSC_RESOURCE_TARGET must be one of:
+
+           cluster-project
+              The PSC connections are created in the Cluster's project.
+           network-project
+              The PSC connections are created in the VPC Network's project.
+
+       --[no-]public-cluster
+          Enable a public cluster. If disabled, public cluster config is
+          cleared. Use --public-cluster to enable and --no-public-cluster to
+          disable.
 
        --ssl-principal-mapping-rules=SSL_PRINCIPAL_MAPPING_RULES
           The rules for mapping mTLS certificate Distinguished Names (DNs) to

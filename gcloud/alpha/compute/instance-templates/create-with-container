@@ -11,8 +11,8 @@ SYNOPSIS
         [--boot-disk-provisioned-iops=BOOT_DISK_PROVISIONED_IOPS]
         [--boot-disk-provisioned-throughput=BOOT_DISK_PROVISIONED_THROUGHPUT]
         [--boot-disk-size=BOOT_DISK_SIZE] [--boot-disk-type=BOOT_DISK_TYPE]
-        [--can-ip-forward] [--confidential-compute]
-        [--container-arg=CONTAINER_ARG] [--container-command=CONTAINER_COMMAND]
+        [--can-ip-forward] [--container-arg=CONTAINER_ARG]
+        [--container-command=CONTAINER_COMMAND]
         [--container-env=[KEY=VALUE, ...,...]]
         [--container-env-file=CONTAINER_ENV_FILE]
         [--container-image=CONTAINER_IMAGE]
@@ -30,6 +30,7 @@ SYNOPSIS
         [--external-ipv6-address=EXTERNAL_IPV6_ADDRESS]
         [--external-ipv6-prefix-length=EXTERNAL_IPV6_PREFIX_LENGTH]
         [--identity=IDENTITY] [--[no-]identity-certificate]
+        [--identity-type=IDENTITY_TYPE]
         [--internal-ipv6-address=INTERNAL_IPV6_ADDRESS]
         [--internal-ipv6-prefix-length=INTERNAL_IPV6_PREFIX_LENGTH]
         [--ipv6-address=IPV6_ADDRESS] [--ipv6-network-tier=IPV6_NETWORK_TIER]
@@ -50,7 +51,9 @@ SYNOPSIS
         [--shielded-vtpm] [--[no-]skip-guest-os-shutdown]
         [--stack-type=STACK_TYPE] [--subnet=SUBNET]
         [--subnet-region=SUBNET_REGION] [--tags=TAG,[TAG,...]]
-        [--address=ADDRESS | --no-address]
+        [--vsock-mode=VSOCK_MODE] [--address=ADDRESS | --no-address]
+        [--confidential-compute
+          | --confidential-compute-type=CONFIDENTIAL_COMPUTE_TYPE]
         [--custom-cpu=CUSTOM_CPU --custom-memory=CUSTOM_MEMORY
           : --custom-extensions --custom-vm-type=CUSTOM_VM_TYPE]
         [--image-project=IMAGE_PROJECT --image=IMAGE
@@ -156,11 +159,6 @@ FLAGS
      --can-ip-forward
         If provided, allows the instances to send and receive packets with
         non-matching destination or source IP addresses.
-
-     --confidential-compute
-        The instance boots with Confidential Computing enabled. Confidential
-        Computing is based on Secure Encrypted Virtualization (SEV), an AMD
-        virtualization feature for running confidential instances.
 
      --container-arg=CONTAINER_ARG
         Argument to append to container entrypoint or to override container
@@ -384,6 +382,14 @@ FLAGS
             ▸ SCSI
             ▸ NVME
 
+         on-update-action
+            Specifies the action to take on instance update with this disk. The
+            default action is to use the existing disk. The value must be one
+            of the following:
+            ▸ USE_EXISTING_DISK
+            ▸ RECREATE_DISK
+            ▸ RECREATE_DISK_IF_SOURCE_CHANGED
+
          multi-writer
             If yes, the disk is created in multi-writer mode so that it can be
             attached with read-write access to two VMs. The default value is
@@ -472,6 +478,17 @@ FLAGS
         --identity-certificate to enable and --no-identity-certificate to
         disable.
 
+     --identity-type=IDENTITY_TYPE
+        Configures the identity type to use for the instance. IDENTITY_TYPE
+        must be one of:
+
+         AGENT_IDENTITY
+            Use an agent identity.
+         IDENTITY_TYPE_UNSPECIFIED
+            Use an unspecified identity type.
+         SERVICE_ACCOUNT
+            Use a service account.
+
      --internal-ipv6-address=INTERNAL_IPV6_ADDRESS
         Assigns the given internal IPv6 address or range to the instance that
         is created. The address must be the first IP address in the range or
@@ -523,6 +540,10 @@ FLAGS
 
      --local-ssd=[device-name=DEVICE-NAME],[interface=INTERFACE],[size=SIZE]
         Attaches a local SSD to the instances.
+
+        This flag requires a value. To attach a local SSD with the default
+        settings, specify at least one of the keys below (for example,
+        --local-ssd=interface=SCSI) or pass an empty value (--local-ssd="").
 
          device-name
             Optional. A name that indicates the disk name the guest operating
@@ -579,8 +600,9 @@ FLAGS
 
      --metadata-from-file=KEY=LOCAL_FILE_PATH,[...]
         Same as --metadata except that the value for the entry will be read
-        from a local file. This is useful for values that are too large such as
-        startup-script contents.
+        from a local file. A value can be read from standard input by
+        specifying ``-'' as the file path. This is useful for values that are
+        too large such as startup-script contents.
 
      --min-cpu-platform=PLATFORM
         When specified, the VM will be scheduled on host with specified CPU
@@ -634,7 +656,7 @@ FLAGS
             one of: PREMIUM, STANDARD. The default value is PREMIUM.
 
          private-network-ip
-            Assigns the given RFC1918 IP address to the interface.
+            Assigns the given internal IPv4 address to the interface.
 
          subnet
             Specifies the subnet that the interface will be part of. If network
@@ -700,6 +722,10 @@ FLAGS
             Specifies the network attachment that this interface should connect
             to. Mutually exclusive with --network and --subnet flags.
 
+         enable-vpc-scoped-dns
+            If specified with network-attachment, DNS resolution will be
+            enabled over this interface.
+
          service-class-id
             The regional Service Class ID for the producer service associated
             with this network interface. Can only be used with
@@ -728,8 +754,8 @@ FLAGS
         inherit-subnetwork.
 
      --private-network-ip=PRIVATE_NETWORK_IP
-        Specifies the RFC1918 IP to assign to the instance. The IP should be in
-        the subnet or legacy network IP range.
+        Specifies the internal IPv4 address to assign to the instance. The IP
+        should be in the subnet or legacy network IP range.
 
      --provisioning-model=PROVISIONING_MODEL
         Specifies the provisioning model for your VM instances. This choice
@@ -856,6 +882,10 @@ FLAGS
 
             $ gcloud compute instances list --filter='tags:tag1'
 
+     --vsock-mode=VSOCK_MODE
+        Specifies the vsock mode for the instance. VSOCK_MODE must be one of:
+        enabled, disabled.
+
      At most one of these can be specified:
 
        --address=ADDRESS
@@ -870,6 +900,41 @@ FLAGS
           access container images directly. For more information, see:
           ▸ https://cloud.google.com/vpc/docs/configure-private-google-access
           ▸ https://cloud.google.com/nat/docs/using-nat
+
+     At most one of these can be specified:
+
+       --confidential-compute
+          (DEPRECATED) The instance boots with Confidential Computing enabled.
+          Confidential Computing is based on Secure Encrypted Virtualization
+          (SEV), an AMD virtualization feature for running confidential
+          instances.
+
+          The --confidential-compute flag will soon be deprecated. Please use
+          --confidential-compute-type=SEV instead
+
+       --confidential-compute-type=CONFIDENTIAL_COMPUTE_TYPE
+          The instance boots with Confidential Computing enabled. Confidential
+          Computing can be based on Secure Encrypted Virtualization (SEV) or
+          Secure Encrypted Virtualization - Secure Nested Paging (SEV-SNP),
+          both of which are AMD virtualization features for running
+          confidential instances. Trust Domain eXtension based on Intel
+          virtualization features for running confidential instances is also
+          supported. Arm Confidential Compute Architecture for running
+          confidential instances is also supported. Bare Metal Secure AI for
+          running confidential instances is also supported.
+
+          CONFIDENTIAL_COMPUTE_TYPE must be one of:
+
+           BMSAI
+              Bare Metal Secure AI
+           CCA
+              Arm Confidential Compute Architecture
+           SEV
+              Secure Encrypted Virtualization
+           SEV_SNP
+              Secure Encrypted Virtualization - Secure Nested Paging
+           TDX
+              Trust Domain eXtension
 
      Custom machine type extensions.
 

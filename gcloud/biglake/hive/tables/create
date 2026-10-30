@@ -1,0 +1,102 @@
+NAME
+    gcloud biglake hive tables create - create a BigLake Hive table
+
+SYNOPSIS
+    gcloud biglake hive tables create
+        (TABLE : --catalog=CATALOG --database=DATABASE) --file=FILE
+        [GCLOUD_WIDE_FLAG ...]
+
+DESCRIPTION
+    Create a BigLake Hive table.
+
+EXAMPLES
+    To create a table my_table in parent catalog my-catalog and database
+    my-database using a creation request from table_creation.json, run:
+
+        $ gcloud biglake hive tables create my_table \
+            --database=my-database --catalog=my-catalog \
+            --file=table_creation.json
+
+    The storageDescriptor field is required and must be specified in the file.
+
+    Example table_creation.json:
+
+        {
+          "name": "my_table",
+          "storageDescriptor": {
+            "locationUri": "gs://my-bucket/my-database/my_table",
+            "inputFormat": "org.apache.hadoop.mapred.TextInputFormat",
+            "outputFormat": "org.apache.hadoop.hive.ql.io.HiveIgnoreKeyTextOutputFormat",
+            "serdeInfo": {
+              "name": "my_table",
+              "serializationLib": "org.apache.hadoop.hive.serde2.lazy.LazySimpleSerDe"
+            },
+            "columns": [
+              {"name": "id", "type": "int"},
+              {"name": "name", "type": "string"}
+            ]
+          },
+          "parameters": {
+            "EXTERNAL": "TRUE"
+          }
+        }
+
+POSITIONAL ARGUMENTS
+     Table resource - The Hive Table to create. The arguments in this group can
+     be used to specify the attributes of this resource. (NOTE) Some attributes
+     are not given arguments in this group but can be set in other ways.
+
+     To set the project attribute:
+      ◆ provide the argument table on the command line with a fully specified
+        name;
+      ◆ provide the argument --project on the command line;
+      ◆ set the property core/project.
+
+     This must be specified.
+
+       TABLE
+          ID of the table or fully qualified identifier for the table.
+
+          To set the table attribute:
+          ▸ provide the argument table on the command line.
+
+          This positional argument must be specified if any of the other
+          arguments in this group are specified.
+
+       --catalog=CATALOG
+          The Hive Catalog for the resource.
+
+          To set the catalog attribute:
+          ▸ provide the argument table on the command line with a fully
+            specified name;
+          ▸ provide the argument --catalog on the command line.
+
+       --database=DATABASE
+          The Hive Database for the resource.
+
+          To set the database attribute:
+          ▸ provide the argument table on the command line with a fully
+            specified name;
+          ▸ provide the argument --database on the command line.
+
+REQUIRED FLAGS
+     --file=FILE
+        Path to a JSON or YAML file containing the Hive table definition. The
+        format must follow the Hive Metastore API specification for HiveTable.
+        The field storageDescriptor must be specified.
+
+GCLOUD WIDE FLAGS
+    These flags are available to all commands: --access-token-file, --account,
+    --billing-project, --configuration, --flags-file, --flatten, --format,
+    --help, --impersonate-service-account, --log-http, --project, --quiet,
+    --trace-token, --user-output-enabled, --verbosity.
+
+    Run $ gcloud help for details.
+
+NOTES
+    These variants are also available:
+
+        $ gcloud alpha biglake hive tables create
+
+        $ gcloud beta biglake hive tables create
+

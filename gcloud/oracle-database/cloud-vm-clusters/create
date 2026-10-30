@@ -7,8 +7,10 @@ SYNOPSIS
         --exadata-infrastructure=EXADATA_INFRASTRUCTURE [--async]
         [--backup-odb-subnet=BACKUP_ODB_SUBNET]
         [--backup-subnet-cidr=BACKUP_SUBNET_CIDR] [--cidr=CIDR]
-        [--display-name=DISPLAY_NAME] [--labels=[LABELS,...]]
-        [--location=LOCATION] [--network=NETWORK] [--odb-network=ODB_NETWORK]
+        [--display-name=DISPLAY_NAME]
+        [--exascale-db-storage-vault=EXASCALE_DB_STORAGE_VAULT]
+        [--labels=[LABELS,...]] [--location=LOCATION] [--network=NETWORK]
+        [--odb-dns-zone=ODB_DNS_ZONE] [--odb-network=ODB_NETWORK]
         [--odb-subnet=ODB_SUBNET] [--request-id=REQUEST_ID]
         [[--properties-cpu-core-count=PROPERTIES_CPU_CORE_COUNT
           --properties-license-type=PROPERTIES_LICENSE_TYPE
@@ -22,13 +24,11 @@ SYNOPSIS
           --properties-memory-size-gb=PROPERTIES_MEMORY_SIZE_GB
           --properties-node-count=PROPERTIES_NODE_COUNT
           --properties-ocpu-count=PROPERTIES_OCPU_COUNT
-          --properties-sparse-diskgroup-enabled
-          --properties-ssh-public-keys=[PROPERTIES_SSH_PUBLIC_KEYS,...]
-          --properties-system-version=PROPERTIES_SYSTEM_VERSION
-          --diagnostics-data-collection-options-events-enabled
-          --diagnostics-data-collection-options-health-monitoring-enabled
-          --diagnostics-data-collection-options-incident-logs-enabled
-          --time-zone-id=TIME_ZONE_ID --time-zone-version=TIME_ZONE_VERSION]]
+          --properties-scan-listener-port-tcp=PROPERTIES_SCAN_LISTENER_PORT_TCP
+          --properties-scan-listener-port-tcp-ssl=PROPERTIES_SCAN_LISTENER_PORT_TCP_SSL --properties-sparse-diskgroup-enabled --properties-ssh-public-keys=[PROPERTIES_SSH_PUBLIC_KEYS,
+          ...] --properties-system-version=PROPERTIES_SYSTEM_VERSION
+          --properties-vm-backup-storage-type=PROPERTIES_VM_BACKUP_STORAGE_TYPE
+          --properties-vm-file-system-storage-type=PROPERTIES_VM_FILE_SYSTEM_STORAGE_TYPE --diagnostics-data-collection-options-events-enabled --diagnostics-data-collection-options-health-monitoring-enabled --diagnostics-data-collection-options-incident-logs-enabled --time-zone-id=TIME_ZONE_ID --time-zone-version=TIME_ZONE_VERSION]]
         [GCLOUD_WIDE_FLAG ...]
 
 DESCRIPTION
@@ -62,6 +62,25 @@ EXAMPLES
         odbNetworks/my-odbnetwork/odbSubnets/my-odbsubnet \
             --backup-odb-subnet=projects/network-project/locations/\
         us-east4/odbNetworks/my-odbnetwork/odbSubnets/my-backup-odbsubnet \
+            --properties-license-type=LICENSE_INCLUDED \
+            --properties-ssh-public-keys="VtTxzlPJtIivthmLOmWdRDFy5l27pKUTwL\
+        p02" --properties-gi-version=xx.0.0.0 \
+            --properties-hostname-prefix=hostname1 \
+            --properties-cpu-core-count=4
+
+    To use a custom domain name for the CloudVmCluster, create an OdbDnsZone
+    under the same OdbNetwork and pass it with --odb-dns-zone:
+
+        $ gcloud oracle-database cloud-vm-clusters create my-instance \
+            --location=us-east4 --display-name="my instance" \
+            --odb-network=projects/network-project/locations/us-east4/\
+        odbNetworks/my-odbnetwork \
+            --odb-subnet=projects/network-project/locations/us-east4/\
+        odbNetworks/my-odbnetwork/odbSubnets/my-odbsubnet \
+            --backup-odb-subnet=projects/network-project/locations/\
+        us-east4/odbNetworks/my-odbnetwork/odbSubnets/my-backup-odbsubnet \
+            --odb-dns-zone=projects/network-project/locations/us-east4/\
+        odbNetworks/my-odbnetwork/odbDnsZones/my-odb-dns-zone \
             --properties-license-type=LICENSE_INCLUDED \
             --properties-ssh-public-keys="VtTxzlPJtIivthmLOmWdRDFy5l27pKUTwL\
         p02" --properties-gi-version=xx.0.0.0 \
@@ -179,6 +198,31 @@ OPTIONAL FLAGS
      --display-name=DISPLAY_NAME
         User friendly name for this resource.
 
+     ExascaleDbStorageVault resource - The name of ExascaleDbStorageVault
+     associated with the VM Cluster. Format:
+     projects/{project}/locations/{location}/exascaleDbStorageVaults/{exascale_db_storage_vault}
+     This represents a Cloud resource. (NOTE) Some attributes are not given
+     arguments in this group but can be set in other ways.
+
+     To set the project attribute:
+      ◆ provide the argument --exascale-db-storage-vault on the command line
+        with a fully specified name;
+      ◆ provide the argument --project on the command line;
+      ◆ set the property core/project.
+
+     To set the location attribute:
+      ◆ provide the argument --exascale-db-storage-vault on the command line
+        with a fully specified name;
+      ◆ provide the argument --location on the command line.
+
+     --exascale-db-storage-vault=EXASCALE_DB_STORAGE_VAULT
+        ID of the exascaleDbStorageVault or fully qualified identifier for the
+        exascaleDbStorageVault.
+
+        To set the exascale-db-storage-vault attribute:
+        ◆ provide the argument --exascale-db-storage-vault on the command
+          line.
+
      --labels=[LABELS,...]
         Labels or tags associated with the VM Cluster.
 
@@ -204,9 +248,10 @@ OPTIONAL FLAGS
 
      --location=LOCATION
         For resources [backup-odb-subnet, cloud_vm_cluster,
-        exadata-infrastructure, odb-network, odb-subnet], provides fallback
-        value for resource location attribute. When the resource's full URI
-        path is not provided, location will fallback to this flag value.
+        exadata-infrastructure, exascale-db-storage-vault, odb-dns-zone,
+        odb-network, odb-subnet], provides fallback value for resource location
+        attribute. When the resource's full URI path is not provided, location
+        will fallback to this flag value.
 
      Network resource - The name of the VPC network. Format:
      projects/{project}/global/networks/{network} This represents a Cloud
@@ -225,11 +270,39 @@ OPTIONAL FLAGS
         To set the network attribute:
         ◆ provide the argument --network on the command line.
 
+     OdbDnsZone resource - The name of the OdbDnsZone for using custom domain
+     name for the VM Cluster. Format:
+     projects/{project}/locations/{location}/odbNetworks/{odb_network}/odbDnsZones/{odb_dns_zone}
+     This represents a Cloud resource. (NOTE) Some attributes are not given
+     arguments in this group but can be set in other ways.
+
+     To set the project attribute:
+      ◆ provide the argument --odb-dns-zone on the command line with a fully
+        specified name;
+      ◆ provide the argument --project on the command line;
+      ◆ set the property core/project.
+
+     To set the location attribute:
+      ◆ provide the argument --odb-dns-zone on the command line with a fully
+        specified name;
+      ◆ provide the argument --location on the command line.
+
+     To set the odb-network attribute:
+      ◆ provide the argument --odb-dns-zone on the command line with a fully
+        specified name;
+      ◆ provide the argument --odb-network on the command line.
+
+     --odb-dns-zone=ODB_DNS_ZONE
+        ID of the odbDnsZone or fully qualified identifier for the odbDnsZone.
+
+        To set the odb-dns-zone attribute:
+        ◆ provide the argument --odb-dns-zone on the command line.
+
      --odb-network=ODB_NETWORK
-        For resources [backup-odb-subnet, odb-network, odb-subnet], provides
-        fallback value for resource odb-network attribute. When the resource's
-        full URI path is not provided, odb-network will fallback to this flag
-        value.
+        For resources [backup-odb-subnet, odb-dns-zone, odb-network,
+        odb-subnet], provides fallback value for resource odb-network
+        attribute. When the resource's full URI path is not provided,
+        odb-network will fallback to this flag value.
 
      OdbSubnet resource - The name of the OdbSubnet associated with the VM
      Cluster for IP allocation. Format:
@@ -326,6 +399,12 @@ OPTIONAL FLAGS
      --properties-ocpu-count=PROPERTIES_OCPU_COUNT
         OCPU count per VM. Minimum is 0.1.
 
+     --properties-scan-listener-port-tcp=PROPERTIES_SCAN_LISTENER_PORT_TCP
+        SCAN listener port - TCP
+
+     --properties-scan-listener-port-tcp-ssl=PROPERTIES_SCAN_LISTENER_PORT_TCP_SSL
+        SCAN listener port - TLS
+
      --properties-sparse-diskgroup-enabled
         Use exadata sparse snapshots.
 
@@ -334,6 +413,25 @@ OPTIONAL FLAGS
 
      --properties-system-version=PROPERTIES_SYSTEM_VERSION
         Operating system version of the image.
+
+     --properties-vm-backup-storage-type=PROPERTIES_VM_BACKUP_STORAGE_TYPE
+        Specifies whether VM backups are stored on local DB server storage or
+        Exascale storage. PROPERTIES_VM_BACKUP_STORAGE_TYPE must be one of:
+
+         vm-backup-storage-type-exascale
+            Exascale storage.
+         vm-backup-storage-type-local
+            Local DB server storage.
+
+     --properties-vm-file-system-storage-type=PROPERTIES_VM_FILE_SYSTEM_STORAGE_TYPE
+        Specifies whether VM file system storage / VM images are stored on
+        local DB server storage or Exascale storage.
+        PROPERTIES_VM_FILE_SYSTEM_STORAGE_TYPE must be one of:
+
+         vm-file-system-storage-type-exascale
+            Exascale storage.
+         vm-file-system-storage-type-local
+            Local DB server storage.
 
      Data collection options for diagnostics.
 

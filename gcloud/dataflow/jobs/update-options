@@ -4,9 +4,21 @@ NAME
 
 SYNOPSIS
     gcloud dataflow jobs update-options JOB_ID
+        [--autoscaling-max-num-workers=AUTOSCALING_MAX_NUM_WORKERS,
+          --autoscaling-max-workers=AUTOSCALING_MAX_NUM_WORKERS]
+        [--autoscaling-min-num-workers=AUTOSCALING_MIN_NUM_WORKERS,
+          --autoscaling-min-workers=AUTOSCALING_MIN_NUM_WORKERS]
+        [--autoscaling-schedule=AUTOSCALING_SCHEDULE]
+        [--autoscaling-schedule-duration-seconds=AUTOSCALING_SCHEDULE_DURATION_SECONDS]
+        [--autoscaling-schedule-priority=AUTOSCALING_SCHEDULE_PRIORITY]
+        [--autoscaling-schedule-timezone=AUTOSCALING_SCHEDULE_TIMEZONE]
+        [--autoscaling-worker-utilization-hint=AUTOSCALING_WORKER_UTILIZATION_HINT]
         [--max-num-workers=MAX_NUM_WORKERS] [--min-num-workers=MIN_NUM_WORKERS]
-        [--region=REGION_ID] [--unset-worker-utilization-hint]
-        [--worker-utilization-hint=WORKER_UTILIZATION_HINT]
+        [--region=REGION_ID]
+        [--set-schedule=SET_SCHEDULE | --unset-schedule=UNSET_SCHEDULE
+          | --unset-schedules]
+        [--unset-worker-utilization-hint
+          | --worker-utilization-hint=WORKER_UTILIZATION_HINT]
         [GCLOUD_WIDE_FLAG ...]
 
 DESCRIPTION
@@ -52,6 +64,29 @@ POSITIONAL ARGUMENTS
         Job ID to operate on.
 
 FLAGS
+     --autoscaling-max-num-workers=AUTOSCALING_MAX_NUM_WORKERS, --autoscaling-max-workers=AUTOSCALING_MAX_NUM_WORKERS
+        Maximum worker count when schedule is active.
+
+     --autoscaling-min-num-workers=AUTOSCALING_MIN_NUM_WORKERS, --autoscaling-min-workers=AUTOSCALING_MIN_NUM_WORKERS
+        Minimum worker count when schedule is active.
+
+     --autoscaling-schedule=AUTOSCALING_SCHEDULE
+        Crontab expression specifying when the schedule starts.
+
+     --autoscaling-schedule-duration-seconds=AUTOSCALING_SCHEDULE_DURATION_SECONDS
+        Duration in seconds for which the schedule will be active.
+
+     --autoscaling-schedule-priority=AUTOSCALING_SCHEDULE_PRIORITY
+        Priority of the schedule. If two schedules overlap, the one with the
+        higher priority will be used.
+
+     --autoscaling-schedule-timezone=AUTOSCALING_SCHEDULE_TIMEZONE
+        Time zone for the schedule from tz database (e.g.,
+        America/Los_Angeles).
+
+     --autoscaling-worker-utilization-hint=AUTOSCALING_WORKER_UTILIZATION_HINT
+        Target worker utilization hint when schedule is active.
+
      --max-num-workers=MAX_NUM_WORKERS
         Upper-bound for autoscaling, between 1-1000. Only supported for
         streaming-engine jobs.
@@ -63,14 +98,27 @@ FLAGS
      --region=REGION_ID
         Region ID of the job's regional endpoint. Defaults to 'us-central1'.
 
-     --unset-worker-utilization-hint
-        Unset --worker-utilization-hint. This causes the job autoscaling to
-        fall back to internal tunings if they exist, or otherwise use the
-        default hint value.
+     At most one of these can be specified:
 
-     --worker-utilization-hint=WORKER_UTILIZATION_HINT
-        Target CPU utilization for autoscaling, ranging from 0.1 to 0.9. Only
-        supported for streaming-engine jobs with autoscaling enabled.
+       --set-schedule=SET_SCHEDULE
+          Unique identifier for the autoscaling schedule to create or update.
+
+       --unset-schedule=UNSET_SCHEDULE
+          Unique identifier of the autoscaling schedule to remove.
+
+       --unset-schedules
+          Remove all autoscaling schedules from the job.
+
+     At most one of these can be specified:
+
+       --unset-worker-utilization-hint
+          Unset --worker-utilization-hint. This causes the job autoscaling to
+          fall back to internal tunings if they exist, or otherwise use the
+          default hint value.
+
+       --worker-utilization-hint=WORKER_UTILIZATION_HINT
+          Target CPU utilization for autoscaling, ranging from 0.1 to 0.9. Only
+          supported for streaming-engine jobs with autoscaling enabled.
 
 GCLOUD WIDE FLAGS
     These flags are available to all commands: --access-token-file, --account,
@@ -81,7 +129,9 @@ GCLOUD WIDE FLAGS
     Run $ gcloud help for details.
 
 NOTES
-    This variant is also available:
+    These variants are also available:
+
+        $ gcloud alpha dataflow jobs update-options
 
         $ gcloud beta dataflow jobs update-options
 

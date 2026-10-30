@@ -7,7 +7,9 @@ SYNOPSIS
         (COMPONENT : --application-template=APPLICATION_TEMPLATE
           --location=LOCATION --space=SPACE)
         --shared-template-revision-uri=SHARED_TEMPLATE_REVISION_URI
-        [--display-name=DISPLAY_NAME] [--parameters=[key=KEY],[value=VALUE]]
+        [--display-name=DISPLAY_NAME]
+        [--input-variable-aliases=[alias=ALIAS],[variable=VARIABLE]]
+        [--parameters=[key=KEY],[value=VALUE]] [--use-as-root-module]
         [[--application-info-apphub-id=APPLICATION_INFO_APPHUB_ID
           : --application-info-deployment-region=APPLICATION_INFO_DEPLOYMENT_REGION --application-info-display-name=APPLICATION_INFO_DISPLAY_NAME --scope-type=SCOPE_TYPE --attributes-business-owners=[channel=CHANNEL],
           [displayName=DISPLAYNAME],[email=EMAIL]
@@ -129,6 +131,52 @@ EXAMPLES
         us-central1/spaces/my-space/sharedTemplates/my-shared-template/\
         revisions/rev1 --parameters=my-parameters.yaml
 
+    To create the component my-component in application template
+    my-app-template, space my-space, project my-project and location
+    us-central1 as a separate root module, run:
+
+        $ gcloud design-center spaces application-templates components \
+            create my-component --application-template=my-app-template \
+            --space=my-space --project=my-project --location=us-central1 \
+            --shared-template-revision-uri=projects/my-project/locations/\
+        us-central1/spaces/my-space/sharedTemplates/my-shared-template/\
+        revisions/rev1 --use-as-root-module
+
+    To create the component my-component with input variable alias mapping of
+    variable=db_password,alias=database_password in application template
+    my-app-template, space my-space, project my-project and location
+    us-central1, run the following shorthand example:
+
+        $ gcloud design-center spaces application-templates components \
+            create my-component --application-template=my-app-template \
+            --space=my-space --project=my-project --location=us-central1 \
+            --shared-template-revision-uri=projects/my-project/locations/\
+        us-central1/spaces/my-space/sharedTemplates/my-shared-template/\
+        revisions/rev1 \
+            --input-variable-aliases=variable=db_password,\
+        alias=database_password
+
+    Or run the following JSON example:
+
+        $ gcloud design-center spaces application-templates components \
+            create my-component --application-template=my-app-template \
+            --space=my-space --project=my-project --location=us-central1 \
+            --shared-template-revision-uri=projects/my-project/locations/\
+        us-central1/spaces/my-space/sharedTemplates/my-shared-template/\
+        revisions/rev1 \
+            --input-variable-aliases='[{"variable": "db_password", "alias":
+         "database_password"}]'
+
+    Or create a YAML or JSON file with the input variable aliases and run the
+    following file example:
+
+        $ gcloud design-center spaces application-templates components \
+            create my-component --application-template=my-app-template \
+            --space=my-space --project=my-project --location=us-central1 \
+            --shared-template-revision-uri=projects/my-project/locations/\
+        us-central1/spaces/my-space/sharedTemplates/my-shared-template/\
+        revisions/rev1 --input-variable-aliases=my-aliases.yaml
+
 POSITIONAL ARGUMENTS
      Component resource - Identifier. The component name. The arguments in this
      group can be used to specify the attributes of this resource. (NOTE) Some
@@ -184,6 +232,29 @@ OPTIONAL FLAGS
      --display-name=DISPLAY_NAME
         The component display name.
 
+     --input-variable-aliases=[alias=ALIAS],[variable=VARIABLE]
+        Input variable aliases defined on this live component.
+
+         alias
+            Alias for the variable name to be exposed at the root level of the
+            composite template.
+
+         variable
+            Name of the input variable inside the component's underlying
+            template or module.
+
+        Shorthand Example:
+
+            --input-variable-aliases=alias=string,variable=string --input-variable-aliases=alias=string,variable=string
+
+        JSON Example:
+
+            --input-variable-aliases='[{"alias": "string", "variable": "string"}]'
+
+        File Example:
+
+            --input-variable-aliases=path_to_file.(yaml|json)
+
      --parameters=[key=KEY],[value=VALUE]
         The component parameters.
 
@@ -204,6 +275,12 @@ OPTIONAL FLAGS
         File Example:
 
             --parameters=path_to_file.(yaml|json)
+
+     --use-as-root-module
+        Whether the component is exported as a separate terraform root module
+        in a composite application template. If this is false, then native
+        components will be exported as a submodule of a separate terraform root
+        module.
 
      This captures the apphub application details associated with the
      component.

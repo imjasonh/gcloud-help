@@ -6,8 +6,8 @@ SYNOPSIS
     gcloud database-migration migration-jobs generate-ssh-script
         (MIGRATION_JOB : --region=REGION) --vm=VM
         (--vm-zone=VM_ZONE | [--subnet=SUBNET --vm-machine-type=VM_MACHINE_TYPE
-          : --vm-zone-create=VM_ZONE_CREATE]) [--vm-port=VM_PORT]
-        [GCLOUD_WIDE_FLAG ...]
+          : --vm-zone-create=VM_ZONE_CREATE]) [--endpoint-mode=ENDPOINT_MODE]
+        [--vm-port=VM_PORT] [GCLOUD_WIDE_FLAG ...]
 
 DESCRIPTION
     Generate a script for a Database Migration Service migration job, to
@@ -101,6 +101,24 @@ REQUIRED FLAGS
             Zone to create the VM instance in.
 
 OPTIONAL FLAGS
+     --endpoint-mode=ENDPOINT_MODE
+        Specifies endpoint mode for a given command. Regional endpoints provide
+        enhanced data residency and reliability by ensuring your request is
+        handled entirely within the specified Google Cloud region. This differs
+        from global endpoints, which may process parts of the request outside
+        the target region. Overrides the default regional/endpoint_mode
+        property value for this command invocation. ENDPOINT_MODE must be one
+        of:
+
+         global
+            (Default) Use global rather than regional endpoints.
+         regional
+            Only use regional endpoints. An error will be raised if a regional
+            endpoint is not available for a given command.
+         regional-preferred
+            Use regional endpoints when available, otherwise use global
+            endpoints. Recommended for most users.
+
      --vm-port=VM_PORT
         Port that will be open on the bastion host.
 
@@ -115,6 +133,12 @@ GCLOUD WIDE FLAGS
 API REFERENCE
     This command uses the datamigration/v1 API. The full documentation for this
     API can be found at: https://cloud.google.com/database-migration/
+
+REGIONAL ENDPOINTS
+    This command supports regional endpoints. To use regional endpoints for
+    this command, use the --endpoint-mode=regional-preferred flag. To use
+    regional endpoints by default, run $ gcloud config set
+    regional/endpoint_mode regional-preferred.
 
 NOTES
     This variant is also available:

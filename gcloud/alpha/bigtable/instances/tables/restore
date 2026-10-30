@@ -8,7 +8,11 @@ SYNOPSIS
           : --destination-instance=DESTINATION_INSTANCE)
         (--source=SOURCE
           : --source-cluster=SOURCE_CLUSTER --source-instance=SOURCE_INSTANCE)
-        [--async] [GCLOUD_WIDE_FLAG ...]
+        [--async] [--[no-]deletion-protection]
+        [--enable-automated-backup
+          | --automated-backup-locations=[LOCATION,...]
+          --automated-backup-retention-period=AUTOMATED_BACKUP_RETENTION_PERIOD]
+        [GCLOUD_WIDE_FLAG ...]
 
 DESCRIPTION
     (ALPHA) This command restores a Cloud Bigtable backup to a new table.
@@ -105,6 +109,36 @@ OPTIONAL FLAGS
      --async
         Return immediately, without waiting for the operation in progress to
         complete.
+
+     --[no-]deletion-protection
+        Indicates whether the restored table is protected against deletion.
+        Defaults to disabled if not specified. Use --deletion-protection to
+        enable and --no-deletion-protection to disable.
+
+     At most one of these can be specified:
+
+       --enable-automated-backup
+          Once set, enables the default automated backup policy
+          (retention_period=7d, frequency=1d) for the table. Defaults to no
+          automated backup policy if omitted.
+
+       Or at least one of these can be specified:
+
+         Group for automated backup policy parameters.
+
+         --automated-backup-locations=[LOCATION,...]
+            List of Cloud Bigtable zones where you can create automated
+            backups. If empty, automated backups will be created in all zones
+            of the instance. Locations are in the format
+            projects/{project}/locations/{zone}. Setting this flag enables
+            automated backup for the table. If automated backup retention
+            period is not specified, it defaults to 7 days.
+
+         --automated-backup-retention-period=AUTOMATED_BACKUP_RETENTION_PERIOD
+            The retention period of automated backup in the format of 30d for
+            30 days. Min retention period is 3d and max is 90d. Setting this
+            flag enables automated backup for the table. If automated backup
+            retention period is not specified, it defaults to 7 days.
 
 GCLOUD WIDE FLAGS
     These flags are available to all commands: --access-token-file, --account,

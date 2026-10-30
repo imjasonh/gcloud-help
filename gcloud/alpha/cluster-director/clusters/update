@@ -6,27 +6,55 @@ SYNOPSIS
     gcloud alpha cluster-director clusters update
         (CLUSTER : --location=LOCATION)
         (--add-filestore-instances=[id=ID],[name=NAME]
-          --add-flex-start-instances=[atmTags=ATMTAGS],[id=ID],
-          [machineType=MACHINETYPE],[maxDuration=MAXDURATION],[zone=ZONE]
+          --add-flex-start-instances=[id=ID],[machineType=MACHINETYPE],
+          [maxDuration=MAXDURATION],[networkTags=NETWORKTAGS],[zone=ZONE]
           --add-labels=[ADD_LABELS,...]
           --add-lustre-instances=[id=ID],[name=NAME]
           --add-new-filestore-instances=[capacityGb=CAPACITYGB],
           [description=DESCRIPTION],[fileshare=FILESHARE],
           [id=ID],[name=NAME],[protocol=PROTOCOL],[tier=TIER]
           --add-new-lustre-instances=[capacityGb=CAPACITYGB],
-          [description=DESCRIPTION],[filesystem=FILESYSTEM],[id=ID],
+          [description=DESCRIPTION],
+          [dynamicTierOptionsMode=DYNAMICTIEROPTIONSMODE],
+          [filesystem=FILESYSTEM],[id=ID],
           [name=NAME],[perUnitStorageThroughput=PERUNITSTORAGETHROUGHPUT]
           --add-new-storage-buckets=[enableAutoclass=ENABLEAUTOCLASS],
           [enableHNS=ENABLEHNS],[id=ID],[name=NAME],[storageClass=STORAGECLASS],
           [terminalStorageClass=TERMINALSTORAGECLASS]
-          --add-on-demand-instances=[atmTags=ATMTAGS],
-          [id=ID],[machineType=MACHINETYPE],[zone=ZONE]
-          --add-reserved-instances=[atmTags=ATMTAGS],[id=ID],
+          --add-nfs=[id=ID],[mountOptions=MOUNTOPTIONS],
+          [remoteMount=REMOTEMOUNT],[serverIpAddress=SERVERIPADDRESS]
+          --add-on-demand-instances=[id=ID],
+          [machineType=MACHINETYPE],[networkTags=NETWORKTAGS],[zone=ZONE]
+          --add-reserved-instances=[id=ID],[networkTags=NETWORKTAGS],
           [reservation=RESERVATION],[reservationBlock=RESERVATIONBLOCK],
           [reservationSubBlock=RESERVATIONSUBBLOCK]
-          --add-slurm-epilog-scripts=[ADD_SLURM_EPILOG_SCRIPTS,...]
+          --add-spot-instances=[id=ID],[machineType=MACHINETYPE],
+          [networkTags=NETWORKTAGS],
+          [terminationAction=TERMINATIONACTION],[zone=ZONE]
+          --add-storage-buckets=[id=ID],[name=NAME] --description=DESCRIPTION
+          --remove-filestore-instances=[REMOVE_FILESTORE_INSTANCES,...]
+          --remove-flex-start-instances=[REMOVE_FLEX_START_INSTANCES,...]
+          --remove-labels=[REMOVE_LABELS,...]
+          --remove-lustre-instances=[REMOVE_LUSTRE_INSTANCES,...]
+          --remove-nfs=[REMOVE_NFS,...]
+          --remove-on-demand-instances=[REMOVE_ON_DEMAND_INSTANCES,...]
+          --remove-reserved-instances=[REMOVE_RESERVED_INSTANCES,...]
+          --remove-spot-instances=[REMOVE_SPOT_INSTANCES,...]
+          --remove-storage-buckets=[REMOVE_STORAGE_BUCKETS,...]
+          --add-managed-instance-groups=[acceleratorTopology=ACCELERATORTOPOLOGY],
+          [bootDisk=BOOTDISK],[computeId=COMPUTEID],
+          [enablePublicIps=ENABLEPUBLICIPS],[id=ID],
+          [serviceAccount=SERVICEACCOUNT],[startupScript=STARTUPSCRIPT],
+          [storageConfigs=STORAGECONFIGS],[targetSize=TARGETSIZE]
+          --remove-managed-instance-groups=[REMOVE_MANAGED_INSTANCE_GROUPS,...]
+          --update-managed-instance-groups=[acceleratorTopology=ACCELERATORTOPOLOGY],
+          [bootDisk=BOOTDISK],[computeId=COMPUTEID],
+          [enablePublicIps=ENABLEPUBLICIPS],[id=ID],
+          [startupScript=STARTUPSCRIPT],
+          [storageConfigs=STORAGECONFIGS],[targetSize=TARGETSIZE]
+          | --add-slurm-epilog-scripts=[ADD_SLURM_EPILOG_SCRIPTS,...]
           --add-slurm-node-sets=[bootDisk=BOOTDISK],[computeId=COMPUTEID],
-          [computeInstance=COMPUTEINSTANCE],
+          [computeInstance=COMPUTEINSTANCE],[config=CONFIG],
           [container-resource-labels=CONTAINER-RESOURCE-LABELS],
           [container-startup-script=CONTAINER-STARTUP-SCRIPT],
           [containerNodePool=CONTAINERNODEPOOL],[id=ID],[labels=LABELS],
@@ -35,21 +63,12 @@ SYNOPSIS
           [startupScriptTimeout=STARTUPSCRIPTTIMEOUT],
           [staticNodeCount=STATICNODECOUNT],
           [storageConfigs=STORAGECONFIGS],[type=TYPE]
-          --add-slurm-partitions=[exclusive=EXCLUSIVE],
+          --add-slurm-partitions=[config=CONFIG],
           [id=ID],[nodeSetIds=NODESETIDS]
           --add-slurm-prolog-scripts=[ADD_SLURM_PROLOG_SCRIPTS,...]
           --add-slurm-task-epilog-scripts=[ADD_SLURM_TASK_EPILOG_SCRIPTS,...]
           --add-slurm-task-prolog-scripts=[ADD_SLURM_TASK_PROLOG_SCRIPTS,...]
-          --add-spot-instances=[atmTags=ATMTAGS],[id=ID],
-          [machineType=MACHINETYPE],
-          [terminationAction=TERMINATIONACTION],[zone=ZONE]
-          --add-storage-buckets=[id=ID],[name=NAME] --description=DESCRIPTION
-          --remove-filestore-instances=[REMOVE_FILESTORE_INSTANCES,...]
-          --remove-flex-start-instances=[REMOVE_FLEX_START_INSTANCES,...]
-          --remove-labels=[REMOVE_LABELS,...]
-          --remove-lustre-instances=[REMOVE_LUSTRE_INSTANCES,...]
-          --remove-on-demand-instances=[REMOVE_ON_DEMAND_INSTANCES,...]
-          --remove-reserved-instances=[REMOVE_RESERVED_INSTANCES,...]
+          --no-enable-slurm-health-check
           --remove-slurm-epilog-scripts=[REMOVE_SLURM_EPILOG_SCRIPTS,...]
           --remove-slurm-node-sets=[REMOVE_SLURM_NODE_SETS,...]
           --remove-slurm-partitions=[REMOVE_SLURM_PARTITIONS,...]
@@ -57,30 +76,12 @@ SYNOPSIS
           --remove-slurm-task-epilog-scripts=[REMOVE_SLURM_TASK_EPILOG_SCRIPTS,
           ...]
           --remove-slurm-task-prolog-scripts=[REMOVE_SLURM_TASK_PROLOG_SCRIPTS,
-          ...] --remove-spot-instances=[REMOVE_SPOT_INSTANCES,...]
-          --remove-storage-buckets=[REMOVE_STORAGE_BUCKETS,...]
-          --slurm-default-partition=SLURM_DEFAULT_PARTITION
-          --update-slurm-config=[accountingStorageEnforceFlags=ACCOUNTINGSTORAGEENFORCEFLAGS],
-          [healthCheckInterval=HEALTHCHECKINTERVAL],
-          [healthCheckNodeState=HEALTHCHECKNODESTATE],
-          [healthCheckProgram=HEALTHCHECKPROGRAM],
-          [preemptExemptTime=PREEMPTEXEMPTTIME],[preemptMode=PREEMPTMODE],
-          [preemptType=PREEMPTTYPE],[priorityType=PRIORITYTYPE],
-          [priorityWeightAge=PRIORITYWEIGHTAGE],
-          [priorityWeightAssoc=PRIORITYWEIGHTASSOC],
-          [priorityWeightFairshare=PRIORITYWEIGHTFAIRSHARE],
-          [priorityWeightJobSize=PRIORITYWEIGHTJOBSIZE],
-          [priorityWeightPartition=PRIORITYWEIGHTPARTITION],
-          [priorityWeightQos=PRIORITYWEIGHTQOS],
-          [priorityWeightTres=PRIORITYWEIGHTTRES],
-          [prologEpilogTimeout=PROLOGEPILOGTIMEOUT],[prologFlags=PROLOGFLAGS],
-          [requeueExitCodes=REQUEUEEXITCODES],
-          [requeueHoldExitCodes=REQUEUEHOLDEXITCODES]
-          --update-slurm-disable-health-check-program
+          ...] --slurm-default-partition=SLURM_DEFAULT_PARTITION
+          --update-slurm-config=[UPDATE_SLURM_CONFIG,...]
           --update-slurm-login-node=[bootDisk=BOOTDISK],
           [count=COUNT],[startupScript=STARTUPSCRIPT]
           --update-slurm-node-sets=[bootDisk=BOOTDISK],[computeId=COMPUTEID],
-          [computeInstance=COMPUTEINSTANCE],
+          [computeInstance=COMPUTEINSTANCE],[config=CONFIG],
           [container-resource-labels=CONTAINER-RESOURCE-LABELS],
           [container-startup-script=CONTAINER-STARTUP-SCRIPT],
           [containerNodePool=CONTAINERNODEPOOL],[id=ID],[labels=LABELS],
@@ -89,13 +90,8 @@ SYNOPSIS
           [startupScriptTimeout=STARTUPSCRIPTTIMEOUT],
           [staticNodeCount=STATICNODECOUNT],
           [storageConfigs=STORAGECONFIGS],[type=TYPE]
-          --update-slurm-partitions=[exclusive=EXCLUSIVE],
-          [id=ID],[nodeSetIds=NODESETIDS]
-          | --config=[computeResources=COMPUTERESOURCES],
-          [description=DESCRIPTION],[labels=LABELS],[name=NAME],
-          [networkResources=NETWORKRESOURCES],
-          [orchestrator=ORCHESTRATOR],[storageResources=STORAGERESOURCES]
-          --update-mask=UPDATE_MASK) [--async] [GCLOUD_WIDE_FLAG ...]
+          --update-slurm-partitions=[config=CONFIG],
+          [id=ID],[nodeSetIds=NODESETIDS]) [--async] [GCLOUD_WIDE_FLAG ...]
 
 DESCRIPTION
     (ALPHA) gcloud alpha cluster-director clusters update facilitates the
@@ -107,13 +103,6 @@ DESCRIPTION
         ◆ Read the existing cluster specs through get cluster request.
         ◆ Modify the cluster specs through granular flags.
         ◆ Update the cluster specs through patch cluster request.
-      ▪ Use --config with cluster specs and --update-mask flags, both in JSON
-        format.
-        ◆ Map and repeated fields update requires existing and new values.
-        ◆ For e.g. if we want to update a cluster to add a new nodeset, then
-          we will use the update_mask "orchestrator.slurm.node_sets", and the
-          patch cluster must include all the existing nodesets as well as the
-          new one.
 
     Please refer to the examples below for more details.
 
@@ -125,88 +114,59 @@ EXAMPLES
     description and default partition:
 
         $ gcloud alpha cluster-director clusters update my-cluster \
-            --location us-central1-a \
-            --description "My updated cluster description" \
-            --add-labels env=prod,client=gcloud-cli \
-            --add-on-demand-instances \
-            id=compute1,zone=us-central1-a,machineType=n2-standard-2 \
-            --add-reserved-instances \
-            id=compute2,reservation=zones/us-central1-a/reservations/\
-        {reservation} \
-            --add-spot-instances \
-            id=compute3,zone=us-central1-a,machineType=n2-standard-2 \
-            --add-dws-flex-instances \
-            id=compute4,zone=us-central1-a,machineType=a4-highgpu-8g,\
-        maxDuration=10000s \
-            --add-new-lustre-instances \
-            lustre=locations/us-central1-a/instances/lustre1,\
-        capacityGb=1024,filesystem=lustre1 \
-            --add-lustre-instances \
-            locations/us-central1-a/instances/lustre0 \
-            --add-slurm-node-sets id=nodeset1,computeId=compute1 \
-            --add-slurm-node-sets id=nodeset2,computeId=compute2 \
-            --add-slurm-node-sets id=nodeset3,computeId=compute3 \
-            --add-slurm-node-sets id=nodeset4,computeId=compute4 \
-            --add-slurm-partitions id=partition1,nodesetIds=[nodeset1] \
-            --add-slurm-partitions \
-            id=partition2,nodesetIds=[nodeset2,nodeset3,nodeset4] \
-            --slurm-default-partition partition1
+            --location=us-central1-a \
+            --description="My updated cluster description" \
+            --add-labels=env=prod,client=gcloud-cli \
+            --add-on-demand-instances=id=compute1,zone=us-central1-a,\
+        machineType=n2-standard-2 \
+            --add-reserved-instances=id=compute2,reservation=zones/\
+        us-central1-a/reservations/{reservation} \
+            --add-spot-instances=id=compute3,zone=us-central1-a,\
+        machineType=n2-standard-2 \
+            --add-flex-start-instances=id=compute4,zone=us-central1-a,\
+        machineType=a4-highgpu-8g,maxDuration=10000s \
+            --add-new-lustre-instances=lustre=locations/us-central1-a/\
+        instances/lustre1,capacityGb=1024,filesystem=lustre1 \
+            --add-lustre-instances=locations/us-central1-a/instances/\
+        lustre0 --add-slurm-node-sets=id=nodeset1,computeId=compute1 \
+            --add-slurm-node-sets=id=nodeset2,computeId=compute2 \
+            --add-slurm-node-sets=id=nodeset3,computeId=compute3 \
+            --add-slurm-node-sets=id=nodeset4,computeId=compute4 \
+            --add-slurm-partitions=id=partition1,nodesetIds=[nodeset1] \
+            --add-slurm-partitions=id=partition2,nodesetIds=[nodeset2,\
+        nodeset3,nodeset4] --slurm-default-partition=partition1
 
     Update slurm node sets and slurm partitions:
 
         $ gcloud alpha cluster-director clusters update my-cluster \
-            --location us-central1-a \
-            --update-slurm-node-sets \
-            id=nodeset1,staticNodeCount=2,maxDynamicNodeCount=10 \
-            --update-slurm-partitions \
-            id=partition1,nodesetIds=[nodeset0],exclusive=true
+            --location=us-central1-a \
+            --update-slurm-node-sets=id=nodeset1,staticNodeCount=2,\
+        maxDynamicNodeCount=10 \
+            --update-slurm-partitions=id=partition1,nodesetIds=[nodeset0]
 
     Remove slurm node sets, slurm partitions and compute instances and update
     default partition:
 
         $ gcloud alpha cluster-director clusters update my-cluster \
-            --location us-central1-a --slurm-default-partition partition0 \
-            --remove-labels env,client \
-            --remove-lustre-instances \
-            locations/us-central1-a/instances/lustre0 \
-            --remove-slurm-partitions partition1 \
-            --remove-slurm-partitions partition2 \
-            --remove-slurm-node-sets nodeset1 \
-            --remove-slurm-node-sets nodeset2 \
-            --remove-slurm-node-sets nodeset3 \
-            --remove-slurm-node-sets nodeset4 \
-            --remove-on-demand-instances compute1 \
-            --remove-reserved-instances compute2 \
-            --remove-spot-instances compute3 \
-            --remove-dws-flex-instances compute4
+            --location=us-central1-a --slurm-default-partition=partition0 \
+            --remove-labels=env,client \
+            --remove-lustre-instances=locations/us-central1-a/instances/\
+        lustre0 --remove-slurm-partitions=partition1 \
+            --remove-slurm-partitions=partition2 \
+            --remove-slurm-node-sets=nodeset1 \
+            --remove-slurm-node-sets=nodeset2 \
+            --remove-slurm-node-sets=nodeset3 \
+            --remove-slurm-node-sets=nodeset4 \
+            --remove-on-demand-instances=compute1 \
+            --remove-reserved-instances=compute2 \
+            --remove-spot-instances=compute3 \
+            --remove-flex-start-instances=compute4
 
     Add and remove slurm prolog/epilog scripts:
 
         $ gcloud alpha cluster-director clusters update my-cluster \
-            --location us-central1-a --add-slurm-prolog-scripts script1.sh \
-            --remove-slurm-epilog-scripts script2.sh
-
-    Or cluster my-cluster in location us-central1-a with config JSON run the
-    following JSON example:
-
-        $ gcloud alpha cluster-director clusters update my-cluster \
-            --location=us-central1-a --update-mask=labels \
-            --config='{"key": "value"}'
-
-    Or create a JSON file my-cluster-config.json with the cluster specs and run
-    the following file example:
-
-        $ gcloud alpha cluster-director clusters update my-cluster \
-            --location=us-central1-a --update-mask=labels \
-            --config-from-file=my-cluster-config.json
-
-    Or create a JSON file with the update mask and run the following file
-    example:
-
-        $ gcloud alpha cluster-director clusters update my-cluster \
-            --location=us-central1-a \
-            --update-mask-from-file=my-update-mask.json \
-            --config-from-file=my-cluster-config.json
+            --location=us-central1-a --add-slurm-prolog-scripts=script1.sh \
+            --remove-slurm-epilog-scripts=script2.sh
 
 POSITIONAL ARGUMENTS
      Cluster resource - Name of the cluster resource. Formats: cluster |
@@ -233,7 +193,7 @@ POSITIONAL ARGUMENTS
           arguments in this group are specified.
 
        --location=LOCATION
-          The location id of the cluster resource.
+          Location ID of the cluster resource.
 
           To set the location attribute:
           ▸ provide the argument cluster on the command line with a fully
@@ -241,11 +201,9 @@ POSITIONAL ARGUMENTS
           ▸ provide the argument --location on the command line.
 
 REQUIRED FLAGS
-     Cluster configuration for provisioning with updates.
+     Flag Configurations to define cluster updates.
 
-     Exactly one of these must be specified:
-
-       Flag Configurations to define cluster updates.
+     At least one of these must be specified:
 
        --add-filestore-instances=[id=ID],[name=NAME]
           Reference of existing filestore instance.
@@ -255,16 +213,10 @@ REQUIRED FLAGS
           import from your project in the format of
           locations/us-central1/instances/filestore-1.
 
-          For e.g. --add-filestore-instances
+          For example --add-filestore-instances
           id=my-fs,name=locations/us-central1/instances/filestore-1.
 
           Sets add_filestore_instances value.
-
-           id
-              Required, sets id value.
-
-           name
-              Required, sets name value.
 
           Shorthand Example:
 
@@ -278,42 +230,21 @@ REQUIRED FLAGS
 
               --add-filestore-instances=path_to_file.(yaml|json)
 
-       --add-flex-start-instances=[atmTags=ATMTAGS],[id=ID],[machineType=MACHINETYPE],[maxDuration=MAXDURATION],[zone=ZONE]
+       --add-flex-start-instances=[id=ID],[machineType=MACHINETYPE],[maxDuration=MAXDURATION],[networkTags=NETWORKTAGS],[zone=ZONE]
           Parameters to define cluster Flex Start instances.
 
-          For e.g. --add-flex-start-instances
-          id=c1,zone=us-central1-a,machineType=n1-standard-1,maxDuration=10000s,atmTags="tag1=val1".
+          For example --add-flex-start-instances
+          id=c1,zone=us-central1-a,machineType=n1-standard-1,maxDuration=10000s.
 
           Sets add_flex_start_instances value.
 
-           atmTags
-              Sets atmTags value.
-
-               KEY
-                  Sets KEY value.
-
-               VALUE
-                  Sets VALUE value.
-
-           id
-              Required, sets id value.
-
-           machineType
-              Required, sets machineType value.
-
-           maxDuration
-              Required, sets maxDuration value.
-
-           zone
-              Required, sets zone value.
-
           Shorthand Example:
 
-              --add-flex-start-instances=atmTags={string=string},id=string,machineType=string,maxDuration=string,zone=string --add-flex-start-instances=atmTags={string=string},id=string,machineType=string,maxDuration=string,zone=string
+              --add-flex-start-instances=id=string,machineType=string,maxDuration=string,networkTags=[string],zone=string --add-flex-start-instances=id=string,machineType=string,maxDuration=string,networkTags=[string],zone=string
 
           JSON Example:
 
-              --add-flex-start-instances='[{"atmTags": {"string": "string"}, "id": "string", "machineType": "string", "maxDuration": "string", "zone": "string"}]'
+              --add-flex-start-instances='[{"id": "string", "machineType": "string", "maxDuration": "string", "networkTags": ["string"], "zone": "string"}]'
 
           File Example:
 
@@ -322,15 +253,9 @@ REQUIRED FLAGS
        --add-labels=[ADD_LABELS,...]
           Cluster labels as key value pairs.
 
-          For e.g. --add-labels key1=value1,key2=value2.
+          For example --add-labels key1=value1,key2=value2.
 
           Sets add_labels value.
-
-           KEY
-              Sets KEY value.
-
-           VALUE
-              Sets VALUE value.
 
           Shorthand Example:
 
@@ -352,16 +277,10 @@ REQUIRED FLAGS
           to import from your project in the format of
           locations/us-central1/instances/lustre-1.
 
-          For e.g. --add-lustre-instances
+          For example --add-lustre-instances
           id=my-lustre,name=locations/us-central1/instances/lustre-1.
 
           Sets add_lustre_instances value.
-
-           id
-              Required, sets id value.
-
-           name
-              Required, sets name value.
 
           Shorthand Example:
 
@@ -378,24 +297,28 @@ REQUIRED FLAGS
        --add-new-filestore-instances=[capacityGb=CAPACITYGB],[description=DESCRIPTION],[fileshare=FILESHARE],[id=ID],[name=NAME],[protocol=PROTOCOL],[tier=TIER]
           Parameters to create a filestore instance.
 
-          For e.g. --create-filestores
+          Required fields:
+          ▸ id
+          ▸ name
+          ▸ tier
+          ▸ capacityGb
+          ▸ fileshare
+
+          For example --create-filestores
           id=my-fs,name=locations/us-central1/instances/filestore-1,tier=REGIONAL,capacityGb=1024,fileshare=share1
 
-          id: ID of the filestore resource, used to refer to this resource in
-          storage-configs. name: Name of the filestore instance to create in
-          your project in the format of
+          id: Alphanumeric identifier of the filestore resource. Can be used to
+          refer to this resource in storage-configs. name: Name of the
+          filestore instance to create in your project in the format of
           locations/us-central1/instances/filestore-1.
 
-          capacityGb: Size of the filestore in GB. Must be between 1024 and
+          capacityGb: Size of the filestore in GiB. Must be between 1024 and
           102400, and must meet scalability requirements described at
           https://cloud.google.com/filestore/docs/service-tiers.
 
           fileshare: The directory on a Filestore instance where all shared
           files are stored. Must match the regex [a-z]([-a-z0-9]*[a-z0-9])?, be
-          1-63 characters in length, and comply with RFC1035. Supported tier
-          values:
-          ▸ ZONAL
-          ▸ REGIONAL
+          1-63 characters in length, and comply with RFC1035.
 
           Supported protocol values:
           ▸ NFSV3
@@ -406,27 +329,6 @@ REQUIRED FLAGS
           ▸ protocol: NFSV3.
 
           Sets add_new_filestore_instances value.
-
-           capacityGb
-              Required, sets capacityGb value.
-
-           description
-              Sets description value.
-
-           fileshare
-              Required, sets fileshare value.
-
-           id
-              Required, sets id value.
-
-           name
-              Required, sets name value.
-
-           protocol
-              Sets protocol value.
-
-           tier
-              Required, sets tier value.
 
           Shorthand Example:
 
@@ -440,46 +342,35 @@ REQUIRED FLAGS
 
               --add-new-filestore-instances=path_to_file.(yaml|json)
 
-       --add-new-lustre-instances=[capacityGb=CAPACITYGB],[description=DESCRIPTION],[filesystem=FILESYSTEM],[id=ID],[name=NAME],[perUnitStorageThroughput=PERUNITSTORAGETHROUGHPUT]
+       --add-new-lustre-instances=[capacityGb=CAPACITYGB],[description=DESCRIPTION],[dynamicTierOptionsMode=DYNAMICTIEROPTIONSMODE],[filesystem=FILESYSTEM],[id=ID],[name=NAME],[perUnitStorageThroughput=PERUNITSTORAGETHROUGHPUT]
           Parameters to create a Lustre instance.
 
-          id: ID of the lustre resource, used to refer to this resource in
-          storage-configs. name: Name of the Managed Lustre instance to create
-          in your project in the format of
-          locations/us-central1/instances/lustre-1.
+          Required fields:
+          ▸ id
+          ▸ name
+          ▸ capacityGb
+          ▸ filesystem.
 
-          For e.g. --add-new-lustre-instances
+          id: ID of the lustre resource, used to refer to this resource in
+          storage-configs.
+
+          name: Name of the Managed Lustre instance to create in your project
+          in the format of locations/us-central1/instances/lustre-1.
+
+          For example --add-new-lustre-instances
           id=my-lustre,name=locations/us-central1/instances/lustre-1,capacityGb=1024,filesystem=fs-1,perUnitStorageThroughput=1000
 
           Values for perUnitStorageThroughput: 125, 250, 500, 1000.
 
           Sets add_new_lustre_instances value.
 
-           capacityGb
-              Required, sets capacityGb value.
-
-           description
-              Sets description value.
-
-           filesystem
-              Required, sets filesystem value.
-
-           id
-              Required, sets id value.
-
-           name
-              Required, sets name value.
-
-           perUnitStorageThroughput
-              Sets perUnitStorageThroughput value.
-
           Shorthand Example:
 
-              --add-new-lustre-instances=capacityGb=int,description=string,filesystem=string,id=string,name=string,perUnitStorageThroughput=int --add-new-lustre-instances=capacityGb=int,description=string,filesystem=string,id=string,name=string,perUnitStorageThroughput=int
+              --add-new-lustre-instances=capacityGb=int,description=string,dynamicTierOptionsMode=string,filesystem=string,id=string,name=string,perUnitStorageThroughput=int --add-new-lustre-instances=capacityGb=int,description=string,dynamicTierOptionsMode=string,filesystem=string,id=string,name=string,perUnitStorageThroughput=int
 
           JSON Example:
 
-              --add-new-lustre-instances='[{"capacityGb": int, "description": "string", "filesystem": "string", "id": "string", "name": "string", "perUnitStorageThroughput": int}]'
+              --add-new-lustre-instances='[{"capacityGb": int, "description": "string", "dynamicTierOptionsMode": "string", "filesystem": "string", "id": "string", "name": "string", "perUnitStorageThroughput": int}]'
 
           File Example:
 
@@ -488,11 +379,17 @@ REQUIRED FLAGS
        --add-new-storage-buckets=[enableAutoclass=ENABLEAUTOCLASS],[enableHNS=ENABLEHNS],[id=ID],[name=NAME],[storageClass=STORAGECLASS],[terminalStorageClass=TERMINALSTORAGECLASS]
           Parameters to create a Google Cloud Storage bucket.
 
-          id: ID of the bucket resource, used to refer to this resource in
-          storage-configs. name: Name of the Cloud Storage bucket to create in
-          your project in the format of bucket-1.
+          Required fields:
+          ▸ id
+          ▸ name
 
-          For e.g. --add-new-storage-buckets
+          id: Alphanumeric identifier of the bucket resource. Can be used to
+          refer to this resource in storage-configs.
+
+          name: Name of the Cloud Storage bucket. Must be globally unique and
+          omit any sensitive information.
+
+          For example --add-new-storage-buckets
           id=my-bucket,name=bucket-1,storageClass=STANDARD,terminalStorageClass=NEARLINE,enableHNS=true
 
           Supported storageClass values:
@@ -510,27 +407,10 @@ REQUIRED FLAGS
 
           Note:
           ▸ Either storageClass or enableAutoclass can be set.
-          ▸ HNS: Hierarchical namespace.
+          ▸ HNS: Hierarchical namespace. Hierarchical namespace buckets
+            cannot use Autoclass.
 
           Sets add_new_storage_buckets value.
-
-           enableAutoclass
-              Sets enableAutoclass value.
-
-           enableHNS
-              Sets enableHNS value.
-
-           id
-              Required, sets id value.
-
-           name
-              Required, sets name value.
-
-           storageClass
-              Sets storageClass value.
-
-           terminalStorageClass
-              Sets terminalStorageClass value.
 
           Shorthand Example:
 
@@ -544,48 +424,55 @@ REQUIRED FLAGS
 
               --add-new-storage-buckets=path_to_file.(yaml|json)
 
-       --add-on-demand-instances=[atmTags=ATMTAGS],[id=ID],[machineType=MACHINETYPE],[zone=ZONE]
-          Parameters to define cluster on demand instances.
+       --add-nfs=[id=ID],[mountOptions=MOUNTOPTIONS],[remoteMount=REMOTEMOUNT],[serverIpAddress=SERVERIPADDRESS]
+          Reference of existing NFS storage to import into your cluster.
 
-          For e.g. --add-on-demand-instances
-          id=c1,zone=us-central1-a,machineType=n1-standard-1,atmTags="tag1=val1".
+          id: ID of the storage resource, used to refer to this resource in
+          storage-configs. serverIpAddress: IP address of the NFS server.
+          remoteMount: Remote mount path on the NFS server. mountOptions:
+          Optional mount options for mounting the NFS share (e.g., ro,nosuid).
 
-          Sets add_on_demand_instances value.
+          For example --add-nfs
+          id=my-nfs,serverIpAddress=10.0.0.1,remoteMount=/share,mountOptions=ro.
 
-           atmTags
-              Sets atmTags value.
-
-               KEY
-                  Sets KEY value.
-
-               VALUE
-                  Sets VALUE value.
-
-           id
-              Required, sets id value.
-
-           machineType
-              Required, sets machineType value.
-
-           zone
-              Required, sets zone value.
+          Sets add_nfs value.
 
           Shorthand Example:
 
-              --add-on-demand-instances=atmTags={string=string},id=string,machineType=string,zone=string --add-on-demand-instances=atmTags={string=string},id=string,machineType=string,zone=string
+              --add-nfs=id=string,mountOptions=string,remoteMount=string,serverIpAddress=string --add-nfs=id=string,mountOptions=string,remoteMount=string,serverIpAddress=string
 
           JSON Example:
 
-              --add-on-demand-instances='[{"atmTags": {"string": "string"}, "id": "string", "machineType": "string", "zone": "string"}]'
+              --add-nfs='[{"id": "string", "mountOptions": "string", "remoteMount": "string", "serverIpAddress": "string"}]'
+
+          File Example:
+
+              --add-nfs=path_to_file.(yaml|json)
+
+       --add-on-demand-instances=[id=ID],[machineType=MACHINETYPE],[networkTags=NETWORKTAGS],[zone=ZONE]
+          Parameters to define cluster on demand instances.
+
+          For example --add-on-demand-instances
+          id=c1,zone=us-central1-a,machineType=n1-standard-1.
+
+          Sets add_on_demand_instances value.
+
+          Shorthand Example:
+
+              --add-on-demand-instances=id=string,machineType=string,networkTags=[string],zone=string --add-on-demand-instances=id=string,machineType=string,networkTags=[string],zone=string
+
+          JSON Example:
+
+              --add-on-demand-instances='[{"id": "string", "machineType": "string", "networkTags": ["string"], "zone": "string"}]'
 
           File Example:
 
               --add-on-demand-instances=path_to_file.(yaml|json)
 
-       --add-reserved-instances=[atmTags=ATMTAGS],[id=ID],[reservation=RESERVATION],[reservationBlock=RESERVATIONBLOCK],[reservationSubBlock=RESERVATIONSUBBLOCK]
+       --add-reserved-instances=[id=ID],[networkTags=NETWORKTAGS],[reservation=RESERVATION],[reservationBlock=RESERVATIONBLOCK],[reservationSubBlock=RESERVATIONSUBBLOCK]
           Parameters to define cluster reserved instances.
 
-          For e.g. --add-reserved-instances
+          For example --add-reserved-instances
           id=c1,reservation=zones/us-central1-a/reservations/reservation-1
 
           Exactly one of reservation, reservation-block, or
@@ -600,273 +487,33 @@ REQUIRED FLAGS
 
           Sets add_reserved_instances value.
 
-           atmTags
-              Sets atmTags value.
-
-               KEY
-                  Sets KEY value.
-
-               VALUE
-                  Sets VALUE value.
-
-           id
-              Required, sets id value.
-
-           reservation
-              Sets reservation value.
-
-           reservationBlock
-              Sets reservationBlock value.
-
-           reservationSubBlock
-              Sets reservationSubBlock value.
-
           Shorthand Example:
 
-              --add-reserved-instances=atmTags={string=string},id=string,reservation=string,reservationBlock=string,reservationSubBlock=string --add-reserved-instances=atmTags={string=string},id=string,reservation=string,reservationBlock=string,reservationSubBlock=string
+              --add-reserved-instances=id=string,networkTags=[string],reservation=string,reservationBlock=string,reservationSubBlock=string --add-reserved-instances=id=string,networkTags=[string],reservation=string,reservationBlock=string,reservationSubBlock=string
 
           JSON Example:
 
-              --add-reserved-instances='[{"atmTags": {"string": "string"}, "id": "string", "reservation": "string", "reservationBlock": "string", "reservationSubBlock": "string"}]'
+              --add-reserved-instances='[{"id": "string", "networkTags": ["string"], "reservation": "string", "reservationBlock": "string", "reservationSubBlock": "string"}]'
 
           File Example:
 
               --add-reserved-instances=path_to_file.(yaml|json)
 
-       --add-slurm-epilog-scripts=[ADD_SLURM_EPILOG_SCRIPTS,...]
-          Slurm epilog bash scripts.
-
-          For e.g. --add-slurm-epilog-scripts script1.sh,script2.sh
-
-       --add-slurm-node-sets=[bootDisk=BOOTDISK],[computeId=COMPUTEID],[computeInstance=COMPUTEINSTANCE],[container-resource-labels=CONTAINER-RESOURCE-LABELS],[container-startup-script=CONTAINER-STARTUP-SCRIPT],[containerNodePool=CONTAINERNODEPOOL],[id=ID],[labels=LABELS],[maxDynamicNodeCount=MAXDYNAMICNODECOUNT],[startupScript=STARTUPSCRIPT],[startupScriptTimeout=STARTUPSCRIPTTIMEOUT],[staticNodeCount=STATICNODECOUNT],[storageConfigs=STORAGECONFIGS],[type=TYPE]
-          Parameters to define slurm cluster nodeset config.
-
-          For e.g. --add-slurm-node-sets
-          id=ns1,computeId=c1,type=gce,staticNodeCount=1,maxDynamicNodeCount=2,startupScript="echo
-          hello",labels="k1=v1"
-
-          To configure a node set backed by Google Kubernetes Engine, use
-          type=gke. If type=gke is specified, Compute Engine specific fields
-          (labels, startupScript, bootDisk, startupScriptTimeout) cannot be
-          used, but container-specific fields (container-resource-labels,
-          container-startup-script) may be used. For e.g. --add-slurm-node-sets
-          id=ns1,computeId=c1,type=gke For e.g. --add-slurm-node-sets
-          id=ns1,computeId=c1,type=gke,container-resource-labels="k1=v1",container-startup-script="echo
-          hello"
-
-          Defaults:
-          ▸ staticNodeCount: 1
-          ▸ type: gce
-
-          Note:
-          ▸ startupScript:
-            ▫ Either str or file_path
-            ▫ For file_path, only bash file format (.sh or .bash) is
-              supported.
-            ▫ For file_path, only absolute path is supported.
-
-            Sets add_slurm_node_sets value.
-
-           bootDisk
-              Sets bootDisk value.
-
-               image
-                  Sets image value.
-
-               sizeGb
-                  Required, sets sizeGb value.
-
-               type
-                  Required, sets type value.
-
-           computeId
-              Sets computeId value.
-
-           computeInstance
-              Sets computeInstance value.
-
-               bootDisk
-                  Sets bootDisk value.
-
-                   image
-                      Sets image value.
-
-                   sizeGb
-                      Required, sets sizeGb value.
-
-                   type
-                      Required, sets type value.
-
-               labels
-                  Sets labels value.
-
-                   KEY
-                      Sets KEY value.
-
-                   VALUE
-                      Sets VALUE value.
-
-               startupScript
-                  Sets startupScript value.
-
-               startupScriptTimeout
-                  Sets startupScriptTimeout value.
-
-           container-resource-labels
-              Sets container-resource-labels value.
-
-               KEY
-                  Sets KEY value.
-
-               VALUE
-                  Sets VALUE value.
-
-           container-startup-script
-              Sets container-startup-script value.
-
-           containerNodePool
-              Sets containerNodePool value.
-
-               resourceLabels
-                  Sets resourceLabels value.
-
-                   KEY
-                      Sets KEY value.
-
-                   VALUE
-                      Sets VALUE value.
-
-               startupScript
-                  Sets startupScript value.
-
-           id
-              Required, sets id value.
-
-           labels
-              Sets labels value.
-
-               KEY
-                  Sets KEY value.
-
-               VALUE
-                  Sets VALUE value.
-
-           maxDynamicNodeCount
-              Sets maxDynamicNodeCount value.
-
-           startupScript
-              Sets startupScript value.
-
-           startupScriptTimeout
-              Sets startupScriptTimeout value.
-
-           staticNodeCount
-              Sets staticNodeCount value.
-
-           storageConfigs
-              Sets storageConfigs value.
-
-               id
-                  Required, sets id value.
-
-               localMount
-                  Required, sets localMount value.
-
-           type
-              Sets type value.
-
-          Shorthand Example:
-
-              --add-slurm-node-sets=bootDisk={image=string,sizeGb=int,type=string},computeId=string,computeInstance={bootDisk={image=string,sizeGb=int,type=string},labels={string=string},startupScript=string,startupScriptTimeout=string},container-resource-labels={string=string},container-startup-script=string,containerNodePool={resourceLabels={string=string},startupScript=string},id=string,labels={string=string},maxDynamicNodeCount=int,startupScript=string,startupScriptTimeout=string,staticNodeCount=int,storageConfigs=[{id=string,localMount=string}],type=string --add-slurm-node-sets=bootDisk={image=string,sizeGb=int,type=string},computeId=string,computeInstance={bootDisk={image=string,sizeGb=int,type=string},labels={string=string},startupScript=string,startupScriptTimeout=string},container-resource-labels={string=string},container-startup-script=string,containerNodePool={resourceLabels={string=string},startupScript=string},id=string,labels={string=string},maxDynamicNodeCount=int,startupScript=string,startupScriptTimeout=string,staticNodeCount=int,storageConfigs=[{id=string,localMount=string}],type=string
-
-          JSON Example:
-
-              --add-slurm-node-sets='[{"bootDisk": {"image": "string", "sizeGb": int, "type": "string"}, "computeId": "string", "computeInstance": {"bootDisk": {"image": "string", "sizeGb": int, "type": "string"}, "labels": {"string": "string"}, "startupScript": "string", "startupScriptTimeout": "string"}, "container-resource-labels": {"string": "string"}, "container-startup-script": "string", "containerNodePool": {"resourceLabels": {"string": "string"}, "startupScript": "string"}, "id": "string", "labels": {"string": "string"}, "maxDynamicNodeCount": int, "startupScript": "string", "startupScriptTimeout": "string", "staticNodeCount": int, "storageConfigs": [{"id": "string", "localMount": "string"}], "type": "string"}]'
-
-          File Example:
-
-              --add-slurm-node-sets=path_to_file.(yaml|json)
-
-       --add-slurm-partitions=[exclusive=EXCLUSIVE],[id=ID],[nodeSetIds=NODESETIDS]
-          Parameters to define slurm cluster partitions.
-
-          For e.g. --add-slurm-partitions
-          id=p1,nodesetIds=[ns1,ns2],exclusive=false.
-
-          Sets add_slurm_partitions value.
-
-           exclusive
-              Sets exclusive value.
-
-           id
-              Required, sets id value.
-
-           nodeSetIds
-              Required, sets nodeSetIds value.
-
-          Shorthand Example:
-
-              --add-slurm-partitions=exclusive=boolean,id=string,nodeSetIds=[string] --add-slurm-partitions=exclusive=boolean,id=string,nodeSetIds=[string]
-
-          JSON Example:
-
-              --add-slurm-partitions='[{"exclusive": boolean, "id": "string", "nodeSetIds": ["string"]}]'
-
-          File Example:
-
-              --add-slurm-partitions=path_to_file.(yaml|json)
-
-       --add-slurm-prolog-scripts=[ADD_SLURM_PROLOG_SCRIPTS,...]
-          Slurm prolog bash scripts.
-
-          For e.g. --add-slurm-prolog-scripts script1.sh,script2.sh
-
-       --add-slurm-task-epilog-scripts=[ADD_SLURM_TASK_EPILOG_SCRIPTS,...]
-          Slurm task epilog bash scripts.
-
-          For e.g. --add-slurm-task-epilog-scripts script1.sh,script2.sh
-
-       --add-slurm-task-prolog-scripts=[ADD_SLURM_TASK_PROLOG_SCRIPTS,...]
-          Slurm task prolog bash scripts.
-
-          For e.g. --add-slurm-task-prolog-scripts script1.sh,script2.sh
-
-       --add-spot-instances=[atmTags=ATMTAGS],[id=ID],[machineType=MACHINETYPE],[terminationAction=TERMINATIONACTION],[zone=ZONE]
+       --add-spot-instances=[id=ID],[machineType=MACHINETYPE],[networkTags=NETWORKTAGS],[terminationAction=TERMINATIONACTION],[zone=ZONE]
           Parameters to define cluster spot instances.
 
-          For e.g. --add-spot-instances
-          id=c1,zone=us-central1-a,machineType=n1-standard-1,atmTags="tag1=val1".
+          For example --add-spot-instances
+          id=c1,zone=us-central1-a,machineType=n1-standard-1.
 
           Sets add_spot_instances value.
 
-           atmTags
-              Sets atmTags value.
-
-               KEY
-                  Sets KEY value.
-
-               VALUE
-                  Sets VALUE value.
-
-           id
-              Required, sets id value.
-
-           machineType
-              Required, sets machineType value.
-
-           terminationAction
-              Sets terminationAction value.
-
-           zone
-              Required, sets zone value.
-
           Shorthand Example:
 
-              --add-spot-instances=atmTags={string=string},id=string,machineType=string,terminationAction=string,zone=string --add-spot-instances=atmTags={string=string},id=string,machineType=string,terminationAction=string,zone=string
+              --add-spot-instances=id=string,machineType=string,networkTags=[string],terminationAction=string,zone=string --add-spot-instances=id=string,machineType=string,networkTags=[string],terminationAction=string,zone=string
 
           JSON Example:
 
-              --add-spot-instances='[{"atmTags": {"string": "string"}, "id": "string", "machineType": "string", "terminationAction": "string", "zone": "string"}]'
+              --add-spot-instances='[{"id": "string", "machineType": "string", "networkTags": ["string"], "terminationAction": "string", "zone": "string"}]'
 
           File Example:
 
@@ -879,15 +526,9 @@ REQUIRED FLAGS
           storage-configs. name: Name of the existing Cloud Storage bucket to
           import from your project in the format of bucket-name.
 
-          For e.g. --add-storage-buckets id=my-bucket,name=bucket-1.
+          For example --add-storage-buckets id=my-bucket,name=bucket-1.
 
           Sets add_storage_buckets value.
-
-           id
-              Required, sets id value.
-
-           name
-              Required, sets name value.
 
           Shorthand Example:
 
@@ -904,906 +545,351 @@ REQUIRED FLAGS
        --description=DESCRIPTION
           Description of the cluster.
 
-          For e.g. --description "My cluster"
+          For example --description "My cluster"
 
        --remove-filestore-instances=[REMOVE_FILESTORE_INSTANCES,...]
           Parameters to remove filestore instance config by filestore name.
 
-          For e.g. --remove-filestore-instances
+          For example --remove-filestore-instances
           locations/us-central1/instances/filestore-1,locations/us-central1/instances/filestore-2,...
 
        --remove-flex-start-instances=[REMOVE_FLEX_START_INSTANCES,...]
           Parameters to remove Flex Start instance config by compute id.
 
-          For e.g. --remove-flex-start-instances c1,c2,...
+          For example --remove-flex-start-instances c1,c2,...
 
        --remove-labels=[REMOVE_LABELS,...]
           Parameters to remove cluster label by key.
 
-          For e.g. --remove-labels key1,key2,...
+          For example --remove-labels key1,key2,...
 
        --remove-lustre-instances=[REMOVE_LUSTRE_INSTANCES,...]
           Parameters to remove lustre instance config by lustre name.
 
-          For e.g. --remove-lustre-instances
+          For example --remove-lustre-instances
           locations/us-central1/instances/lustre-1,locations/us-central1/instances/lustre-2,...
+
+       --remove-nfs=[REMOVE_NFS,...]
+          Parameters to remove NFS storage resource config by storage ID.
+
+          For example --remove-nfs my-nfs-1,my-nfs-2,...
 
        --remove-on-demand-instances=[REMOVE_ON_DEMAND_INSTANCES,...]
           Parameters to remove on demand instances config by compute id.
 
-          For e.g. --remove-on-demand-instances c1,c2,...
+          For example --remove-on-demand-instances c1,c2,...
 
        --remove-reserved-instances=[REMOVE_RESERVED_INSTANCES,...]
           Parameters to remove reserved instance config by compute id.
 
-          For e.g. --remove-reserved-instances c1,c2,...
-
-       --remove-slurm-epilog-scripts=[REMOVE_SLURM_EPILOG_SCRIPTS,...]
-          Scripts to remove from Slurm epilog bash scripts.
-
-          For e.g. --remove-slurm-epilog-scripts script1.sh,script2.sh
-
-       --remove-slurm-node-sets=[REMOVE_SLURM_NODE_SETS,...]
-          Parameters to remove slurm nodeset config by nodeset id.
-
-          For e.g. --remove-slurm-node-sets ns1,ns2,...
-
-       --remove-slurm-partitions=[REMOVE_SLURM_PARTITIONS,...]
-          Parameters to remove slurm partition config by partition id.
-
-          For e.g. --remove-slurm-partitions p1,p2,...
-
-       --remove-slurm-prolog-scripts=[REMOVE_SLURM_PROLOG_SCRIPTS,...]
-          Scripts to remove from Slurm prolog bash scripts.
-
-          For e.g. --remove-slurm-prolog-scripts script1.sh,script2.sh
-
-       --remove-slurm-task-epilog-scripts=[REMOVE_SLURM_TASK_EPILOG_SCRIPTS,...]
-          Scripts to remove from Slurm task epilog bash scripts.
-
-          For e.g. --remove-slurm-task-epilog-scripts script1.sh,script2.sh
-
-       --remove-slurm-task-prolog-scripts=[REMOVE_SLURM_TASK_PROLOG_SCRIPTS,...]
-          Scripts to remove from Slurm task prolog bash scripts.
-
-          For e.g. --remove-slurm-task-prolog-scripts script1.sh,script2.sh
+          For example --remove-reserved-instances c1,c2,...
 
        --remove-spot-instances=[REMOVE_SPOT_INSTANCES,...]
           Parameters to remove spot instance config by compute id.
 
-          For e.g. --remove-spot-instances c1,c2,...
+          For example --remove-spot-instances c1,c2,...
 
        --remove-storage-buckets=[REMOVE_STORAGE_BUCKETS,...]
           Parameters to remove Google Cloud Storage bucket by bucket name.
 
-          For e.g. --remove-storage-buckets bucket-1,bucket-2,...
+          For example --remove-storage-buckets bucket-1,bucket-2,...
 
-       --slurm-default-partition=SLURM_DEFAULT_PARTITION
-          Parameters to define slurm cluster default partition.
+       Orchestrator configuration for the cluster.
 
-          For e.g. --slurm-default-partition p1
+       At most one of these can be specified:
 
-       --update-slurm-config=[accountingStorageEnforceFlags=ACCOUNTINGSTORAGEENFORCEFLAGS],[healthCheckInterval=HEALTHCHECKINTERVAL],[healthCheckNodeState=HEALTHCHECKNODESTATE],[healthCheckProgram=HEALTHCHECKPROGRAM],[preemptExemptTime=PREEMPTEXEMPTTIME],[preemptMode=PREEMPTMODE],[preemptType=PREEMPTTYPE],[priorityType=PRIORITYTYPE],[priorityWeightAge=PRIORITYWEIGHTAGE],[priorityWeightAssoc=PRIORITYWEIGHTASSOC],[priorityWeightFairshare=PRIORITYWEIGHTFAIRSHARE],[priorityWeightJobSize=PRIORITYWEIGHTJOBSIZE],[priorityWeightPartition=PRIORITYWEIGHTPARTITION],[priorityWeightQos=PRIORITYWEIGHTQOS],[priorityWeightTres=PRIORITYWEIGHTTRES],[prologEpilogTimeout=PROLOGEPILOGTIMEOUT],[prologFlags=PROLOGFLAGS],[requeueExitCodes=REQUEUEEXITCODES],[requeueHoldExitCodes=REQUEUEHOLDEXITCODES]
-          Parameters to define slurm cluster config.
+         Configuration of orchestration type for Managed Compute Clusters.
 
-          For e.g. --update-slurm-config
-          healthCheckInterval=10,healthCheckNodeState=IDLE,healthCheckProgram=/usr/bin/true.
+         --add-managed-instance-groups=[acceleratorTopology=ACCELERATORTOPOLOGY],[bootDisk=BOOTDISK],[computeId=COMPUTEID],[enablePublicIps=ENABLEPUBLICIPS],[id=ID],[serviceAccount=SERVICEACCOUNT],[startupScript=STARTUPSCRIPT],[storageConfigs=STORAGECONFIGS],[targetSize=TARGETSIZE]
+            Parameters to define Compute Engine orchestrator managed instance
+            group config.
 
-          Sets update_slurm_config value.
+            Required fields:
+            ▫ id
+            ▫ computeId
 
-           accountingStorageEnforceFlags
-              Sets accountingStorageEnforceFlags value.
+            For example --add-managed-instance-groups
+            id=mig1,computeId=c1,targetSize=2,\
+            acceleratorTopology=2x4,enablePublicIps=true,\ startupScript="echo
+            hello",bootDisk="{type=pd-balanced,sizeGb=100}"
 
-           healthCheckInterval
-              Sets healthCheckInterval value.
+            Note:
+            ▫ startupScript:
+              ◇ Either str or file_path
+              ◇ For file_path, only bash file format (.sh or .bash) is
+                supported.
+              ◇ For file_path, only absolute path is supported.
+            ▫ bootDisk.storagePools:
+              ◇ At most 1 storage pool is supported.
+              ◇ storagePools: The name of the storage pool to use, in the
+                format zones/us-central1-a/storagePools/pool1.
 
-           healthCheckNodeState
-              Sets healthCheckNodeState value.
+              Sets add_managed_instance_groups value.
 
-           healthCheckProgram
-              Sets healthCheckProgram value.
+            Shorthand Example:
 
-           preemptExemptTime
-              Sets preemptExemptTime value.
+                --add-managed-instance-groups=acceleratorTopology=string,bootDisk={image=string,sizeGb=int,storagePools=[string],type=string},computeId=string,enablePublicIps=boolean,id=string,serviceAccount={email=string,scopes=[string]},startupScript=string,storageConfigs=[{id=string,localMount=string}],targetSize=int --add-managed-instance-groups=acceleratorTopology=string,bootDisk={image=string,sizeGb=int,storagePools=[string],type=string},computeId=string,enablePublicIps=boolean,id=string,serviceAccount={email=string,scopes=[string]},startupScript=string,storageConfigs=[{id=string,localMount=string}],targetSize=int
 
-           preemptMode
-              Sets preemptMode value.
+            JSON Example:
 
-           preemptType
-              Sets preemptType value.
+                --add-managed-instance-groups='[{"acceleratorTopology": "string", "bootDisk": {"image": "string", "sizeGb": int, "storagePools": ["string"], "type": "string"}, "computeId": "string", "enablePublicIps": boolean, "id": "string", "serviceAccount": {"email": "string", "scopes": ["string"]}, "startupScript": "string", "storageConfigs": [{"id": "string", "localMount": "string"}], "targetSize": int}]'
 
-           priorityType
-              Sets priorityType value.
+            File Example:
 
-           priorityWeightAge
-              Sets priorityWeightAge value.
+                --add-managed-instance-groups=path_to_file.(yaml|json)
 
-           priorityWeightAssoc
-              Sets priorityWeightAssoc value.
+         --remove-managed-instance-groups=[REMOVE_MANAGED_INSTANCE_GROUPS,...]
+            Parameters to remove managed instance group config by id.
 
-           priorityWeightFairshare
-              Sets priorityWeightFairshare value.
+            For example --remove-managed-instance-groups mig1,mig2,...
 
-           priorityWeightJobSize
-              Sets priorityWeightJobSize value.
+         --update-managed-instance-groups=[acceleratorTopology=ACCELERATORTOPOLOGY],[bootDisk=BOOTDISK],[computeId=COMPUTEID],[enablePublicIps=ENABLEPUBLICIPS],[id=ID],[startupScript=STARTUPSCRIPT],[storageConfigs=STORAGECONFIGS],[targetSize=TARGETSIZE]
+            Parameters to update Compute Engine orchestrator managed instance
+            group config.
 
-           priorityWeightPartition
-              Sets priorityWeightPartition value.
+            Required fields:
+            ▫ id
 
-           priorityWeightQos
-              Sets priorityWeightQos value.
+            For example --update-managed-instance-groups id=mig1,targetSize=4,\
+            startupScript="echo updated".
 
-           priorityWeightTres
-              Sets priorityWeightTres value.
+            Sets update_managed_instance_groups value.
 
-           prologEpilogTimeout
-              Sets prologEpilogTimeout value.
+            Shorthand Example:
 
-           prologFlags
-              Sets prologFlags value.
+                --update-managed-instance-groups=acceleratorTopology=string,bootDisk={image=string,sizeGb=int,storagePools=[string],type=string},computeId=string,enablePublicIps=boolean,id=string,startupScript=string,storageConfigs=[{id=string,localMount=string}],targetSize=int --update-managed-instance-groups=acceleratorTopology=string,bootDisk={image=string,sizeGb=int,storagePools=[string],type=string},computeId=string,enablePublicIps=boolean,id=string,startupScript=string,storageConfigs=[{id=string,localMount=string}],targetSize=int
 
-           requeueExitCodes
-              Sets requeueExitCodes value.
+            JSON Example:
 
-           requeueHoldExitCodes
-              Sets requeueHoldExitCodes value.
+                --update-managed-instance-groups='[{"acceleratorTopology": "string", "bootDisk": {"image": "string", "sizeGb": int, "storagePools": ["string"], "type": "string"}, "computeId": "string", "enablePublicIps": boolean, "id": "string", "startupScript": "string", "storageConfigs": [{"id": "string", "localMount": "string"}], "targetSize": int}]'
 
-          Shorthand Example:
+            File Example:
 
-              --update-slurm-config={accountingStorageEnforceFlags,healthCheckInterval=int,healthCheckNodeState=string,healthCheckProgram=string,preemptExemptTime=string,preemptMode,preemptType=string,priorityType=string,priorityWeightAge=int,priorityWeightAssoc=int,priorityWeightFairshare=int,priorityWeightJobSize=int,priorityWeightPartition=int,priorityWeightQos=int,priorityWeightTres=string,prologEpilogTimeout=string,prologFlags,requeueExitCodes,requeueHoldExitCodes}
+                --update-managed-instance-groups=path_to_file.(yaml|json)
 
-          JSON Example:
+         Slurm orchestrator configuration for the cluster.
 
-              --update-slurm-config='{"accountingStorageEnforceFlags", "healthCheckInterval": int, "healthCheckNodeState": "string", "healthCheckProgram": "string", "preemptExemptTime": "string", "preemptMode", "preemptType": "string", "priorityType": "string", "priorityWeightAge": int, "priorityWeightAssoc": int, "priorityWeightFairshare": int, "priorityWeightJobSize": int, "priorityWeightPartition": int, "priorityWeightQos": int, "priorityWeightTres": "string", "prologEpilogTimeout": "string", "prologFlags", "requeueExitCodes", "requeueHoldExitCodes"}'
+         --add-slurm-epilog-scripts=[ADD_SLURM_EPILOG_SCRIPTS,...]
+            Slurm epilog bash scripts.
 
-          File Example:
+            For example --add-slurm-epilog-scripts script1.sh,script2.sh
 
-              --update-slurm-config=path_to_file.(yaml|json)
+         --add-slurm-node-sets=[bootDisk=BOOTDISK],[computeId=COMPUTEID],[computeInstance=COMPUTEINSTANCE],[config=CONFIG],[container-resource-labels=CONTAINER-RESOURCE-LABELS],[container-startup-script=CONTAINER-STARTUP-SCRIPT],[containerNodePool=CONTAINERNODEPOOL],[id=ID],[labels=LABELS],[maxDynamicNodeCount=MAXDYNAMICNODECOUNT],[startupScript=STARTUPSCRIPT],[startupScriptTimeout=STARTUPSCRIPTTIMEOUT],[staticNodeCount=STATICNODECOUNT],[storageConfigs=STORAGECONFIGS],[type=TYPE]
+            Parameters to define slurm cluster nodeset config.
 
-       --update-slurm-disable-health-check-program
-          If true, health checking is disabled, and health_check_interval,
-          health_check_node_state, and health_check_program should not be
-          passed in.
+            Required fields:
+            ▫ id
 
-          For e.g. --update-slurm-disable-health-check-program
+            For example --add-slurm-node-sets
+            id=ns1,computeId=c1,type=gce,staticNodeCount=1,maxDynamicNodeCount=2,startupScript="echo
+            hello",bootDisk=type=hyperdisk-balanced,storagePools=[zones/us-central1-a/storagePools/pool1]
 
-       --update-slurm-login-node=[bootDisk=BOOTDISK],[count=COUNT],[startupScript=STARTUPSCRIPT]
-          Parameters to update slurm cluster login node. Only bootDisk, count
-          and startupScript can be updated.
+            To configure a nodeset backed by Google Kubernetes Engine, use
+            type=gke. If type=gke is specified, Compute Engine specific fields
+            (labels, startupScript, bootDisk, startupScriptTimeout) cannot be
+            used, but container-specific fields (container-resource-labels,
+            container-startup-script) may be used. For example
+            --add-slurm-node-sets id=ns1,computeId=c1,type=gke For example
+            --add-slurm-node-sets
+            id=ns1,computeId=c1,type=gke,container-resource-labels="k1=v1",container-startup-script="echo
+            hello"
 
-          For e.g. --update-slurm-login-node count=2,startupScript="echo
-          hello".
+            Defaults:
+            ▫ type: gce
 
-          Sets update_slurm_login_node value.
+            Note:
+            ▫ startupScript:
+              ◇ Either str or file_path
+              ◇ For file_path, only bash file format (.sh or .bash) is
+                supported.
+              ◇ For file_path, only absolute path is supported.
+            ▫ bootDisk.storagePools:
+              ◇ At most 1 storage pool is supported.
+              ◇ storagePools: The name of the storage pool to use, in the
+                format zones/us-central1-a/storagePools/pool1.
 
-           bootDisk
-              Sets bootDisk value.
+              Sets add_slurm_node_sets value.
 
-               image
-                  Sets image value.
+            Shorthand Example:
 
-               sizeGb
-                  Required, sets sizeGb value.
+                --add-slurm-node-sets=bootDisk={image=string,sizeGb=int,storagePools=[string],type=string},computeId=string,computeInstance={bootDisk={image=string,sizeGb=int,storagePools=[string],type=string},labels={string=string},startupScript=string,startupScriptTimeout=string},config={coreSpecCount=string,cpuSpecList=string,features=string,memSpecLimit=string,weight=string},container-resource-labels={string=string},container-startup-script=string,containerNodePool={resourceLabels={string=string},startupScript=string},id=string,labels={string=string},maxDynamicNodeCount=int,startupScript=string,startupScriptTimeout=string,staticNodeCount=int,storageConfigs=[{id=string,localMount=string}],type=string --add-slurm-node-sets=bootDisk={image=string,sizeGb=int,storagePools=[string],type=string},computeId=string,computeInstance={bootDisk={image=string,sizeGb=int,storagePools=[string],type=string},labels={string=string},startupScript=string,startupScriptTimeout=string},config={coreSpecCount=string,cpuSpecList=string,features=string,memSpecLimit=string,weight=string},container-resource-labels={string=string},container-startup-script=string,containerNodePool={resourceLabels={string=string},startupScript=string},id=string,labels={string=string},maxDynamicNodeCount=int,startupScript=string,startupScriptTimeout=string,staticNodeCount=int,storageConfigs=[{id=string,localMount=string}],type=string
 
-               type
-                  Required, sets type value.
+            JSON Example:
 
-           count
-              Sets count value.
+                --add-slurm-node-sets='[{"bootDisk": {"image": "string", "sizeGb": int, "storagePools": ["string"], "type": "string"}, "computeId": "string", "computeInstance": {"bootDisk": {"image": "string", "sizeGb": int, "storagePools": ["string"], "type": "string"}, "labels": {"string": "string"}, "startupScript": "string", "startupScriptTimeout": "string"}, "config": {"coreSpecCount": "string", "cpuSpecList": "string", "features": "string", "memSpecLimit": "string", "weight": "string"}, "container-resource-labels": {"string": "string"}, "container-startup-script": "string", "containerNodePool": {"resourceLabels": {"string": "string"}, "startupScript": "string"}, "id": "string", "labels": {"string": "string"}, "maxDynamicNodeCount": int, "startupScript": "string", "startupScriptTimeout": "string", "staticNodeCount": int, "storageConfigs": [{"id": "string", "localMount": "string"}], "type": "string"}]'
 
-           startupScript
-              Sets startupScript value.
+            File Example:
 
-          Shorthand Example:
+                --add-slurm-node-sets=path_to_file.(yaml|json)
 
-              --update-slurm-login-node=bootDisk={image=string,sizeGb=int,type=string},count=int,startupScript=string
+         --add-slurm-partitions=[config=CONFIG],[id=ID],[nodeSetIds=NODESETIDS]
+            Parameters to define slurm cluster partitions.
 
-          JSON Example:
+            For example --add-slurm-partitions id=p1,nodesetIds=[ns1,ns2].
 
-              --update-slurm-login-node='{"bootDisk": {"image": "string", "sizeGb": int, "type": "string"}, "count": int, "startupScript": "string"}'
+            Sets add_slurm_partitions value.
 
-          File Example:
+            Shorthand Example:
 
-              --update-slurm-login-node=path_to_file.(yaml|json)
+                --add-slurm-partitions=config={allowAccounts=string,allowQos=string,defMemPerCpu=string,defaultTime=string,denyAccounts=string,denyQos=string,exclusiveUser=string,graceTime=string,maxNodes=string,maxTime=string,overSubscribe=string,overTimeLimit=string,preemptMode=string,priorityJobFactor=string,priorityTier=string,qos=string,tresBillingWeights=string},id=string,nodeSetIds=[string] --add-slurm-partitions=config={allowAccounts=string,allowQos=string,defMemPerCpu=string,defaultTime=string,denyAccounts=string,denyQos=string,exclusiveUser=string,graceTime=string,maxNodes=string,maxTime=string,overSubscribe=string,overTimeLimit=string,preemptMode=string,priorityJobFactor=string,priorityTier=string,qos=string,tresBillingWeights=string},id=string,nodeSetIds=[string]
 
-       --update-slurm-node-sets=[bootDisk=BOOTDISK],[computeId=COMPUTEID],[computeInstance=COMPUTEINSTANCE],[container-resource-labels=CONTAINER-RESOURCE-LABELS],[container-startup-script=CONTAINER-STARTUP-SCRIPT],[containerNodePool=CONTAINERNODEPOOL],[id=ID],[labels=LABELS],[maxDynamicNodeCount=MAXDYNAMICNODECOUNT],[startupScript=STARTUPSCRIPT],[startupScriptTimeout=STARTUPSCRIPTTIMEOUT],[staticNodeCount=STATICNODECOUNT],[storageConfigs=STORAGECONFIGS],[type=TYPE]
-          Parameters to define and update slurm cluster nodeset config.
+            JSON Example:
 
-          For e.g. --update-slurm-node-sets
-          id=ns1,staticNodeCount=1,maxDynamicNodeCount=2
+                --add-slurm-partitions='[{"config": {"allowAccounts": "string", "allowQos": "string", "defMemPerCpu": "string", "defaultTime": "string", "denyAccounts": "string", "denyQos": "string", "exclusiveUser": "string", "graceTime": "string", "maxNodes": "string", "maxTime": "string", "overSubscribe": "string", "overTimeLimit": "string", "preemptMode": "string", "priorityJobFactor": "string", "priorityTier": "string", "qos": "string", "tresBillingWeights": "string"}, "id": "string", "nodeSetIds": ["string"]}]'
 
-          To update a node set backed by GKE, use container-resource-labels or
-          container-startup-script. For e.g. --update-slurm-node-sets
-          id=ns1,type=gke,container-resource-labels="k1=v1",container-startup-script="echo
-          hello".
+            File Example:
 
-          Sets update_slurm_node_sets value.
+                --add-slurm-partitions=path_to_file.(yaml|json)
 
-           bootDisk
-              Sets bootDisk value.
+         --add-slurm-prolog-scripts=[ADD_SLURM_PROLOG_SCRIPTS,...]
+            Slurm prolog bash scripts.
 
-               image
-                  Sets image value.
+            For example --add-slurm-prolog-scripts script1.sh,script2.sh
 
-               sizeGb
-                  Required, sets sizeGb value.
+         --add-slurm-task-epilog-scripts=[ADD_SLURM_TASK_EPILOG_SCRIPTS,...]
+            Slurm task epilog bash scripts.
 
-               type
-                  Required, sets type value.
+            For example --add-slurm-task-epilog-scripts script1.sh,script2.sh
 
-           computeId
-              Sets computeId value.
+         --add-slurm-task-prolog-scripts=[ADD_SLURM_TASK_PROLOG_SCRIPTS,...]
+            Slurm task prolog bash scripts.
 
-           computeInstance
-              Sets computeInstance value.
+            For example --add-slurm-task-prolog-scripts script1.sh,script2.sh
 
-               bootDisk
-                  Sets bootDisk value.
+         --enable-slurm-health-check
+            If false, Slurm health checking is disabled, and
+            health_check_interval, health_check_node_state, and
+            health_check_program should not be passed in.
 
-                   image
-                      Sets image value.
+            For example --no-enable-slurm-health-check.
 
-                   sizeGb
-                      Required, sets sizeGb value.
+            Enabled by default, use --no-enable-slurm-health-check to disable.
 
-                   type
-                      Required, sets type value.
+         --remove-slurm-epilog-scripts=[REMOVE_SLURM_EPILOG_SCRIPTS,...]
+            Scripts to remove from Slurm epilog bash scripts.
 
-               labels
-                  Sets labels value.
+            For example --remove-slurm-epilog-scripts script1.sh,script2.sh
 
-                   KEY
-                      Sets KEY value.
+         --remove-slurm-node-sets=[REMOVE_SLURM_NODE_SETS,...]
+            Parameters to remove slurm nodeset config by nodeset id.
 
-                   VALUE
-                      Sets VALUE value.
+            For example --remove-slurm-node-sets ns1,ns2,...
 
-               startupScript
-                  Sets startupScript value.
+         --remove-slurm-partitions=[REMOVE_SLURM_PARTITIONS,...]
+            Parameters to remove slurm partition config by partition id.
 
-               startupScriptTimeout
-                  Sets startupScriptTimeout value.
+            For example --remove-slurm-partitions p1,p2,...
 
-           container-resource-labels
-              Sets container-resource-labels value.
+         --remove-slurm-prolog-scripts=[REMOVE_SLURM_PROLOG_SCRIPTS,...]
+            Scripts to remove from Slurm prolog bash scripts.
 
-               KEY
-                  Sets KEY value.
+            For example --remove-slurm-prolog-scripts script1.sh,script2.sh
 
-               VALUE
-                  Sets VALUE value.
+         --remove-slurm-task-epilog-scripts=[REMOVE_SLURM_TASK_EPILOG_SCRIPTS,...]
+            Scripts to remove from Slurm task epilog bash scripts.
 
-           container-startup-script
-              Sets container-startup-script value.
+            For example --remove-slurm-task-epilog-scripts
+            script1.sh,script2.sh
 
-           containerNodePool
-              Sets containerNodePool value.
+         --remove-slurm-task-prolog-scripts=[REMOVE_SLURM_TASK_PROLOG_SCRIPTS,...]
+            Scripts to remove from Slurm task prolog bash scripts.
 
-               resourceLabels
-                  Sets resourceLabels value.
+            For example --remove-slurm-task-prolog-scripts
+            script1.sh,script2.sh
 
-                   KEY
-                      Sets KEY value.
+         --slurm-default-partition=SLURM_DEFAULT_PARTITION
+            Parameters to define slurm cluster default partition.
 
-                   VALUE
-                      Sets VALUE value.
+            For example --slurm-default-partition p1
 
-               startupScript
-                  Sets startupScript value.
+         --update-slurm-config=[UPDATE_SLURM_CONFIG,...]
+            Parameters to update slurm cluster config.
 
-           id
-              Required, sets id value.
+            Supports both dot-notation (e.g.
+            schedulerParameters.bfBusyNodes=true or
+            schedulerParameters.bf_busy_nodes=true,
+            additionalSettings.MaxArraySize=10000) and sub-dictionary notation
+            (e.g. schedulerParameters="{bfBusyNodes=true,bfInterval=30}" or
+            schedulerParameters="{bf_busy_nodes=true,bf_interval=30}",
+            additionalSettings="{MaxArraySize=10000,TreeWidth=50}"). Both
+            camelCase and snake_case (matching native Slurm parameter names)
+            are supported for nested parameters.
 
-           labels
-              Sets labels value.
+            For example: --update-slurm-config
+            defMemPerCpu=2048,healthCheckInterval=10,schedulerParameters.bf_busy_nodes=true,preemptParameters.youngest_first=true,additionalSettings.MaxArraySize=10000
+            or --update-slurm-config
+            defMemPerCpu=2048,schedulerParameters="{bf_busy_nodes=true,bf_interval=30}",preemptParameters="{youngest_first=true,suspend_grace_time=60}"
 
-               KEY
-                  Sets KEY value.
+         --update-slurm-login-node=[bootDisk=BOOTDISK],[count=COUNT],[startupScript=STARTUPSCRIPT]
+            Parameters to update slurm cluster login node. Only bootDisk, count
+            and startupScript can be updated.
 
-               VALUE
-                  Sets VALUE value.
+            For example --update-slurm-login-node count=2,startupScript="echo
+            hello",bootDisk=type=hyperdisk-balanced,storagePools=[zones/us-central1-a/storagePools/pool1]
 
-           maxDynamicNodeCount
-              Sets maxDynamicNodeCount value.
+            Note:
+            ▫ bootDisk.storagePools:
+              ◇ At most 1 storage pool is supported.
+              ◇ storagePools: The name of the storage pool to use, in the
+                format zones/us-central1-a/storagePools/pool1.
 
-           startupScript
-              Sets startupScript value.
+              Sets update_slurm_login_node value.
 
-           startupScriptTimeout
-              Sets startupScriptTimeout value.
+            Shorthand Example:
 
-           staticNodeCount
-              Sets staticNodeCount value.
+                --update-slurm-login-node=bootDisk={image=string,sizeGb=int,storagePools=[string],type=string},count=int,startupScript=string
 
-           storageConfigs
-              Sets storageConfigs value.
+            JSON Example:
 
-               id
-                  Required, sets id value.
+                --update-slurm-login-node='{"bootDisk": {"image": "string", "sizeGb": int, "storagePools": ["string"], "type": "string"}, "count": int, "startupScript": "string"}'
 
-               localMount
-                  Required, sets localMount value.
+            File Example:
 
-           type
-              Sets type value.
+                --update-slurm-login-node=path_to_file.(yaml|json)
 
-          Shorthand Example:
+         --update-slurm-node-sets=[bootDisk=BOOTDISK],[computeId=COMPUTEID],[computeInstance=COMPUTEINSTANCE],[config=CONFIG],[container-resource-labels=CONTAINER-RESOURCE-LABELS],[container-startup-script=CONTAINER-STARTUP-SCRIPT],[containerNodePool=CONTAINERNODEPOOL],[id=ID],[labels=LABELS],[maxDynamicNodeCount=MAXDYNAMICNODECOUNT],[startupScript=STARTUPSCRIPT],[startupScriptTimeout=STARTUPSCRIPTTIMEOUT],[staticNodeCount=STATICNODECOUNT],[storageConfigs=STORAGECONFIGS],[type=TYPE]
+            Parameters to define and update slurm cluster nodeset config.
 
-              --update-slurm-node-sets=bootDisk={image=string,sizeGb=int,type=string},computeId=string,computeInstance={bootDisk={image=string,sizeGb=int,type=string},labels={string=string},startupScript=string,startupScriptTimeout=string},container-resource-labels={string=string},container-startup-script=string,containerNodePool={resourceLabels={string=string},startupScript=string},id=string,labels={string=string},maxDynamicNodeCount=int,startupScript=string,startupScriptTimeout=string,staticNodeCount=int,storageConfigs=[{id=string,localMount=string}],type=string --update-slurm-node-sets=bootDisk={image=string,sizeGb=int,type=string},computeId=string,computeInstance={bootDisk={image=string,sizeGb=int,type=string},labels={string=string},startupScript=string,startupScriptTimeout=string},container-resource-labels={string=string},container-startup-script=string,containerNodePool={resourceLabels={string=string},startupScript=string},id=string,labels={string=string},maxDynamicNodeCount=int,startupScript=string,startupScriptTimeout=string,staticNodeCount=int,storageConfigs=[{id=string,localMount=string}],type=string
+            For example --update-slurm-node-sets
+            id=ns1,staticNodeCount=1,maxDynamicNodeCount=2
 
-          JSON Example:
+            To update a node set backed by GKE, use container-resource-labels
+            or container-startup-script. For example --update-slurm-node-sets
+            id=ns1,type=gke,container-resource-labels="k1=v1",container-startup-script="echo
+            hello".
 
-              --update-slurm-node-sets='[{"bootDisk": {"image": "string", "sizeGb": int, "type": "string"}, "computeId": "string", "computeInstance": {"bootDisk": {"image": "string", "sizeGb": int, "type": "string"}, "labels": {"string": "string"}, "startupScript": "string", "startupScriptTimeout": "string"}, "container-resource-labels": {"string": "string"}, "container-startup-script": "string", "containerNodePool": {"resourceLabels": {"string": "string"}, "startupScript": "string"}, "id": "string", "labels": {"string": "string"}, "maxDynamicNodeCount": int, "startupScript": "string", "startupScriptTimeout": "string", "staticNodeCount": int, "storageConfigs": [{"id": "string", "localMount": "string"}], "type": "string"}]'
+            Sets update_slurm_node_sets value.
 
-          File Example:
+            Shorthand Example:
 
-              --update-slurm-node-sets=path_to_file.(yaml|json)
+                --update-slurm-node-sets=bootDisk={image=string,sizeGb=int,storagePools=[string],type=string},computeId=string,computeInstance={bootDisk={image=string,sizeGb=int,storagePools=[string],type=string},labels={string=string},startupScript=string,startupScriptTimeout=string},config={coreSpecCount=string,cpuSpecList=string,features=string,memSpecLimit=string,weight=string},container-resource-labels={string=string},container-startup-script=string,containerNodePool={resourceLabels={string=string},startupScript=string},id=string,labels={string=string},maxDynamicNodeCount=int,startupScript=string,startupScriptTimeout=string,staticNodeCount=int,storageConfigs=[{id=string,localMount=string}],type=string --update-slurm-node-sets=bootDisk={image=string,sizeGb=int,storagePools=[string],type=string},computeId=string,computeInstance={bootDisk={image=string,sizeGb=int,storagePools=[string],type=string},labels={string=string},startupScript=string,startupScriptTimeout=string},config={coreSpecCount=string,cpuSpecList=string,features=string,memSpecLimit=string,weight=string},container-resource-labels={string=string},container-startup-script=string,containerNodePool={resourceLabels={string=string},startupScript=string},id=string,labels={string=string},maxDynamicNodeCount=int,startupScript=string,startupScriptTimeout=string,staticNodeCount=int,storageConfigs=[{id=string,localMount=string}],type=string
 
-       --update-slurm-partitions=[exclusive=EXCLUSIVE],[id=ID],[nodeSetIds=NODESETIDS]
-          Parameters to define and update slurm cluster partition config.
+            JSON Example:
 
-          For e.g. --update-slurm-partitions
-          id=p1,nodesetIds=[ns1,ns2],exclusive=false.
+                --update-slurm-node-sets='[{"bootDisk": {"image": "string", "sizeGb": int, "storagePools": ["string"], "type": "string"}, "computeId": "string", "computeInstance": {"bootDisk": {"image": "string", "sizeGb": int, "storagePools": ["string"], "type": "string"}, "labels": {"string": "string"}, "startupScript": "string", "startupScriptTimeout": "string"}, "config": {"coreSpecCount": "string", "cpuSpecList": "string", "features": "string", "memSpecLimit": "string", "weight": "string"}, "container-resource-labels": {"string": "string"}, "container-startup-script": "string", "containerNodePool": {"resourceLabels": {"string": "string"}, "startupScript": "string"}, "id": "string", "labels": {"string": "string"}, "maxDynamicNodeCount": int, "startupScript": "string", "startupScriptTimeout": "string", "staticNodeCount": int, "storageConfigs": [{"id": "string", "localMount": "string"}], "type": "string"}]'
 
-          Sets update_slurm_partitions value.
+            File Example:
 
-           exclusive
-              Sets exclusive value.
+                --update-slurm-node-sets=path_to_file.(yaml|json)
 
-           id
-              Required, sets id value.
+         --update-slurm-partitions=[config=CONFIG],[id=ID],[nodeSetIds=NODESETIDS]
+            Parameters to define and update slurm cluster partition config.
 
-           nodeSetIds
-              Sets nodeSetIds value.
+            For example --update-slurm-partitions id=p1,nodesetIds=[ns1,ns2].
 
-          Shorthand Example:
+            Sets update_slurm_partitions value.
 
-              --update-slurm-partitions=exclusive=boolean,id=string,nodeSetIds=[string] --update-slurm-partitions=exclusive=boolean,id=string,nodeSetIds=[string]
+            Shorthand Example:
 
-          JSON Example:
+                --update-slurm-partitions=config={allowAccounts=string,allowQos=string,defMemPerCpu=string,defaultTime=string,denyAccounts=string,denyQos=string,exclusiveUser=string,graceTime=string,maxNodes=string,maxTime=string,overSubscribe=string,overTimeLimit=string,preemptMode=string,priorityJobFactor=string,priorityTier=string,qos=string,tresBillingWeights=string},id=string,nodeSetIds=[string] --update-slurm-partitions=config={allowAccounts=string,allowQos=string,defMemPerCpu=string,defaultTime=string,denyAccounts=string,denyQos=string,exclusiveUser=string,graceTime=string,maxNodes=string,maxTime=string,overSubscribe=string,overTimeLimit=string,preemptMode=string,priorityJobFactor=string,priorityTier=string,qos=string,tresBillingWeights=string},id=string,nodeSetIds=[string]
 
-              --update-slurm-partitions='[{"exclusive": boolean, "id": "string", "nodeSetIds": ["string"]}]'
+            JSON Example:
 
-          File Example:
+                --update-slurm-partitions='[{"config": {"allowAccounts": "string", "allowQos": "string", "defMemPerCpu": "string", "defaultTime": "string", "denyAccounts": "string", "denyQos": "string", "exclusiveUser": "string", "graceTime": "string", "maxNodes": "string", "maxTime": "string", "overSubscribe": "string", "overTimeLimit": "string", "preemptMode": "string", "priorityJobFactor": "string", "priorityTier": "string", "qos": "string", "tresBillingWeights": "string"}, "id": "string", "nodeSetIds": ["string"]}]'
 
-              --update-slurm-partitions=path_to_file.(yaml|json)
+            File Example:
 
-       Cluster configuration for updates.
-
-       --config=[computeResources=COMPUTERESOURCES],[description=DESCRIPTION],[labels=LABELS],[name=NAME],[networkResources=NETWORKRESOURCES],[orchestrator=ORCHESTRATOR],[storageResources=STORAGERESOURCES]
-          Configuration of the cluster specs in the form of a JSON object.
-          Required, sets config value.
-
-           computeResources
-              Sets computeResources value.
-
-               KEY
-                  Sets KEY value.
-
-               VALUE
-                  Sets VALUE value.
-
-                   config
-                      Sets config value.
-
-                       newDwsFlexInstances
-                          Sets newDwsFlexInstances value.
-
-                           atmTags
-                              Sets atmTags value.
-
-                               KEY
-                                  Sets KEY value.
-
-                               VALUE
-                                  Sets VALUE value.
-
-                           machineType
-                              Sets machineType value.
-
-                           maxDuration
-                              Sets maxDuration value.
-
-                           terminationAction
-                              Sets terminationAction value.
-
-                           zone
-                              Sets zone value.
-
-                       newFlexStartInstances
-                          Sets newFlexStartInstances value.
-
-                           atmTags
-                              Sets atmTags value.
-
-                               KEY
-                                  Sets KEY value.
-
-                               VALUE
-                                  Sets VALUE value.
-
-                           machineType
-                              Sets machineType value.
-
-                           maxDuration
-                              Sets maxDuration value.
-
-                           terminationAction
-                              Sets terminationAction value.
-
-                           zone
-                              Sets zone value.
-
-                       newOnDemandInstances
-                          Sets newOnDemandInstances value.
-
-                           atmTags
-                              Sets atmTags value.
-
-                               KEY
-                                  Sets KEY value.
-
-                               VALUE
-                                  Sets VALUE value.
-
-                           machineType
-                              Sets machineType value.
-
-                           zone
-                              Sets zone value.
-
-                       newReservedInstances
-                          Sets newReservedInstances value.
-
-                           atmTags
-                              Sets atmTags value.
-
-                               KEY
-                                  Sets KEY value.
-
-                               VALUE
-                                  Sets VALUE value.
-
-                           machineType
-                              Sets machineType value.
-
-                           reservation
-                              Sets reservation value.
-
-                           reservationBlock
-                              Sets reservationBlock value.
-
-                           reservationSubBlock
-                              Sets reservationSubBlock value.
-
-                           type
-                              Sets type value.
-
-                           zone
-                              Sets zone value.
-
-                       newSpotInstances
-                          Sets newSpotInstances value.
-
-                           atmTags
-                              Sets atmTags value.
-
-                               KEY
-                                  Sets KEY value.
-
-                               VALUE
-                                  Sets VALUE value.
-
-                           machineType
-                              Sets machineType value.
-
-                           terminationAction
-                              Sets terminationAction value.
-
-                           zone
-                              Sets zone value.
-
-           description
-              Sets description value.
-
-           labels
-              Sets labels value.
-
-               KEY
-                  Sets KEY value.
-
-               VALUE
-                  Sets VALUE value.
-
-           name
-              Sets name value.
-
-           networkResources
-              Sets networkResources value.
-
-               KEY
-                  Sets KEY value.
-
-               VALUE
-                  Sets VALUE value.
-
-                   config
-                      Sets config value.
-
-                       existingComputeNetwork
-                          Sets existingComputeNetwork value.
-
-                           network
-                              Sets network value.
-
-                           subnetwork
-                              Sets subnetwork value.
-
-                       existingNetwork
-                          Sets existingNetwork value.
-
-                           network
-                              Sets network value.
-
-                           subnetwork
-                              Sets subnetwork value.
-
-                       newComputeNetwork
-                          Sets newComputeNetwork value.
-
-                           description
-                              Sets description value.
-
-                           network
-                              Sets network value.
-
-                       newNetwork
-                          Sets newNetwork value.
-
-                           description
-                              Sets description value.
-
-                           network
-                              Sets network value.
-
-           orchestrator
-              Sets orchestrator value.
-
-               slurm
-                  Sets slurm value.
-
-                   config
-                      Sets config value.
-
-                       accountingStorageEnforceFlags
-                          Sets accountingStorageEnforceFlags value.
-
-                       healthCheckInterval
-                          Sets healthCheckInterval value.
-
-                       healthCheckNodeState
-                          Sets healthCheckNodeState value.
-
-                       healthCheckProgram
-                          Sets healthCheckProgram value.
-
-                       preemptExemptTime
-                          Sets preemptExemptTime value.
-
-                       preemptMode
-                          Sets preemptMode value.
-
-                       preemptType
-                          Sets preemptType value.
-
-                       priorityType
-                          Sets priorityType value.
-
-                       priorityWeightAge
-                          Sets priorityWeightAge value.
-
-                       priorityWeightAssoc
-                          Sets priorityWeightAssoc value.
-
-                       priorityWeightFairshare
-                          Sets priorityWeightFairshare value.
-
-                       priorityWeightJobSize
-                          Sets priorityWeightJobSize value.
-
-                       priorityWeightPartition
-                          Sets priorityWeightPartition value.
-
-                       priorityWeightQos
-                          Sets priorityWeightQos value.
-
-                       priorityWeightTres
-                          Sets priorityWeightTres value.
-
-                       prologEpilogTimeout
-                          Sets prologEpilogTimeout value.
-
-                       prologFlags
-                          Sets prologFlags value.
-
-                       requeueExitCodes
-                          Sets requeueExitCodes value.
-
-                       requeueHoldExitCodes
-                          Sets requeueHoldExitCodes value.
-
-                   defaultPartition
-                      Sets defaultPartition value.
-
-                   disableHealthCheckProgram
-                      Sets disableHealthCheckProgram value.
-
-                   epilogBashScripts
-                      Sets epilogBashScripts value.
-
-                   loginNodes
-                      Sets loginNodes value.
-
-                       bootDisk
-                          Sets bootDisk value.
-
-                           image
-                              Sets image value.
-
-                           sizeGb
-                              Required, sets sizeGb value.
-
-                           type
-                              Required, sets type value.
-
-                       count
-                          Sets count value.
-
-                       enableOsLogin
-                          Sets enableOsLogin value.
-
-                       enablePublicIps
-                          Sets enablePublicIps value.
-
-                       labels
-                          Sets labels value.
-
-                           KEY
-                              Sets KEY value.
-
-                           VALUE
-                              Sets VALUE value.
-
-                       machineType
-                          Sets machineType value.
-
-                       startupScript
-                          Sets startupScript value.
-
-                       storageConfigs
-                          Sets storageConfigs value.
-
-                           id
-                              Required, sets id value.
-
-                           localMount
-                              Required, sets localMount value.
-
-                       zone
-                          Sets zone value.
-
-                   nodeSets
-                      Sets nodeSets value.
-
-                       computeId
-                          Sets computeId value.
-
-                       computeInstance
-                          Sets computeInstance value.
-
-                           bootDisk
-                              Sets bootDisk value.
-
-                               image
-                                  Sets image value.
-
-                               sizeGb
-                                  Required, sets sizeGb value.
-
-                               type
-                                  Required, sets type value.
-
-                           labels
-                              Sets labels value.
-
-                               KEY
-                                  Sets KEY value.
-
-                               VALUE
-                                  Sets VALUE value.
-
-                           startupScript
-                              Sets startupScript value.
-
-                           startupScriptTimeout
-                              Sets startupScriptTimeout value.
-
-                       containerNodePool
-                          Sets containerNodePool value.
-
-                       id
-                          Sets id value.
-
-                       maxDynamicNodeCount
-                          Sets maxDynamicNodeCount value.
-
-                       staticNodeCount
-                          Sets staticNodeCount value.
-
-                       storageConfigs
-                          Sets storageConfigs value.
-
-                           id
-                              Required, sets id value.
-
-                           localMount
-                              Required, sets localMount value.
-
-                   partitions
-                      Sets partitions value.
-
-                       exclusive
-                          Sets exclusive value.
-
-                       id
-                          Sets id value.
-
-                       nodeSetIds
-                          Sets nodeSetIds value.
-
-                   prologBashScripts
-                      Sets prologBashScripts value.
-
-                   taskEpilogBashScripts
-                      Sets taskEpilogBashScripts value.
-
-                   taskPrologBashScripts
-                      Sets taskPrologBashScripts value.
-
-           storageResources
-              Sets storageResources value.
-
-               KEY
-                  Sets KEY value.
-
-               VALUE
-                  Sets VALUE value.
-
-                   config
-                      Sets config value.
-
-                       existingBucket
-                          Sets existingBucket value.
-
-                           bucket
-                              Sets bucket value.
-
-                       existingFilestore
-                          Sets existingFilestore value.
-
-                           filestore
-                              Sets filestore value.
-
-                       existingLustre
-                          Sets existingLustre value.
-
-                           lustre
-                              Sets lustre value.
-
-                       newBucket
-                          Sets newBucket value.
-
-                           autoclass
-                              Sets autoclass value.
-
-                               enabled
-                                  Sets enabled value.
-
-                               terminalStorageClass
-                                  Sets terminalStorageClass value.
-
-                           bucket
-                              Sets bucket value.
-
-                           hierarchicalNamespace
-                              Sets hierarchicalNamespace value.
-
-                               enabled
-                                  Sets enabled value.
-
-                           storageClass
-                              Sets storageClass value.
-
-                       newFilestore
-                          Sets newFilestore value.
-
-                           description
-                              Sets description value.
-
-                           fileShares
-                              Sets fileShares value.
-
-                               capacityGb
-                                  Sets capacityGb value.
-
-                               fileShare
-                                  Sets fileShare value.
-
-                           filestore
-                              Sets filestore value.
-
-                           id
-                              Sets id value.
-
-                           protocol
-                              Sets protocol value.
-
-                           tier
-                              Sets tier value.
-
-                       newLustre
-                          Sets newLustre value.
-
-                           capacityGb
-                              Sets capacityGb value.
-
-                           description
-                              Sets description value.
-
-                           filesystem
-                              Sets filesystem value.
-
-                           id
-                              Sets id value.
-
-                           lustre
-                              Sets lustre value.
-
-                           perUnitStorageThroughput
-                              Sets perUnitStorageThroughput value.
-
-          Shorthand Example:
-
-              --config=computeResources={string={config={newDwsFlexInstances={atmTags={string=string},machineType=string,maxDuration=string,terminationAction=string,zone=string},newFlexStartInstances={atmTags={string=string},machineType=string,maxDuration=string,terminationAction=string,zone=string},newOnDemandInstances={atmTags={string=string},machineType=string,zone=string},newReservedInstances={atmTags={string=string},machineType=string,reservation=string,reservationBlock=string,reservationSubBlock=string,type=string,zone=string},newSpotInstances={atmTags={string=string},machineType=string,terminationAction=string,zone=string}}}},description=string,labels={string=string},name=string,networkResources={string={config={existingComputeNetwork={network=string,subnetwork=string},existingNetwork={network=string,subnetwork=string},newComputeNetwork={description=string,network=string},newNetwork={description=string,network=string}}}},orchestrator={slurm={config={accountingStorageEnforceFlags,healthCheckInterval=int,healthCheckNodeState=string,healthCheckProgram=string,preemptExemptTime=string,preemptMode,preemptType=string,priorityType=string,priorityWeightAge=int,priorityWeightAssoc=int,priorityWeightFairshare=int,priorityWeightJobSize=int,priorityWeightPartition=int,priorityWeightQos=int,priorityWeightTres=string,prologEpilogTimeout=string,prologFlags,requeueExitCodes,requeueHoldExitCodes},defaultPartition=string,disableHealthCheckProgram=boolean,epilogBashScripts,loginNodes={bootDisk={image=string,sizeGb=int,type=string},count=int,enableOsLogin=boolean,enablePublicIps=boolean,labels={string=string},machineType=string,startupScript=string,storageConfigs=[{id=string,localMount=string}],zone=string},nodeSets=[{computeId=string,computeInstance={bootDisk={image=string,sizeGb=int,type=string},labels={string=string},startupScript=string,startupScriptTimeout=string},containerNodePool,id=string,maxDynamicNodeCount=int,staticNodeCount=int,storageConfigs=[{id=string,localMount=string}]}],partitions=[{exclusive=boolean,id=string,nodeSetIds=[string]}],prologBashScripts,taskEpilogBashScripts,taskPrologBashScripts}},storageResources={string={config={existingBucket={bucket=string},existingFilestore={filestore=string},existingLustre={lustre=string},newBucket={autoclass={enabled=boolean,terminalStorageClass=string},bucket=string,hierarchicalNamespace={enabled=boolean},storageClass=string},newFilestore={description=string,fileShares=[{capacityGb=int,fileShare=string}],filestore=string,id=string,protocol=string,tier=string},newLustre={capacityGb=int,description=string,filesystem=string,id=string,lustre=string,perUnitStorageThroughput=int}}}}
-
-          JSON Example:
-
-              --config='{"computeResources": {"string": {"config": {"newDwsFlexInstances": {"atmTags": {"string": "string"}, "machineType": "string", "maxDuration": "string", "terminationAction": "string", "zone": "string"}, "newFlexStartInstances": {"atmTags": {"string": "string"}, "machineType": "string", "maxDuration": "string", "terminationAction": "string", "zone": "string"}, "newOnDemandInstances": {"atmTags": {"string": "string"}, "machineType": "string", "zone": "string"}, "newReservedInstances": {"atmTags": {"string": "string"}, "machineType": "string", "reservation": "string", "reservationBlock": "string", "reservationSubBlock": "string", "type": "string", "zone": "string"}, "newSpotInstances": {"atmTags": {"string": "string"}, "machineType": "string", "terminationAction": "string", "zone": "string"}}}}, "description": "string", "labels": {"string": "string"}, "name": "string", "networkResources": {"string": {"config": {"existingComputeNetwork": {"network": "string", "subnetwork": "string"}, "existingNetwork": {"network": "string", "subnetwork": "string"}, "newComputeNetwork": {"description": "string", "network": "string"}, "newNetwork": {"description": "string", "network": "string"}}}}, "orchestrator": {"slurm": {"config": {"accountingStorageEnforceFlags", "healthCheckInterval": int, "healthCheckNodeState": "string", "healthCheckProgram": "string", "preemptExemptTime": "string", "preemptMode", "preemptType": "string", "priorityType": "string", "priorityWeightAge": int, "priorityWeightAssoc": int, "priorityWeightFairshare": int, "priorityWeightJobSize": int, "priorityWeightPartition": int, "priorityWeightQos": int, "priorityWeightTres": "string", "prologEpilogTimeout": "string", "prologFlags", "requeueExitCodes", "requeueHoldExitCodes"}, "defaultPartition": "string", "disableHealthCheckProgram": boolean, "epilogBashScripts", "loginNodes": {"bootDisk": {"image": "string", "sizeGb": int, "type": "string"}, "count": int, "enableOsLogin": boolean, "enablePublicIps": boolean, "labels": {"string": "string"}, "machineType": "string", "startupScript": "string", "storageConfigs": [{"id": "string", "localMount": "string"}], "zone": "string"}, "nodeSets": [{"computeId": "string", "computeInstance": {"bootDisk": {"image": "string", "sizeGb": int, "type": "string"}, "labels": {"string": "string"}, "startupScript": "string", "startupScriptTimeout": "string"}, "containerNodePool": {}, "id": "string", "maxDynamicNodeCount": int, "staticNodeCount": int, "storageConfigs": [{"id": "string", "localMount": "string"}]}], "partitions": [{"exclusive": boolean, "id": "string", "nodeSetIds": ["string"]}], "prologBashScripts", "taskEpilogBashScripts", "taskPrologBashScripts"}}, "storageResources": {"string": {"config": {"existingBucket": {"bucket": "string"}, "existingFilestore": {"filestore": "string"}, "existingLustre": {"lustre": "string"}, "newBucket": {"autoclass": {"enabled": boolean, "terminalStorageClass": "string"}, "bucket": "string", "hierarchicalNamespace": {"enabled": boolean}, "storageClass": "string"}, "newFilestore": {"description": "string", "fileShares": [{"capacityGb": int, "fileShare": "string"}], "filestore": "string", "id": "string", "protocol": "string", "tier": "string"}, "newLustre": {"capacityGb": int, "description": "string", "filesystem": "string", "id": "string", "lustre": "string", "perUnitStorageThroughput": int}}}}}'
-
-          File Example:
-
-              --config=path_to_file.(yaml|json)
-
-          This flag argument must be specified if any of the other arguments in
-          this group are specified.
-
-       --update-mask=UPDATE_MASK
-          Update mask to specify the fields to update.
-
-          For e.g. --update-mask "description,labels".
-
-          Required, sets update_mask value.
-
-          Input Example:
-
-              --update-mask=string
-
-          File Example:
-
-              --update-mask=path_to_file.(yaml|json)
-
-          This flag argument must be specified if any of the other arguments in
-          this group are specified.
+                --update-slurm-partitions=path_to_file.(yaml|json)
 
 OPTIONAL FLAGS
      --async
@@ -1818,11 +904,24 @@ GCLOUD WIDE FLAGS
 
     Run $ gcloud help for details.
 
+GUIDANCE
+  Incremental updates
+    Updates use a read-modify-write pattern: the command fetches the existing
+    cluster configuration, applies the requested --add-*, --update-*, or
+    --remove-* flag changes, and sends a patch request for only the modified
+    fields so existing resources are not unintentionally overwritten.
+
+  Using flags files
+    Store reusable cluster update flags in a YAML or JSON file and pass
+    --flags-file=FILE to apply repeatable modifications across clusters.
+
 NOTES
     This command is currently in alpha and might change without notice. If this
     command fails with API permission errors despite specifying the correct
     project, you might be trying to access an API with an invitation-only early
-    access allowlist. This variant is also available:
+    access allowlist. These variants are also available:
+
+        $ gcloud cluster-director clusters update
 
         $ gcloud beta cluster-director clusters update
 

@@ -6,15 +6,18 @@ SYNOPSIS
         [--[no-]allow-unauthenticated] [--async] [--breakglass=JUSTIFICATION]
         [--clear-vpc-connector] [--concurrency=CONCURRENCY]
         [--container=CONTAINER] [--[no-]cpu-boost] [--[no-]cpu-throttling]
-        [--[no-]default-url] [--delegate-builds] [--[no-]deploy-health-check]
-        [--description=DESCRIPTION] [--domain=DOMAIN]
+        [--[no-]default-url] [--[no-]deploy-health-check]
+        [--description=DESCRIPTION] [--domain=DOMAIN] [--dry-run]
         [--endpoint-mode=ENDPOINT_MODE]
-        [--execution-environment=EXECUTION_ENVIRONMENT] [--gpu-type=GPU_TYPE]
-        [--[no-]gpu-zonal-redundancy] [--[no-]iap]
-        [--ingress=INGRESS; default="all"] [--[no-]invoker-iam-check]
-        [--max=MAX] [--max-instances=MAX_INSTANCES] [--mesh=MESH] [--min=MIN]
-        [--min-instances=MIN_INSTANCES] [--public] [--region=REGION]
-        [--regions=REGIONS] [--remove-containers=[CONTAINER,...]]
+        [--execution-environment=EXECUTION_ENVIRONMENT]
+        [--functional-type=FUNCTIONAL_TYPE] [--gpu-type=GPU_TYPE]
+        [--[no-]gpu-zonal-redundancy] [--grace-period=GRACE_PERIOD]
+        [--[no-]iap] [--[no-]identity-certificate]
+        [--identity-type=IDENTITY_TYPE] [--ingress=INGRESS; default="all"]
+        [--[no-]invoker-iam-check] [--max=MAX] [--max-instances=MAX_INSTANCES]
+        [--mesh=MESH] [--min=MIN] [--min-instances=MIN_INSTANCES] [--public]
+        [--region=REGION] [--regions=REGIONS]
+        [--remove-containers=[CONTAINER,...]]
         [--revision-suffix=REVISION_SUFFIX] [--scaling=SCALING]
         [--scaling-concurrency-target=SCALING_CONCURRENCY_TARGET]
         [--scaling-cpu-target=SCALING_CPU_TARGET]
@@ -36,7 +39,7 @@ SYNOPSIS
           --cpu=CPU --depends-on=[CONTAINER,...] --gpu=GPU
           --liveness-probe=[KEY=VALUE,...] --memory=MEMORY --port=PORT
           --readiness-probe=[KEY=VALUE,...]
-          --remove-volume-mount=[MOUNT_PATH,...]
+          --remove-volume-mount=[MOUNT_PATH,...] --[no-]sandbox-launcher
           --startup-probe=[KEY=VALUE,...]
           --[no-]use-http2 --workdir=WORKDIR --base-image=BASE_IMAGE
           | --clear-base-image --build-env-vars-file=FILE_PATH
@@ -51,7 +54,8 @@ SYNOPSIS
           --update-env-vars=[KEY=VALUE,...] --clear-secrets
           | --set-secrets=[KEY=VALUE,...] | --remove-secrets=[KEY,...]
           --update-secrets=[KEY=VALUE,...] --command=[COMMAND,...]
-          | --function=FUNCTION --no-build --image=IMAGE --source=SOURCE]
+          | --function=FUNCTION --no-build
+          --image=IMAGE --local-build --[no-]run-upload --source=SOURCE]
         [--binary-authorization=POLICY | --clear-binary-authorization]
         [--clear-encryption-key-shutdown-hours
           | --encryption-key-shutdown-hours=ENCRYPTION_KEY_SHUTDOWN_HOURS]
@@ -159,10 +163,6 @@ FLAGS
         if not specified. Use --default-url to enable and --no-default-url to
         disable.
 
-     --delegate-builds
-        Specifies that the source deploy for run will use the Build API to
-        submit the build.
-
      --[no-]deploy-health-check
         Schedules a single instance of the Revision and waits for it to pass
         its startup probe for the deployment to succeed. If disabled, the
@@ -191,6 +191,10 @@ FLAGS
         To set the domain attribute:
         ◆ provide the argument --domain on the command line.
 
+     --dry-run
+        If set to true, only validates the configuration. The configuration is
+        not applied.
+
      --endpoint-mode=ENDPOINT_MODE
         Specifies endpoint mode for a given command. Regional endpoints provide
         enhanced data residency and reliability by ensuring your request is
@@ -218,6 +222,19 @@ FLAGS
          gen2
             Run the application in a second generation execution environment.
 
+     --functional-type=FUNCTIONAL_TYPE
+        Specifies the function of the resource for automatic registration in
+        Agent Registry. Once configured on a resource, this property is
+        immutable and cannot be changed or cleared. FUNCTIONAL_TYPE must be one
+        of:
+
+         agent
+            Registers the resource as an AI agent in Agent Registry. Requires
+            --identity-type=agent-identity.
+         mcp-server
+            Registers the resource as a Model Context Protocol (MCP) server in
+            Agent Registry.
+
      --gpu-type=GPU_TYPE
         The GPU type to use.
 
@@ -225,9 +242,36 @@ FLAGS
         Set GPU zonal redundancy. Use --gpu-zonal-redundancy to enable and
         --no-gpu-zonal-redundancy to disable.
 
+     --grace-period=GRACE_PERIOD
+        The duration between SIGTERM and SIGKILL when shutting down instances.
+        For example, "10s", "5m". If you don't specify a unit, seconds is
+        assumed. For example, "10" is 10 seconds. Specify 0s to skip SIGTERM
+        and force kill immediately. Leave unspecified or specify "default" to
+        revert back to the default value. This feature is in private preview
+        and is only available to allowlisted projects. Contact your account
+        team or support to get your project allowlisted.
+
      --[no-]iap
         Whether to enable IAP for the Service. Use --iap to enable and --no-iap
         to disable.
+
+     --[no-]identity-certificate
+        Enables automatic provisioning of identity certificates from the trust
+        domain into the container environment. These certificates are used to
+        request certificate-bound access tokens for secure service-to-service
+        communication. Use --identity-certificate to enable and
+        --no-identity-certificate to disable.
+
+     --identity-type=IDENTITY_TYPE
+        Configures the type of identity assigned to the resource. IDENTITY_TYPE
+        must be one of:
+
+         agent-identity
+            Assigns a SPIFFE agent identity.
+         service-account
+            Uses a service account.
+         workload-identity
+            Uses a managed identity.
 
      --ingress=INGRESS; default="all"
         Set the ingress traffic sources allowed to call the service. For Cloud
@@ -309,8 +353,9 @@ FLAGS
 
      --scaling=SCALING
         The scaling mode to use for this service. Flag value could be either
-        "auto" for automatic scaling, or a positive integer to configure manual
-        scaling with the given integer as a fixed instance count.
+        "auto" for automatic scaling, "session" for session scaling, or a
+        positive integer to configure manual scaling with the given integer as
+        a fixed instance count.
 
      --scaling-concurrency-target=SCALING_CONCURRENCY_TARGET
         This represents the concurrency utilization target threshold for
@@ -322,11 +367,11 @@ FLAGS
 
      --scaling-cpu-target=SCALING_CPU_TARGET
         This represents the CPU utilization target threshold for scaling up new
-        instances. Set any value between 0.1 and 0.95 inclusive. To unset this
+        instances. Set any value between 0.1 and 0.90 inclusive. To unset this
         field, pass the special value "default". To disable this scaling
         factor, pass the value "disabled". Please note that values are rounded
-        at the second decimal place, and that CPU and concurrency scaling
-        cannot both be disabled.
+        at the second decimal place. CPU and concurrency scaling cannot both be
+        disabled.
 
      --service-account=SERVICE_ACCOUNT
         the email address of an IAM service account associated with the
@@ -338,8 +383,8 @@ FLAGS
         --session-affinity to enable and --no-session-affinity to disable.
 
      --[no-]ssh
-        Whether to enable SSH access to the service's container instancesfor
-        inspection and debugging. Use --ssh to enable and --no-ssh to disable.
+        Whether to enable SSH access to the container for inspection and
+        debugging. Use --ssh to enable and --no-ssh to disable.
 
      --tag=TAG
         Traffic tag to assign to the newly created revision.
@@ -609,6 +654,10 @@ FLAGS
         Removes the volume mounted at the specified path from the current
         container.
 
+     --[no-]sandbox-launcher
+        Set the container as a sandbox supervisor to launch sandboxes. Use
+        --sandbox-launcher to enable and --no-sandbox-launcher to disable.
+
      --startup-probe=[KEY=VALUE,...]
         Comma separated settings for startup probe in the form KEY=VALUE. Each
         key stands for a field of the probe described in
@@ -788,6 +837,21 @@ FLAGS
         ($REGION-docker.pkg.dev/$PROJECT/$REPOSITORY") or
         ($REGION-docker.pkg.dev/$PROJECT/$REPOSITORY/$IMAGE_NAME"). The image
         name must be the same as the name of the service.
+
+     --local-build
+        When set, the application dependencies are installed and runtime
+        configurations (like base-image, cmd, args) are prepared locally on
+        your machine using your local development environment, and the
+        resulting packaged source archive is deployed directly to Cloud Run
+        without building a container image.
+
+        Note: Required development tools (e.g., required language runtimes like
+        node, python, etc. and package managers like npm, pip, uv, etc.) must
+        be pre-installed on your local machine.
+
+     --[no-]run-upload
+        Specifies that the source should be uploaded via Cloud Run UploadSource
+        API. Use --run-upload to enable and --no-run-upload to disable.
 
      --source=SOURCE
         The location of the source to build. If a Dockerfile is present in the

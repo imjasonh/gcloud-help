@@ -6,6 +6,7 @@ NAME
 SYNOPSIS
     gcloud alpha compute security-policies rules add-preconfig-waf-exclusion
         PRIORITY --target-rule-set=TARGET_RULE_SET [--region=REGION]
+        [--request-body-to-exclude=[op=OP],[val=VAL]]
         [--request-cookie-to-exclude=[op=OP],[val=VAL]]
         [--request-header-to-exclude=[op=OP],[val=VAL]]
         [--request-query-param-to-exclude=[op=OP],[val=VAL]]
@@ -34,7 +35,8 @@ EXAMPLES
         owasp-crs-v030001-id942120-sqli \
             --request-header-to-exclude=op=EQUALS,val=abc \
             --request-header-to-exclude=op=STARTS_WITH,val=xyz \
-            --request-uri-to-exclude=op=EQUALS_ANY
+            --request-uri-to-exclude=op=EQUALS_ANY \
+            --request-body-to-exclude=op=CONTAINS,val=bad_data
 
     To add specific request field exclusions that are associated with the
     target of 'sqli-stable': [], run:
@@ -71,6 +73,15 @@ OPTIONAL FLAGS
 
         Overrides the default compute/region property value for this command
         invocation.
+
+     --request-body-to-exclude=[op=OP],[val=VAL]
+        Adds a request body to the request field exclusions associated with the
+        rule set and rule IDs (if provided). This flag specifies a request body
+        to exclude from inspection during preconfigured WAF evaluation.
+
+        For syntax, see --request-cookie-to-exclude.
+
+        You can repeat this flag to specify multiple request bodies.
 
      --request-cookie-to-exclude=[op=OP],[val=VAL]
         Adds a request cookie to the request field exclusions associated with

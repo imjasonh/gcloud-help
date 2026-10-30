@@ -4,10 +4,12 @@ NAME
 SYNOPSIS
     gcloud alpha run jobs update [JOB] [--breakglass=JUSTIFICATION]
         [--clear-vpc-connector] [--container=CONTAINER]
-        [--endpoint-mode=ENDPOINT_MODE] [--gpu-type=GPU_TYPE]
-        [--[no-]gpu-zonal-redundancy] [--key=KEY] [--max-retries=MAX_RETRIES]
-        [--parallelism=PARALLELISM] [--region=REGION]
-        [--remove-containers=[CONTAINER,...]]
+        [--[no-]delay-execution] [--endpoint-mode=ENDPOINT_MODE]
+        [--functional-type=FUNCTIONAL_TYPE] [--gpu-type=GPU_TYPE]
+        [--[no-]gpu-zonal-redundancy] [--grace-period=GRACE_PERIOD]
+        [--[no-]identity-certificate] [--identity-type=IDENTITY_TYPE]
+        [--key=KEY] [--max-retries=MAX_RETRIES] [--parallelism=PARALLELISM]
+        [--region=REGION] [--remove-containers=[CONTAINER,...]]
         [--service-account=SERVICE_ACCOUNT] [--task-timeout=TASK_TIMEOUT]
         [--tasks=TASKS; default=1] [--vpc-connector=VPC_CONNECTOR]
         [--vpc-egress=VPC_EGRESS]
@@ -21,6 +23,7 @@ SYNOPSIS
           --args=[ARG,...] --clear-volume-mounts --command=[COMMAND,...]
           --cpu=CPU --depends-on=[CONTAINER,...] --gpu=GPU --image=IMAGE
           --memory=MEMORY --remove-volume-mount=[MOUNT_PATH,...]
+          --[no-]sandbox-launcher
           --startup-probe=[KEY=VALUE,...] --workdir=WORKDIR --clear-env-vars
           | --env-vars-file=FILE_PATH | --set-env-vars=[KEY=VALUE,...]
           | --remove-env-vars=[KEY,...]
@@ -82,6 +85,10 @@ FLAGS
         Flags that are not container-specific must be specified before
         --container.
 
+     --[no-]delay-execution
+        True if the executions of the job can be delayed to start. Use
+        --delay-execution to enable and --no-delay-execution to disable.
+
      --endpoint-mode=ENDPOINT_MODE
         Specifies endpoint mode for a given command. Regional endpoints provide
         enhanced data residency and reliability by ensuring your request is
@@ -100,12 +107,49 @@ FLAGS
             Use regional endpoints when available, otherwise use global
             endpoints. Recommended for most users.
 
+     --functional-type=FUNCTIONAL_TYPE
+        Specifies the function of the resource for automatic registration in
+        Agent Registry. Once configured on a resource, this property is
+        immutable and cannot be changed or cleared. FUNCTIONAL_TYPE must be
+        (only one value is supported):
+
+         agent
+            Registers the resource as an AI agent in Agent Registry. Requires
+            --identity-type=agent-identity.
+
      --gpu-type=GPU_TYPE
         The GPU type to use.
 
      --[no-]gpu-zonal-redundancy
         Set GPU zonal redundancy. Use --gpu-zonal-redundancy to enable and
         --no-gpu-zonal-redundancy to disable.
+
+     --grace-period=GRACE_PERIOD
+        The duration between SIGTERM and SIGKILL when shutting down tasks. For
+        example, "10s", "5m". If you don't specify a unit, seconds is assumed.
+        For example, "10" is 10 seconds. Specify 0s to skip SIGTERM and force
+        kill immediately. Leave unspecified or specify "default" to revert back
+        to the default value. This feature is in private preview and is only
+        available to allowlisted projects. Contact your account team or support
+        to get your project allowlisted.
+
+     --[no-]identity-certificate
+        Enables automatic provisioning of identity certificates from the trust
+        domain into the container environment. These certificates are used to
+        request certificate-bound access tokens for secure service-to-service
+        communication. Use --identity-certificate to enable and
+        --no-identity-certificate to disable.
+
+     --identity-type=IDENTITY_TYPE
+        Configures the type of identity assigned to the resource. IDENTITY_TYPE
+        must be one of:
+
+         agent-identity
+            Assigns a SPIFFE agent identity.
+         service-account
+            Uses a service account.
+         workload-identity
+            Uses a managed identity.
 
      --key=KEY
         CMEK key reference to encrypt the container with.
@@ -334,6 +378,10 @@ FLAGS
      --remove-volume-mount=[MOUNT_PATH,...]
         Removes the volume mounted at the specified path from the current
         container.
+
+     --[no-]sandbox-launcher
+        Set the container as a sandbox supervisor to launch sandboxes. Use
+        --sandbox-launcher to enable and --no-sandbox-launcher to disable.
 
      --startup-probe=[KEY=VALUE,...]
         Comma separated settings for startup probe in the form KEY=VALUE. Each

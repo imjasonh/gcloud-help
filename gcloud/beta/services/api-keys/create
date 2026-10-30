@@ -5,7 +5,7 @@ SYNOPSIS
     gcloud beta services api-keys create [--annotations=[KEY=VALUE,...]]
         [--async] [--display-name=DISPLAY_NAME] [--key-id=KEY_ID]
         [--service-account=SERVICE_ACCOUNT]
-        [--api-target=service=SERVICE,[...]
+        [--api-target=service=SERVICE[,methods=METHOD:...],[...]
           --allowed-application=[sha1_fingerprint=SHA1_FINGERPRINT,
           package_name=PACKAGE_NAME,...]
           | --allowed-bundle-ids=[ALLOWED_BUNDLE_IDS,...]
@@ -16,46 +16,55 @@ DESCRIPTION
     (BETA) Create an API key.
 
 EXAMPLES
-    To create a key with display name and allowed IPs specified:
+    To create a key with display name, allowed IPs, and allowed API targets
+    specified:
 
         $ gcloud beta services api-keys create --display-name="test name" \
-            --allowed-ips=2620:15c:2c4:203:2776:1f90:6b3b:217,104.133.8.78
+            --allowed-ips=2620:15c:2c4:203:2776:1f90:6b3b:217,104.133.8.78 \
+            --api-target=service=bar.googleapis.com
 
-    To create a key with annotations:
+    To create a key with annotations and allowed API targets:
 
-        $ gcloud beta services api-keys create --annotations=foo=bar,abc=def
+        $ gcloud beta services api-keys create \
+             --annotations=foo=bar,abc=def \
+             --api-target=service=bar.googleapis.com
 
-    To create a key with user-specified key ID:
+    To create a key with user-specified key ID and allowed API targets:
 
-        $ gcloud beta services api-keys create --key-id="my-key-id"
+        $ gcloud beta services api-keys create --key-id="my-key-id" \
+            --api-target=service=bar.googleapis.com
 
-    To create a key with allowed referrers restriction:
+    To create a key with allowed referrers restriction and allowed API targets:
 
         $ gcloud beta services api-keys create \
             --allowed-referrers="https://www.example.com/*,http://sub.exampl\
-        e.com/*"
+        e.com/*" --api-target=service=bar.googleapis.com
 
-    To create a key with allowed IOS app bundle IDs:
+    To create a key with allowed IOS app bundle IDs and allowed API targets:
 
-        $ gcloud beta services api-keys create --allowed-bundle-ids=my.app
+        $ gcloud beta services api-keys create --allowed-bundle-ids=my.app \
+            --api-target=service=bar.googleapis.com
 
-    To create a key with allowed Android application:
+    To create a key with allowed Android application and allowed API targets:
 
         $ gcloud beta services api-keys create \
-            --allowed-application=sha1_fingerprint=foo1,\
-        package_name=bar.foo \
-            --allowed-application=sha1_fingerprint=foo2,package_name=foo.bar
+            --allowed-application=sha1_fingerprint=DA:39:A3:EE:5E:6B:4B:0D:3\
+        2:55:BF:EF:95:60:18:90:AF:D8:07:09,package_name=bar.foo \
+            --allowed-application=sha1_fingerprint=DA39A3EE5E6B4B0D3255BFEF9\
+        5601890AFD80709,package_name=foo.bar \
+            --api-target=service=bar.googleapis.com
 
     To create a key with allowed API targets (service name only):
 
         $ gcloud beta services api-keys create \
-            --api-target=service=bar.service.com \
-            --api-target=service=foo.service.com
+            --api-target=service=bar.googleapis.com \
+            --api-target=service=foo.googleapis.com
 
-    To create a key with service account:
+    To create a key with service account and allowed API targets:
 
         $ gcloud beta services api-keys create \
-            --service-account=my-service-account
+            --service-account=my-service-account \
+            --api-target=service=bar.googleapis.com
 
     To create a key with allowed API targets (service and methods are
     specified):
@@ -65,9 +74,9 @@ EXAMPLES
     The content of 'my-flags.yaml' is as follows:
 
         - --api-target:
-            service: "foo.service.com"
+            service: "foo.googleapis.com"
         - --api-target:
-            service: "bar.service.com"
+            service: "bar.googleapis.com"
             methods:
               - "foomethod"
               - "barmethod"
@@ -91,18 +100,22 @@ FLAGS
         The email of the service account the key is bound to. If this field is
         specified, the key is a service account bound key and auth enabled.
 
-     --api-target=service=SERVICE,[...]
+     --api-target=service=SERVICE[,methods=METHOD:...],[...]
         Repeatable. Specify service and optionally one or multiple specific
-        methods. Both fields are case insensitive. If you need to specify
-        methods, it should be specified with the --flags-file. See $ gcloud
-        topic flags-file for details. See the examples section for how to use
-        --api-target in --flags-file.
+        methods. Both fields are case insensitive. Methods can be specified as
+        a colon-separated list (e.g.,
+        --api-target="service=foo.service.com,methods=method1:method2"), or
+        using --flags-file (see $ gcloud topic flags-file for details).
 
      At most one of these can be specified:
 
        --allowed-application=[sha1_fingerprint=SHA1_FINGERPRINT,package_name=PACKAGE_NAME,...]
           Repeatable. Specify multiple allowed applications. The accepted keys
-          are sha1_fingerprint and package_name.
+          are sha1_fingerprint and package_name. sha1_fingerprint accepts both
+          a 20-byte colon-delimited hex string (e.g.
+          DA:39:A3:EE:5E:6B:4B:0D:32:55:BF:EF:95:60:18:90:AF:D8:07:09) and a
+          40-character non-delimited hex string (e.g.
+          DA39A3EE5E6B4B0D3255BFEF95601890AFD80709).
 
        --allowed-bundle-ids=[ALLOWED_BUNDLE_IDS,...]
           iOS app's bundle ids that are allowed to use the key.

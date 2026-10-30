@@ -5,6 +5,7 @@ SYNOPSIS
     gcloud oracle-database odb-networks create
         (ODB_NETWORK : --location=LOCATION) --network=NETWORK [--async]
         [--gcp-oracle-zone=GCP_ORACLE_ZONE] [--labels=[LABELS,...]]
+        [--psc-interface-config-network-attachment=PSC_INTERFACE_CONFIG_NETWORK_ATTACHMENT]
         [--request-id=REQUEST_ID] [GCLOUD_WIDE_FLAG ...]
 
 DESCRIPTION
@@ -18,6 +19,19 @@ EXAMPLES
         $ gcloud oracle-database odb-networks create my-odbnetwork \
             --location=us-east4 \
             --network=projects/my-project/locations/global/networks/default
+
+    To create an OdbNetwork with id my-odbnetwork with network
+    projects/my-project/locations/global/networks/default and network
+    attachment
+    projects/my-project/regions/us-east4/networkAttachments/my-network-attachment
+    in the location us-east4, run:
+
+        $ gcloud oracle-database odb-networks create my-odbnetwork \
+            --location=us-east4 \
+            --network=projects/my-project/locations/global/networks/\
+        default \
+            --psc-interface-config-network-attachment=projects/my-project/\
+        regions/us-east4/networkAttachments/my-network-attachment
 
 POSITIONAL ARGUMENTS
      OdbNetwork resource - Identifier. The name of the OdbNetwork resource in
@@ -104,6 +118,25 @@ OPTIONAL FLAGS
         File Example:
 
             --labels=path_to_file.(yaml|json)
+
+     Configuration to enable the service (Oracledatabase@Google Cloud) to
+     establish connectivity to the database.
+
+     This should be specified if you intend to associate this OdbNetwork with a
+     DatabaseConnection resource to ExecuteSQL on the database, or to create a
+     ServiceIntegration with the Database.
+
+     Please don't specify it otherwise to avoid complicating the network setup.
+
+     Configuration for a Private Service Connect (PSC) interface used by
+     Oracledatabase@Google Cloud to establish private connectivity to the
+     database.
+
+     --psc-interface-config-network-attachment=PSC_INTERFACE_CONFIG_NETWORK_ATTACHMENT
+        The resource name of the Network Attachment that Oracledatabase@Google
+        Cloud will use to establish private connectivity to the database via a
+        Private Service Connect Interface (PSC-I). Format:
+        projects/{project}/regions/{region}/networkAttachments/{network_attachment}
 
      --request-id=REQUEST_ID
         An optional ID to identify the request. This value is used to identify

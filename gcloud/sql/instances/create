@@ -32,6 +32,8 @@ SYNOPSIS
         [--[no-]enable-data-cache] [--[no-]enable-dataplex-integration]
         [--[no-]enable-google-ml-integration] [--enable-google-private-path]
         [--enable-password-policy] [--enable-point-in-time-recovery]
+        [--[no-]enable-psc-auto-connection-policy] [--[no-]enable-psc-auto-dns]
+        [--[no-]enable-psc-write-endpoint-dns]
         [--enforce-new-sql-network-architecture]
         [--failover-replica-name=FAILOVER_REPLICA_NAME] [--[no-]final-backup]
         [--final-backup-retention-days=FINAL_BACKUP_RETENTION_DAYS]
@@ -63,6 +65,7 @@ SYNOPSIS
         [--server-ca-pool=SERVER_CA_POOL]
         [--server-certificate-rotation-mode=SERVER_CERTIFICATE_ROTATION_MODE]
         [--ssl-mode=SSL_MODE] [--[no-]storage-auto-increase]
+        [--storage-auto-increase-limit=STORAGE_AUTO_INCREASE_LIMIT]
         [--storage-provisioned-iops=STORAGE_PROVISIONED_IOPS]
         [--storage-provisioned-throughput=STORAGE_PROVISIONED_THROUGHPUT]
         [--storage-size=STORAGE_SIZE] [--storage-type=STORAGE_TYPE]
@@ -283,15 +286,15 @@ FLAGS
         https://cloud.google.com/sql/docs/mysql/admin-api/rest/v1beta4/SqlDatabaseVersion.
         Apart from listed major versions, DATABASE_VERSION also accepts
         supported minor versions. DATABASE_VERSION must be one of: MYSQL_5_6,
-        MYSQL_5_7, MYSQL_8_0, MYSQL_8_4, POSTGRES_9_6, POSTGRES_10,
+        MYSQL_5_7, MYSQL_8_0, MYSQL_8_4, MYSQL_9_7, POSTGRES_9_6, POSTGRES_10,
         POSTGRES_11, POSTGRES_12, POSTGRES_13, POSTGRES_14, POSTGRES_15,
-        POSTGRES_16, POSTGRES_17, POSTGRES_18, SQLSERVER_2017_EXPRESS,
-        SQLSERVER_2017_WEB, SQLSERVER_2017_STANDARD, SQLSERVER_2017_ENTERPRISE,
-        SQLSERVER_2019_EXPRESS, SQLSERVER_2019_WEB, SQLSERVER_2019_STANDARD,
-        SQLSERVER_2019_ENTERPRISE, SQLSERVER_2022_EXPRESS, SQLSERVER_2022_WEB,
-        SQLSERVER_2022_STANDARD, SQLSERVER_2022_ENTERPRISE,
-        SQLSERVER_2025_EXPRESS, SQLSERVER_2025_STANDARD,
-        SQLSERVER_2025_ENTERPRISE.
+        POSTGRES_16, POSTGRES_17, POSTGRES_18, POSTGRES_19,
+        SQLSERVER_2017_EXPRESS, SQLSERVER_2017_WEB, SQLSERVER_2017_STANDARD,
+        SQLSERVER_2017_ENTERPRISE, SQLSERVER_2019_EXPRESS, SQLSERVER_2019_WEB,
+        SQLSERVER_2019_STANDARD, SQLSERVER_2019_ENTERPRISE,
+        SQLSERVER_2022_EXPRESS, SQLSERVER_2022_WEB, SQLSERVER_2022_STANDARD,
+        SQLSERVER_2022_ENTERPRISE, SQLSERVER_2025_EXPRESS,
+        SQLSERVER_2025_STANDARD, SQLSERVER_2025_ENTERPRISE.
 
      --[no-]deletion-protection
         Enable deletion protection on a Cloud SQL instance. Use
@@ -358,6 +361,22 @@ FLAGS
         fraction of a second, using write-ahead logs. Must have automatic
         backups enabled to use. Make sure storage can support at least 7 days
         of logs.
+
+     --[no-]enable-psc-auto-connection-policy
+        If set, service connection policy will be created by Cloud SQL when
+        missing for PSC enabled instance. Use
+        --enable-psc-auto-connection-policy to enable and
+        --no-enable-psc-auto-connection-policy to disable.
+
+     --[no-]enable-psc-auto-dns
+        Enable per instance DNS records for PSC auto-connections. Use
+        --enable-psc-auto-dns to enable and --no-enable-psc-auto-dns to
+        disable.
+
+     --[no-]enable-psc-write-endpoint-dns
+        Enable the global DNS record pointing to the primary, for Enterprise
+        Plus edition only. Use --enable-psc-write-endpoint-dns to enable and
+        --no-enable-psc-write-endpoint-dns to disable.
 
      --enforce-new-sql-network-architecture
         Force the instance to use the new network architecture.
@@ -640,6 +659,11 @@ FLAGS
         --storage-auto-increase to enable and --no-storage-auto-increase to
         disable.
 
+     --storage-auto-increase-limit=STORAGE_AUTO_INCREASE_LIMIT
+        Allows you to set a maximum storage capacity, in GB. Automatic
+        increases to your capacity will stop once this limit has been reached.
+        Default capacity is unlimited.
+
      --storage-provisioned-iops=STORAGE_PROVISIONED_IOPS
         Indicates how many IOPS to provision for the data disk. This sets the
         number of I/O operations per second that the disk can handle.
@@ -668,11 +692,31 @@ FLAGS
         Server instances.
 
      --tier=TIER, -t TIER
-        Machine type for a shared-core instance e.g. db-g1-small. For all other
-        instances, instead of using tiers, customize your instance by
-        specifying its CPU and memory. You can do so with the --cpu and
-        --memory flags. Learn more about how CPU and memory affects pricing:
-        https://cloud.google.com/sql/pricing.
+        Specifies the machine type for the instance. The usage of this flag
+        depends on the selected --edition.
+
+        Enterprise Edition: Use --tier for shared-core instances (e.g.,
+        db-f1-micro, db-g1-small). For dedicated-core instances, do not use
+        --tier; instead, customize your instance by specifying its CPU and
+        memory with the --cpu and --memory flags.
+
+        Enterprise Plus Edition: --tier is required to specify the predefined
+        machine type. The --cpu and --memory flags are not supported for
+        Enterprise Plus. Examples include db-perf-optimized-N-2 (N2 series) or
+        db-c4a-highmem-2 (C4A series).
+
+        For a detailed list of available machine types and series, refer to the
+        documentation for your database engine:
+
+        ◆ MySQL:
+          https://cloud.google.com/sql/docs/mysql/machine-series-overview
+        ◆ PostgreSQL:
+          https://cloud.google.com/sql/docs/postgres/machine-series-overview
+        ◆ SQL Server:
+          https://cloud.google.com/sql/docs/sqlserver/machine-series-overview
+
+        Learn more about how machine types, CPU, and memory affect pricing:
+        https://cloud.google.com/sql/pricing
 
      --time-zone=TIME_ZONE
         Set a non-default time zone. Only available for SQL Server instances.

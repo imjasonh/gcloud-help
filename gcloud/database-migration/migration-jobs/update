@@ -7,7 +7,8 @@ SYNOPSIS
         (MIGRATION_JOB : --region=REGION) [--no-async] [--commit-id=COMMIT_ID]
         [--destination=DESTINATION] [--display-name=DISPLAY_NAME]
         [--dump-parallel-level=DUMP_PARALLEL_LEVEL] [--dump-type=DUMP_TYPE]
-        [--filter=FILTER]
+        [--endpoint-mode=ENDPOINT_MODE] [--filter=FILTER]
+        [--load-parallel-level=LOAD_PARALLEL_LEVEL]
         [--postgres-max-additional-subscriptions=POSTGRES_MAX_ADDITIONAL_SUBSCRIPTIONS]
         [--source=SOURCE] [--type=TYPE] [--update-labels=[KEY=VALUE,...]]
         [--all-databases | --databases-filter=databaseName,[...]]
@@ -19,7 +20,10 @@ SYNOPSIS
           | --vm=VM --vm-ip=VM_IP --vm-port=VM_PORT --vpc=VPC]
         [--sqlserver-databases=databaseName,[...] --sqlserver-diff-backup
           --sqlserver-encrypted-databases=SQLSERVER_ENCRYPTED_DATABASES
-          --sqlserver-promote-when-ready] [GCLOUD_WIDE_FLAG ...]
+          --sqlserver-promote-when-ready
+          | --sqlserver-dag-linked-server=SQLSERVER_DAG_LINKED_SERVER
+          --sqlserver-dag-source-ag=SQLSERVER_DAG_SOURCE_AG]
+        [GCLOUD_WIDE_FLAG ...]
 
 DESCRIPTION
     Update a Database Migration Service migration job.
@@ -117,11 +121,35 @@ FLAGS
         The type of the data dump. Currently applicable for MySQL to MySQL
         migrations only. DUMP_TYPE must be one of: LOGICAL, PHYSICAL.
 
+     --endpoint-mode=ENDPOINT_MODE
+        Specifies endpoint mode for a given command. Regional endpoints provide
+        enhanced data residency and reliability by ensuring your request is
+        handled entirely within the specified Google Cloud region. This differs
+        from global endpoints, which may process parts of the request outside
+        the target region. Overrides the default regional/endpoint_mode
+        property value for this command invocation. ENDPOINT_MODE must be one
+        of:
+
+         global
+            (Default) Use global rather than regional endpoints.
+         regional
+            Only use regional endpoints. An error will be raised if a regional
+            endpoint is not available for a given command.
+         regional-preferred
+            Use regional endpoints when available, otherwise use global
+            endpoints. Recommended for most users.
+
      --filter=FILTER
         Filter the entities based on AIP-160 (https://google.aip.dev/160)
         standard. Example: to filter all tables whose name start with
         "Employee" and are present under schema "Company", use filter as
         "Company.Employee* AND type=TABLE"
+
+     --load-parallel-level=LOAD_PARALLEL_LEVEL
+        Parallelization level during initial load of the migration job. If not
+        specified, will be defaulted to OPTIMAL. Only applicable for MySQL to
+        MySQL migrations. LOAD_PARALLEL_LEVEL must be one of: MIN, OPTIMAL,
+        MAX.
 
      --postgres-max-additional-subscriptions=POSTGRES_MAX_ADDITIONAL_SUBSCRIPTIONS
         Maximum number of additional subscriptions to use for the PostgreSQL
@@ -300,6 +328,16 @@ FLAGS
           --no-sqlserver-promote-when-ready to disable. This flag is used only
           for homogeneous SQL Server to Cloud SQL for SQL Server migrations.
 
+       The SQL Server homogeneous DAG migration config. This is used only for
+       SQL Server to CloudSQL SQL for SQL Server migrations.
+
+       --sqlserver-dag-linked-server=SQLSERVER_DAG_LINKED_SERVER
+          The name of the linked server that points to the source SQL Server
+          instance.
+
+       --sqlserver-dag-source-ag=SQLSERVER_DAG_SOURCE_AG
+          The name of the source availability group.
+
 GCLOUD WIDE FLAGS
     These flags are available to all commands: --access-token-file, --account,
     --billing-project, --configuration, --flags-file, --flatten, --format,
@@ -307,6 +345,12 @@ GCLOUD WIDE FLAGS
     --trace-token, --user-output-enabled, --verbosity.
 
     Run $ gcloud help for details.
+
+REGIONAL ENDPOINTS
+    This command supports regional endpoints. To use regional endpoints for
+    this command, use the --endpoint-mode=regional-preferred flag. To use
+    regional endpoints by default, run $ gcloud config set
+    regional/endpoint_mode regional-preferred.
 
 NOTES
     This variant is also available:

@@ -5,9 +5,12 @@ NAME
 SYNOPSIS
     gcloud database-migration conversion-workspaces update
         (CONVERSION_WORKSPACE : --region=REGION) [--no-async]
-        [--[no-]auto-conversion] [--[no-]conversion-assistance]
-        [--display-name=DISPLAY_NAME] [--global-filter=GLOBAL_FILTER]
-        [--[no-]pattern-matching] [--[no-]quality-assessment]
+        [--display-name=DISPLAY_NAME] [--endpoint-mode=ENDPOINT_MODE]
+        [--global-filter=GLOBAL_FILTER]
+        [--source-database-name-override=SOURCE_DATABASE_NAME_OVERRIDE]
+        [--[no-]auto-conversion --ai-processing-location=AI_PROCESSING_LOCATION
+          --[no-]quality-assessment
+          --[no-]conversion-assistance --[no-]pattern-matching]
         [GCLOUD_WIDE_FLAG ...]
 
 DESCRIPTION
@@ -56,19 +59,28 @@ FLAGS
      --no-async
         Waits for the operation in progress to complete before returning.
 
-     --[no-]auto-conversion
-        Whether to enable Gemini auto-conversion. Use --auto-conversion to
-        enable and --no-auto-conversion to disable.
-
-     --[no-]conversion-assistance
-        Whether to enable Gemini conversion assistance. Use
-        --conversion-assistance to enable and --no-conversion-assistance to
-        disable.
-
      --display-name=DISPLAY_NAME
         A user-friendly name for the conversion workspace. The display name can
         include letters, numbers, spaces, and hyphens, and must start with a
         letter. The maximum length allowed is 60 characters.
+
+     --endpoint-mode=ENDPOINT_MODE
+        Specifies endpoint mode for a given command. Regional endpoints provide
+        enhanced data residency and reliability by ensuring your request is
+        handled entirely within the specified Google Cloud region. This differs
+        from global endpoints, which may process parts of the request outside
+        the target region. Overrides the default regional/endpoint_mode
+        property value for this command invocation. ENDPOINT_MODE must be one
+        of:
+
+         global
+            (Default) Use global rather than regional endpoints.
+         regional
+            Only use regional endpoints. An error will be raised if a regional
+            endpoint is not available for a given command.
+         regional-preferred
+            Use regional endpoints when available, otherwise use global
+            endpoints. Recommended for most users.
 
      --global-filter=GLOBAL_FILTER
         Filter the source entities based on AIP-160
@@ -76,13 +88,43 @@ FLAGS
         all subsequent operations on the source entities, such as convert and
         describe-entities.
 
-     --[no-]pattern-matching
-        Whether to enable Gemini pattern matching. Use --pattern-matching to
-        enable and --no-pattern-matching to disable.
+     --source-database-name-override=SOURCE_DATABASE_NAME_OVERRIDE
+        The database name to use when seeding from a connection profile. If not
+        specified, the database name from the connection profile is used.
+        Currently only supported for SQL Server source seeding.
+
+     Gemini feature settings.
+
+     --[no-]auto-conversion
+        Whether to enable Gemini auto-conversion. Use --auto-conversion to
+        enable and --no-auto-conversion to disable.
+
+     --ai-processing-location=AI_PROCESSING_LOCATION
+        The location where Gemini features process the conversion workspace
+        data, which can be outside of the conversion workspace region. Setting
+        this flag gives explicit consent to process data in the selected
+        location. Required to use Gemini features on regional endpoints.
+        Supported values are:
+
+        ◆ global: Process Gemini requests using the global endpoint.
+        ◆ us: Process Gemini requests within the United States multi-region.
+        ◆ eu: Process Gemini requests within the European Union multi-region.
+
+        To remove a previously set location, pass an empty value, for example
+        --ai-processing-location="".
 
      --[no-]quality-assessment
         Whether to enable Gemini quality assessment. Use --quality-assessment
         to enable and --no-quality-assessment to disable.
+
+     --[no-]conversion-assistance
+        Whether to enable Gemini conversion assistance. Use
+        --conversion-assistance to enable and --no-conversion-assistance to
+        disable.
+
+     --[no-]pattern-matching
+        Whether to enable Gemini pattern matching. Use --pattern-matching to
+        enable and --no-pattern-matching to disable.
 
 GCLOUD WIDE FLAGS
     These flags are available to all commands: --access-token-file, --account,
@@ -91,3 +133,9 @@ GCLOUD WIDE FLAGS
     --trace-token, --user-output-enabled, --verbosity.
 
     Run $ gcloud help for details.
+
+REGIONAL ENDPOINTS
+    This command supports regional endpoints. To use regional endpoints for
+    this command, use the --endpoint-mode=regional-preferred flag. To use
+    regional endpoints by default, run $ gcloud config set
+    regional/endpoint_mode regional-preferred.

@@ -22,6 +22,7 @@ SYNOPSIS
         [--create-subnetwork=[KEY=VALUE,...]]
         [--database-encryption-key=DATABASE_ENCRYPTION_KEY]
         [--disable-l4-lb-firewall-reconciliation] [--disable-multi-nic-lustre]
+        [--enable-agent-sandbox]
         [--enable-authorized-networks-on-private-endpoint] [--enable-auto-ipam]
         [--enable-backup-restore] [--enable-cilium-clusterwide-network-policy]
         [--enable-confidential-nodes] [--enable-default-compute-class]
@@ -34,9 +35,12 @@ SYNOPSIS
         [--enable-master-global-access] [--enable-multi-networking]
         [--enable-ray-cluster-logging] [--enable-ray-cluster-monitoring]
         [--enable-ray-operator] [--fleet-project=PROJECT_ID_OR_NUMBER]
-        [--hpa-profile=HPA_PROFILE] [--labels=[KEY=VALUE,...]]
-        [--logging=[COMPONENT,...]] [--membership-type=MEMBERSHIP_TYPE]
-        [--monitoring=[COMPONENT,...]] [--network=NETWORK]
+        [--hpa-profile=HPA_PROFILE] [--image=IMAGE]
+        [--image-project=IMAGE_PROJECT] [--image-type=IMAGE_TYPE]
+        [--labels=[KEY=VALUE,...]] [--logging=[COMPONENT,...]]
+        [--managed-otel-scope=MANAGED_OTEL_SCOPE]
+        [--membership-type=MEMBERSHIP_TYPE] [--monitoring=[COMPONENT,...]]
+        [--network=NETWORK] [--node-creation-mode=NODE_CREATION_MODE]
         [--private-endpoint-subnetwork=NAME] [--release-channel=CHANNEL]
         [--security-group=SECURITY_GROUP] [--security-posture=SECURITY_POSTURE]
         [--services-ipv4-cidr=CIDR] [--services-secondary-range-name=NAME]
@@ -62,10 +66,15 @@ SYNOPSIS
           --enable-private-nodes --master-ipv4-cidr=MASTER_IPV4_CIDR]
         [--enable-secret-manager --enable-secret-manager-rotation
           --secret-manager-rotation-interval=SECRET_MANAGER_ROTATION_INTERVAL]
+        [--enable-secret-sync --enable-secret-sync-rotation
+          --secret-sync-rotation-interval=SECRET_SYNC_ROTATION_INTERVAL]
         [--location=LOCATION | --region=REGION | --zone=ZONE, -z ZONE]
         [--maintenance-minor-version-disruption-interval=MAINTENANCE_MINOR_VERSION_DISRUPTION_INTERVAL --maintenance-patch-version-disruption-interval=MAINTENANCE_PATCH_VERSION_DISRUPTION_INTERVAL]
         [--scopes=[SCOPE,...];
           default="gke-default" --service-account=SERVICE_ACCOUNT]
+        [--wiz-sensor-api-key-secret-uri=WIZ_SENSOR_API_KEY_SECRET_URI
+          --wiz-sensor-proxy-secret-uri=WIZ_SENSOR_PROXY_SECRET_URI
+          --wiz-sensor-registry-secret-uri=WIZ_SENSOR_REGISTRY_SECRET_URI]
         [GCLOUD_WIDE_FLAG ...]
 
 DESCRIPTION
@@ -374,6 +383,10 @@ FLAGS
         Disable the Lustre CSI driver to automatically detect and configure all
         suitable network interfaces on a node for Lustre IO.
 
+     --enable-agent-sandbox
+        Enable the Agent Sandbox feature on the cluster. Use
+        --no-enable-agent-sandbox to disable.
+
      --enable-authorized-networks-on-private-endpoint
         Enable enforcement of --master-authorized-networks CIDR ranges for
         traffic reaching cluster's control plane via private IP.
@@ -488,6 +501,29 @@ FLAGS
         performance. For more information, see
         https://cloud.google.com/kubernetes-engine/docs/how-to/horizontal-pod-autoscaling#hpa-profile.
 
+     --image=IMAGE
+        The Operating System image for the node pool. This is a private
+        feature, please contact your Google account team for allowlisting this
+        feature.
+
+     --image-project=IMAGE_PROJECT
+        The Google Cloud project storing the Operating System image for the
+        node pool. This is a private feature, please contact your Google
+        account team for allowlisting this feature.
+
+     --image-type=IMAGE_TYPE
+        The image type to use for the cluster. Defaults to server-specified.
+
+        Image Type specifies the base OS that the nodes in the cluster will run
+        on. If an image type is specified, that will be assigned to the cluster
+        and all future upgrades will use the specified image type. If it is not
+        specified the server will pick the default image type.
+
+        The default image type and the list of valid image types are available
+        using the following command.
+
+            $ gcloud container get-server-config
+
      --labels=[KEY=VALUE,...]
         Labels to apply to the Google Cloud resources in use by the Kubernetes
         Engine cluster. These are unrelated to Kubernetes labels.
@@ -500,7 +536,7 @@ FLAGS
      --logging=[COMPONENT,...]
         Set the components that have logging enabled. Valid component values
         are: SYSTEM, WORKLOAD, API_SERVER, CONTROLLER_MANAGER, SCHEDULER,
-        KCP_HPA
+        KCP_HPA, KCP_VPA
 
         The default is SYSTEM,WORKLOAD. If this flag is set, then SYSTEM must
         be included.
@@ -514,7 +550,18 @@ FLAGS
             $ gcloud container clusters create-auto --logging=SYSTEM,WORKLOAD
             $ gcloud container clusters create-auto \
                 --logging=SYSTEM,WORKLOAD,API_SERVER,CONTROLLER_MANAGER,\
-            SCHEDULER,KCP_HPA
+            SCHEDULER,KCP_HPA,KCP_VPA
+
+     --managed-otel-scope=MANAGED_OTEL_SCOPE
+        Specifies the scope of Managed OpenTelemetry within the cluster.
+
+        COLLECTION_AND_INSTRUMENTATION_COMPONENTS: Enables GKE Managed
+        OpenTelemetry Collector and other Instrumentations components like
+        Instrumentation CRD within the cluster. NONE: Disables the GKE Managed
+        OpenTelemetry.
+
+        MANAGED_OTEL_SCOPE must be one of:
+        COLLECTION_AND_INSTRUMENTATION_COMPONENTS, NONE.
 
      --membership-type=MEMBERSHIP_TYPE
         Specify a membership type for the cluster's fleet membership. Example:
@@ -548,6 +595,17 @@ FLAGS
         The Compute Engine Network that the cluster will connect to. Google
         Kubernetes Engine will use this network when creating routes and
         firewalls for the clusters. Defaults to the 'default' network.
+
+     --node-creation-mode=NODE_CREATION_MODE
+        Configures node creation mode for the cluster, either via kubelet or
+        via control plane. NODE_CREATION_MODE must be one of:
+
+         CONTROL_PLANE
+            registers nodes via control plane; kubelet registration will be
+            rejected. This selection will not take effect if you turn off
+            Shielded Nodes.
+         KUBELET
+            registers nodes via kubelet.
 
      --private-endpoint-subnetwork=NAME
         Sets the subnetwork GKE uses to provision the control plane's private
@@ -838,6 +896,19 @@ FLAGS
         provider component. If you don't specify a time interval for the
         rotation, it will default to a rotation period of two minutes.
 
+     Flags for Secret Sync configuration:
+
+     --enable-secret-sync
+        Enables the Secret Sync component. For details, see Synchronize secrets
+        to Kubernetes Secrets
+        (https://docs.cloud.google.com/secret-manager/docs/sync-k8-secrets).
+
+     --enable-secret-sync-rotation
+        Enables the rotation of secrets in the Secret Sync component.
+
+     --secret-sync-rotation-interval=SECRET_SYNC_ROTATION_INTERVAL
+        Set the rotation period for secrets in the Secret Sync component.
+
      At most one of these can be specified:
 
        --location=LOCATION
@@ -945,6 +1016,26 @@ FLAGS
         If a service account is specified, the cloud-platform and
         userinfo.email scopes are used. If no Service Account is specified, the
         project default service account is used.
+
+     Flags for Wiz Sensor configuration:
+
+     --wiz-sensor-api-key-secret-uri=WIZ_SENSOR_API_KEY_SECRET_URI
+        The Secret Manager URI for the Wiz API key secret, for example,
+        projects/my-project/secrets/my-api-key/versions/1 or
+        projects/my-project/secrets/my-api-key/versions/latest. Requires the
+        Wiz Sensor and Secret Sync addons to be enabled.
+
+     --wiz-sensor-proxy-secret-uri=WIZ_SENSOR_PROXY_SECRET_URI
+        The Secret Manager URI for the Wiz proxy configuration, for example,
+        projects/my-project/secrets/my-proxy-secret/versions/1 or
+        projects/my-project/secrets/my-proxy-secret/versions/latest. Requires
+        the Wiz Sensor and Secret Sync addons to be enabled.
+
+     --wiz-sensor-registry-secret-uri=WIZ_SENSOR_REGISTRY_SECRET_URI
+        The Secret Manager URI for the Wiz registry secret, for example,
+        projects/my-project/secrets/my-registry-secret/versions/1 or
+        projects/my-project/secrets/my-registry-secret/versions/latest.
+        Requires the Wiz Sensor and Secret Sync addons to be enabled.
 
 GCLOUD WIDE FLAGS
     These flags are available to all commands: --access-token-file, --account,

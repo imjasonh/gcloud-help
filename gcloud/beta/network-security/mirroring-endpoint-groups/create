@@ -5,10 +5,12 @@ NAME
 SYNOPSIS
     gcloud beta network-security mirroring-endpoint-groups create
         (MIRRORING_ENDPOINT_GROUP : --location=LOCATION)
-        ([--mirroring-deployment-group=MIRRORING_DEPLOYMENT_GROUP
+        (--mirroring-deployment-groups=MIRRORING_DEPLOYMENT_GROUPS,[...]
+          | [--mirroring-deployment-group=MIRRORING_DEPLOYMENT_GROUP
           : --mirroring-deployment-group-location=MIRRORING_DEPLOYMENT_GROUP_LOCATION --mirroring-deployment-group-project=MIRRORING_DEPLOYMENT_GROUP_PROJECT])
         [--async] [--description=DESCRIPTION] [--labels=[KEY=VALUE,...]]
-        [--max-wait=MAX_WAIT; default="20m"] [GCLOUD_WIDE_FLAG ...]
+        [--max-wait=MAX_WAIT; default="20m"] [--type=TYPE]
+        [GCLOUD_WIDE_FLAG ...]
 
 DESCRIPTION
     (BETA) Create a mirroring endpoint group. Successful creation of an
@@ -81,47 +83,55 @@ POSITIONAL ARGUMENTS
           ▸ provide the argument --location on the command line.
 
 REQUIRED FLAGS
-     This must be specified.
+     Exactly one of these must be specified:
 
-       Mirroring deployment group resource - Mirroring Deployment Group. The
-       arguments in this group can be used to specify the attributes of this
-       resource.
+       --mirroring-deployment-groups=MIRRORING_DEPLOYMENT_GROUPS,[...]
+          A comma-separated list of Mirroring Deployment Groups to associate
+          with the Endpoint Group. Each deployment group must be specified by
+          its full resource name. e.g.
+          --mirroring-deployment-groups=projects/123/locations/global/mirroringDeploymentGroups/my-dg1,projects/456/locations/global/mirroringDeploymentGroups/my-dg2
 
-       --mirroring-deployment-group=MIRRORING_DEPLOYMENT_GROUP
-          ID of the mirroring deployment group or fully qualified identifier
-          for the mirroring deployment group.
+       Or at least one of these can be specified:
 
-          To set the id attribute:
-          ▸ provide the argument --mirroring-deployment-group on the command
-            line.
+         Mirroring deployment group resource - Mirroring Deployment Group. The
+         arguments in this group can be used to specify the attributes of this
+         resource.
 
-          This flag argument must be specified if any of the other arguments in
-          this group are specified.
+         --mirroring-deployment-group=MIRRORING_DEPLOYMENT_GROUP
+            ID of the mirroring deployment group or fully qualified identifier
+            for the mirroring deployment group.
 
-       --mirroring-deployment-group-location=MIRRORING_DEPLOYMENT_GROUP_LOCATION
-          Location of the mirroring deployment group.
+            To set the id attribute:
+            ▫ provide the argument --mirroring-deployment-group on the
+              command line.
 
-          To set the location attribute:
-          ▸ provide the argument --mirroring-deployment-group on the command
-            line with a fully specified name;
-          ▸ provide the argument --mirroring-deployment-group-location on the
-            command line;
-          ▸ provide the argument --location on the command line;
-          ▸ provide the argument MIRRORING_ENDPOINT_GROUP on the command line
-            with a fully specified name.
+            This flag argument must be specified if any of the other arguments
+            in this group are specified.
 
-       --mirroring-deployment-group-project=MIRRORING_DEPLOYMENT_GROUP_PROJECT
-          Project of the mirroring deployment group.
+         --mirroring-deployment-group-location=MIRRORING_DEPLOYMENT_GROUP_LOCATION
+            Location of the mirroring deployment group.
 
-          To set the project attribute:
-          ▸ provide the argument --mirroring-deployment-group on the command
-            line with a fully specified name;
-          ▸ provide the argument --mirroring-deployment-group-project on the
-            command line;
-          ▸ provide the argument --project on the command line;
-          ▸ set the property core/project;
-          ▸ provide the argument MIRRORING_ENDPOINT_GROUP on the command line
-            with a fully specified name.
+            To set the location attribute:
+            ▫ provide the argument --mirroring-deployment-group on the
+              command line with a fully specified name;
+            ▫ provide the argument --mirroring-deployment-group-location on
+              the command line;
+            ▫ provide the argument --location on the command line;
+            ▫ provide the argument MIRRORING_ENDPOINT_GROUP on the command
+              line with a fully specified name.
+
+         --mirroring-deployment-group-project=MIRRORING_DEPLOYMENT_GROUP_PROJECT
+            Project of the mirroring deployment group.
+
+            To set the project attribute:
+            ▫ provide the argument --mirroring-deployment-group on the
+              command line with a fully specified name;
+            ▫ provide the argument --mirroring-deployment-group-project on
+              the command line;
+            ▫ provide the argument --project on the command line;
+            ▫ set the property core/project;
+            ▫ provide the argument MIRRORING_ENDPOINT_GROUP on the command
+              line with a fully specified name.
 
 OPTIONAL FLAGS
      --async
@@ -145,6 +155,10 @@ OPTIONAL FLAGS
         the operation continues asynchronously. Ignored if --no-async isn't
         specified. See $ gcloud topic datetimes for information on time
         formats.
+
+     --type=TYPE
+        The type of the endpoint group. If not specified, the default type is
+        DIRECT. TYPE must be one of: DIRECT, BROKER.
 
 GCLOUD WIDE FLAGS
     These flags are available to all commands: --access-token-file, --account,

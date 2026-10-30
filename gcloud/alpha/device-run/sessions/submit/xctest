@@ -1,0 +1,178 @@
+NAME
+    gcloud alpha device-run sessions submit xctest - submit a Device Run
+        session with an iOS XCTest job
+
+SYNOPSIS
+    gcloud alpha device-run sessions submit xctest --device=[DEVICE,...]
+        --test=TEST_PATH [--additional-apps=[APP_PATH,...]] [--async]
+        [--bucket-name=BUCKET_NAME] [--flaky-test-attempts=FLAKY_TEST_ATTEMPTS]
+        [--labels=[KEY=VALUE,...]] [--locale=LOCALE] [--location=LOCATION]
+        [--other-files-to-push=[SOURCE=BUNDLE_ID:DEST,...]]
+        [--paths-to-pull=[BUNDLE_ID:DEVICE_PATH,...]]
+        [--sharding-option=SHARDING_OPTION]
+        [--smart-sharding-max-shard-count=SMART_SHARDING_MAX_SHARD_COUNT]
+        [--smart-sharding-record-name=SMART_SHARDING_RECORD_NAME]
+        [--smart-sharding-target-duration=SMART_SHARDING_TARGET_DURATION]
+        [--uniform-sharding-count=UNIFORM_SHARDING_COUNT] [--video=VIDEO]
+        [--xcode-version=XCODE_VERSION] [--xctest-timeout=XCTEST_TIMEOUT]
+        [--xctestrun-file=XCTESTRUN_FILE] [GCLOUD_WIDE_FLAG ...]
+
+DESCRIPTION
+    (ALPHA) Submit a Device Run session with an iOS XCTest job.
+
+EXAMPLES
+    To submit an XCTest session on an iPhone 16 Pro, run:
+
+        $ gcloud alpha device-run sessions submit xctest \
+            --device=iphone16pro-18-3 --test=gs://my-bucket/SmokeTests.zip \
+            --bucket-name=my-bucket
+
+    To submit an XCTest session asynchronously without waiting for it to
+    complete, run:
+
+        $ gcloud alpha device-run sessions submit xctest \
+            --device=iphone16pro-18-3 --test=gs://my-bucket/SmokeTests.zip \
+            --bucket-name=my-bucket --async
+
+REQUIRED FLAGS
+     --device=[DEVICE,...]
+        Id of the device type to run the test on. Can be repeated to specify
+        multiple device types. A job will be created for each specified device
+        type.
+
+     --test=TEST_PATH
+        The path to the .zip file containing the iOS app and XCTest files.
+        Supports both Google Cloud Storage (gs://...) paths and local
+        filesystem paths. Any local file will be uploaded to Google Cloud
+        Storage prior to test execution.
+
+OPTIONAL FLAGS
+     --additional-apps=[APP_PATH,...]
+        A list of additional application binary files (.ipa) to install before
+        running the test. The order of the applications in the list determines
+        their installation order on the device. Supports both Google Cloud
+        Storage (gs://...) paths and local filesystem paths. Any local file
+        will be uploaded to Google Cloud Storage prior to test execution.
+
+     --async
+        Return immediately, without waiting for the operation in progress to
+        complete.
+
+     --bucket-name=BUCKET_NAME
+        The name of a Google Cloud Storage bucket to store test artifacts,
+        including local input files, test output files, and smart sharding
+        timing records. If not specified, a default bucket named
+        gs://[PROJECT_ID]-devicerun will be used or created.
+
+     --flaky-test-attempts=FLAKY_TEST_ATTEMPTS
+        Specify the maximum number of execution attempts per test shard to
+        handle flakiness or infrastructure errors. If not specified, defaults
+        to 1.
+
+     --labels=[KEY=VALUE,...]
+        A dictionary of user-defined key-value labels to attach to the session.
+
+     --locale=LOCALE
+        Specify the locale (language and region) to switch the iOS application
+        to before running the test. The format is language-region, e.g., en-US
+        or zh-CN. The typical language value is a two- or three-letter language
+        code as defined in ISO 639. The typical region value is a two-letter
+        ISO 3166 code or a three-digit UN M.49 area code.
+
+     Location resource - Location to submit session. This represents a Cloud
+     resource. (NOTE) Some attributes are not given arguments in this group but
+     can be set in other ways.
+
+     To set the project attribute:
+      ◆ provide the argument --location on the command line with a fully
+        specified name;
+      ◆ The default is global with a fully specified name;
+      ◆ provide the argument --project on the command line;
+      ◆ set the property core/project.
+
+     --location=LOCATION
+        ID of the location or fully qualified identifier for the location.
+
+        To set the location attribute:
+        ◆ provide the argument --location on the command line;
+        ◆ The default is global.
+
+     --other-files-to-push=[SOURCE=BUNDLE_ID:DEST,...]
+        A dictionary of additional files to be pushed to the device before
+        running the test. The key is the source path of the file (supports both
+        Google Cloud Storage and local paths. Local files will be uploaded to
+        Google Cloud Storage prior to test execution), and the value is the
+        destination path in the format BUNDLE_ID:DEVICE_PATH.
+
+     --paths-to-pull=[BUNDLE_ID:DEVICE_PATH,...]
+        A list of file or directory paths to pull from the device following
+        test completion, in the format BUNDLE_ID:DEVICE_PATH.
+
+     --sharding-option=SHARDING_OPTION
+        Specify the sharding strategy to partition the test execution across
+        multiple device allocations. Accepted values are uniform or smart.
+        SHARDING_OPTION must be one of: uniform, smart.
+
+     --smart-sharding-max-shard-count=SMART_SHARDING_MAX_SHARD_COUNT
+        Specify the maximum number of shards to create for smart sharding. If
+        unset or set to 0, system-defined max limits are used. The valid range
+        is 0 to 20 for physical devices and 0 to 200 for virtual devices.
+
+     --smart-sharding-record-name=SMART_SHARDING_RECORD_NAME
+        Specify the name of the smart sharding record file, excluding the file
+        extension. Required when --sharding-option=smart. This file is located
+        in the Google Cloud Storage bucket specified by --bucket-name under the
+        automation/smart-sharding/ directory with a .yaml extension. If the
+        file does not exist, it will be created automatically; otherwise, its
+        contents will be updated upon session completion.
+
+     --smart-sharding-target-duration=SMART_SHARDING_TARGET_DURATION
+        Specify the targeted execution time (e.g., 2m, 10m, 1h) per shard for
+        smart sharding. The valid range is 2m to 1h. Required when
+        --sharding-option=smart.
+
+     --uniform-sharding-count=UNIFORM_SHARDING_COUNT
+        Specify the total number of shards to create for uniform sharding.
+        Required when --sharding-option=uniform. The valid range is 1 to 20 for
+        physical devices and 1 to 200 for virtual devices.
+
+     --video=VIDEO
+        Specify when to record video of the device screen during the test run.
+        Accepted values are always or on-failure. One video is recorded per UI
+        test case, and with on-failure only the videos of failed test cases are
+        kept. Videos are written to
+        testcases/[TEST_CLASS]/[TEST_METHOD]/video.mp4 in the execution output
+        directory. Requires iOS 17 or later. Unit tests are not recorded. VIDEO
+        must be one of: always, on-failure.
+
+     --xcode-version=XCODE_VERSION
+        The catalog ID or version string of the Xcode version to use for the
+        test run (e.g. xcode-16-4 or 16.4). If not specified, a system default
+        Xcode version is used. Available versions can be queried using gcloud
+        device-run catalog software-versions list.
+
+     --xctest-timeout=XCTEST_TIMEOUT
+        Specify the maximum duration allowed for the XCTest run (e.g., 10m,
+        15m, 1h). The valid range is 1m to 1h. If not specified, defaults to
+        5m. It does not include any time necessary to prepare and clean up the
+        target device.
+
+     --xctestrun-file=XCTESTRUN_FILE
+        The path to the custom .xctestrun file. Supports both Google Cloud
+        Storage (gs://...) paths and local filesystem paths. Any local file
+        will be uploaded to Google Cloud Storage prior to test execution.
+
+GCLOUD WIDE FLAGS
+    These flags are available to all commands: --access-token-file, --account,
+    --billing-project, --configuration, --flags-file, --flatten, --format,
+    --help, --impersonate-service-account, --log-http, --project, --quiet,
+    --trace-token, --user-output-enabled, --verbosity.
+
+    Run $ gcloud help for details.
+
+NOTES
+    This command is currently in alpha and might change without notice. If this
+    command fails with API permission errors despite specifying the correct
+    project, you might be trying to access an API with an invitation-only early
+    access allowlist.
+

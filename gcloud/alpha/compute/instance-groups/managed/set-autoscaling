@@ -5,7 +5,10 @@ NAME
 SYNOPSIS
     gcloud alpha compute instance-groups managed set-autoscaling NAME
         [--autoscaling-file=PATH] [--cool-down-period=COOL_DOWN_PERIOD]
-        [--cpu-utilization-predictive-method=CPU_UTILIZATION_PREDICTIVE_METHOD]
+        [--cpu-signal-aggregation=[percentile=PERCENTILE],
+          [statistic=STATISTIC]]
+        [--cpu-time-aggregation=[percentile=PERCENTILE],
+          [statistic=STATISTIC],[time-window=TIME-WINDOW]]
         [--custom-metric-utilization=[metric=METRIC],
           [utilization-target=UTILIZATION-TARGET],
           [utilization-target-type=UTILIZATION-TARGET-TYPE]]
@@ -16,13 +19,18 @@ SYNOPSIS
         [--scale-in-control=[max-scaled-in-replicas=MAX-SCALED-IN-REPLICAS],
           [max-scaled-in-replicas-percent=MAX-SCALED-IN-REPLICAS-PERCENT],
           [time-window=TIME-WINDOW]] [--set-schedule=SCHEDULE_NAME]
+        [--stabilization-period=STABILIZATION_PERIOD]
         [--stackdriver-metric-filter=FILTER]
         [--stackdriver-metric-single-instance-assignment=ASSIGNMENT]
         [--stackdriver-metric-utilization-target=TARGET]
         [--stackdriver-metric-utilization-target-type=TARGET_TYPE]
         [--target-cpu-utilization=TARGET_CPU_UTILIZATION]
         [--target-load-balancing-utilization=TARGET_LOAD_BALANCING_UTILIZATION]
-        [--update-stackdriver-metric=METRIC] [--region=REGION | --zone=ZONE]
+        [--update-stackdriver-metric=METRIC]
+        [--cpu-utilization-predictive-method=CPU_UTILIZATION_PREDICTIVE_METHOD
+          | --max-cpu-utilization=MAX_CPU_UTILIZATION
+          --min-cpu-utilization=MIN_CPU_UTILIZATION]
+        [--region=REGION | --zone=ZONE]
         [--schedule-cron=CRON_EXPRESSION --schedule-description=DESCRIPTION
           --schedule-duration-sec=DURATION
           --schedule-min-required-replicas=MIN_REQUIRED_REPLICAS
@@ -59,23 +67,33 @@ FLAGS
         to initialize. To do this, create a VM and time your application's
         startup process.
 
-     --cpu-utilization-predictive-method=CPU_UTILIZATION_PREDICTIVE_METHOD
-        Indicates whether to use a predictive algorithm when scaling based on
-        CPU. CPU_UTILIZATION_PREDICTIVE_METHOD must be one of:
+     --cpu-signal-aggregation=[percentile=PERCENTILE],[statistic=STATISTIC]
+        Defines how CPU utilization is aggregated across the instance group.
 
-         none
-            (Default) No predictions are made when calculating the number of VM
-            instances.
+         statistic
+            The aggregator used to aggregate utilization samples across the
+            instance group. Allowed statistics are: average, min, max,
+            percentile.
 
-         optimize-availability
-            Predictive autoscaling predicts the future values of the scaling
-            metric and scales the group in advance to ensure that new VM
-            instances are ready in time to cover the predicted peak.
+         percentile
+            Percentile value (0 to 100 inclusive) to use when statistic is
+            percentile.
 
-         standard
-            Standard predictive autoscaling predicts the future values of the
-            scaling metric and then scales the group to ensure that new VM
-            instances are ready in time to cover the predicted peak.
+     --cpu-time-aggregation=[percentile=PERCENTILE],[statistic=STATISTIC],[time-window=TIME-WINDOW]
+        Defines how CPU utilization is aggregated over time per instance.
+
+         statistic
+            The aggregator used to aggregate CPU utilization samples over the
+            time window. Allowed statistics are: average, min, max, percentile,
+            last-value.
+
+         time-window
+            The duration of the time window over which the utilization samples
+            are aggregated. Must be between 30s and 5m inclusive.
+
+         percentile
+            Percentile value (0 to 100 inclusive) to use when statistic is
+            percentile.
 
      --custom-metric-utilization=[metric=METRIC],[utilization-target=UTILIZATION-TARGET],[utilization-target-type=UTILIZATION-TARGET-TYPE]
         Adds a target metric value for the Autoscaler to use.
@@ -162,6 +180,12 @@ FLAGS
      --set-schedule=SCHEDULE_NAME
         Unique name for the scaling schedule.
 
+     --stabilization-period=STABILIZATION_PERIOD
+        The number of seconds that the autoscaler waits for load stabilization
+        before making scale-in decisions. For more information, see
+        stabilization period
+        (https://cloud.google.com/compute/docs/autoscaler#stabilization_period).
+
      --stackdriver-metric-filter=FILTER
         Expression for filtering samples used to autoscale, see
         https://cloud.google.com/monitoring/api/v3/filters.
@@ -203,6 +227,40 @@ FLAGS
         --stackdriver-metric-utilization-target and
         --stackdriver-metric-utilization-target-type. Mutually exclusive with
         --custom-metric-utilization.
+
+     At most one of these can be specified:
+
+       --cpu-utilization-predictive-method=CPU_UTILIZATION_PREDICTIVE_METHOD
+          Indicates whether to use a predictive algorithm when scaling based on
+          CPU. CPU_UTILIZATION_PREDICTIVE_METHOD must be one of:
+
+           none
+              (Default) No predictions are made when calculating the number of
+              VM instances.
+
+           optimize-availability
+              Predictive autoscaling predicts the future values of the scaling
+              metric and scales the group in advance to ensure that new VM
+              instances are ready in time to cover the predicted peak.
+
+           standard
+              Standard predictive autoscaling predicts the future values of the
+              scaling metric and then scales the group to ensure that new VM
+              instances are ready in time to cover the predicted peak.
+
+       Or at least one of these can be specified:
+
+         --max-cpu-utilization=MAX_CPU_UTILIZATION
+            Maximum CPU utilization for range-based scaling.
+
+            This flag argument must be specified if any of the other arguments
+            in this group are specified.
+
+         --min-cpu-utilization=MIN_CPU_UTILIZATION
+            Minimum CPU utilization for range-based scaling.
+
+            This flag argument must be specified if any of the other arguments
+            in this group are specified.
 
      At most one of these can be specified:
 

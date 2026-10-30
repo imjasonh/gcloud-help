@@ -16,9 +16,14 @@ SYNOPSIS
         [--disk=[auto-delete=AUTO-DELETE],[boot=BOOT],[device-name=DEVICE-NAME],
           [interface=INTERFACE],[mode=MODE],[name=NAME]]
         [--[no-]enable-nested-virtualization] [--[no-]enable-uefi-networking]
+        [--[no-]expose-host-topology]
         [--external-ipv6-address=EXTERNAL_IPV6_ADDRESS]
         [--external-ipv6-prefix-length=EXTERNAL_IPV6_PREFIX_LENGTH]
+        [--graceful-shutdown]
+        [--graceful-shutdown-max-duration=GRACEFUL_SHUTDOWN_MAX_DURATION]
         [--host-error-timeout-seconds=HOST_ERROR_TIMEOUT_SECONDS]
+        [--identity=IDENTITY] [--[no-]identity-certificate]
+        [--identity-type=IDENTITY_TYPE]
         [--instance-template-region=INSTANCE_TEMPLATE_REGION]
         [--instance-termination-action=INSTANCE_TERMINATION_ACTION]
         [--internal-ipv6-address=INTERNAL_IPV6_ADDRESS]
@@ -38,6 +43,7 @@ SYNOPSIS
         [--network-tier=NETWORK_TIER]
         [--performance-monitoring-unit=PERFORMANCE_MONITORING_UNIT]
         [--preemptible]
+        [--preemption-notice-duration=PREEMPTION_NOTICE_DURATION]
         [--private-ipv6-google-access-type=PRIVATE_IPV6_GOOGLE_ACCESS_TYPE]
         [--private-network-ip=PRIVATE_NETWORK_IP]
         [--provisioning-model=PROVISIONING_MODEL] [--region=REGION]
@@ -69,7 +75,8 @@ SYNOPSIS
         [--scopes=[SCOPE,...] | --no-scopes]
         [--service-account=SERVICE_ACCOUNT | --no-service-account]
         [--service-proxy=[enabled],[use-regional-control-plane],
-          [access-log=ACCESS-LOG],[network=NETWORK],[proxy-port=PROXY-PORT],
+          [access-log=ACCESS-LOG],[envoy-bootstrap=ENVOY-BOOTSTRAP],
+          [network=NETWORK],[proxy-port=PROXY-PORT],
           [serving-ports=SERVING-PORTS],[tracing=TRACING]
           --service-proxy-labels=[KEY=VALUE, ...,...]] [GCLOUD_WIDE_FLAG ...]
 
@@ -271,6 +278,14 @@ FLAGS
             ▸ SCSI
             ▸ NVME
 
+         on-update-action
+            Specifies the action to take on instance update with this disk. The
+            default action is to use the existing disk. The value must be one
+            of the following:
+            ▸ USE_EXISTING_DISK
+            ▸ RECREATE_DISK
+            ▸ RECREATE_DISK_IF_SOURCE_CHANGED
+
          boot
             If yes, indicates that this is a boot disk. The instance will use
             the first partition of the disk for its root file system. The
@@ -399,6 +414,11 @@ FLAGS
         --enable-uefi-networking to enable and --no-enable-uefi-networking to
         disable.
 
+     --[no-]expose-host-topology
+        If true, exposes the hashed physical host ID in the VM's
+        ResourceStatus. Use --expose-host-topology to enable and
+        --no-expose-host-topology to disable.
+
      --external-ipv6-address=EXTERNAL_IPV6_ADDRESS
         Assigns the given external IPv6 address to the instance that is
         created. The address must be the first IP address in the range. This
@@ -409,10 +429,40 @@ FLAGS
         be used together with --external-ipv6-address. Only the /96 IP address
         range is supported, and the default value is 96.
 
+     --graceful-shutdown
+        Enables graceful shutdown for the instance.
+
+     --graceful-shutdown-max-duration=GRACEFUL_SHUTDOWN_MAX_DURATION
+        Specifies the maximum time for the graceful shutdown. After this time,
+        the instance is set to STOPPING even if tasks are still running.
+        Specify the time as the number of hours, minutes, or seconds followed
+        by h, m, and s respectively. For example, specify 30m for 30 minutes or
+        20m10s for 20 minutes and 10 seconds. The value must be between 1
+        second and 1 hour.
+
      --host-error-timeout-seconds=HOST_ERROR_TIMEOUT_SECONDS
         The timeout in seconds for host error detection. The value must be set
         with 30 second increments, with a range of 90 to 330 seconds. If unset,
         the default behavior of the host error recovery is used.
+
+     --identity=IDENTITY
+        The workload identity to use for the instance.
+
+     --[no-]identity-certificate
+        Enables or disables managed workload identity certificates on a VM. Use
+        --identity-certificate to enable and --no-identity-certificate to
+        disable.
+
+     --identity-type=IDENTITY_TYPE
+        Configures the identity type to use for the instance. IDENTITY_TYPE
+        must be one of:
+
+         AGENT_IDENTITY
+            Use an agent identity.
+         IDENTITY_TYPE_UNSPECIFIED
+            Use an unspecified identity type.
+         SERVICE_ACCOUNT
+            Use a service account.
 
      --instance-template-region=INSTANCE_TEMPLATE_REGION
         Specifies the region of the regional instance template.
@@ -471,6 +521,10 @@ FLAGS
 
      --local-ssd=[device-name=DEVICE-NAME],[interface=INTERFACE],[size=SIZE]
         Attaches a local SSD to the instances.
+
+        This flag requires a value. To attach a local SSD with the default
+        settings, specify at least one of the keys below (for example,
+        --local-ssd=interface=SCSI) or pass an empty value (--local-ssd="").
 
          device-name
             Optional. A name that indicates the disk name the guest operating
@@ -568,8 +622,9 @@ FLAGS
 
      --metadata-from-file=KEY=LOCAL_FILE_PATH,[...]
         Same as --metadata except that the value for the entry will be read
-        from a local file. This is useful for values that are too large such as
-        startup-script contents.
+        from a local file. A value can be read from standard input by
+        specifying ``-'' as the file path. This is useful for values that are
+        too large such as startup-script contents.
 
      --min-cpu-platform=PLATFORM
         When specified, the VM will be scheduled on host with specified CPU
@@ -627,7 +682,7 @@ FLAGS
             one of: PREMIUM, STANDARD. The default value is PREMIUM.
 
          private-network-ip
-            Assigns the given RFC1918 IP address to the interface.
+            Assigns the given internal IPv4 address to the interface.
 
          subnet
             Specifies the subnet that the interface will be part of. If network
@@ -706,6 +761,10 @@ FLAGS
             Specifies the network attachment that this interface should connect
             to. Mutually exclusive with --network and --subnet flags.
 
+         enable-vpc-scoped-dns
+            If specified with network-attachment, DNS resolution will be
+            enabled over this interface.
+
          service-class-id
             The regional Service Class ID for the producer service associated
             with this network interface. Can only be used with
@@ -715,6 +774,12 @@ FLAGS
          vlan
             VLAN ID of a Dynamic Network Interface, must be an integer in the
             range from 2 to 255 inclusively.
+
+         igmp-query
+            Determines if the Compute Engine Instance can receive and respond
+            to IGMP query packets on the specified network interface.
+            IGMP_QUERY must be one of: IGMP_QUERY_V2, IGMP_QUERY_DISABLED. It
+            is disabled by default.
 
      --network-performance-configs=[PROPERTY=VALUE,...]
         Configures network performance settings for the instance. If this flag
@@ -750,6 +815,14 @@ FLAGS
         will only be able to run for a limited amount of time. Preemptible
         instances can not be restarted and will not migrate.
 
+     --preemption-notice-duration=PREEMPTION_NOTICE_DURATION
+        Only allowed with --provisioning-model=SPOT. If provided, the
+        preemption notice will be triggered PREEMPTION_NOTICE_DURATION seconds
+        before the ACPI G2 soft off signal. Valid values for
+        PREEMPTION_NOTICE_DURATION are [0s,120s]; for example, specify 120s for
+        120 seconds. Otherwise, if this flag is omitted (default), there will
+        be no wait time before the ACPI G2 soft off signal is triggered.
+
      --private-ipv6-google-access-type=PRIVATE_IPV6_GOOGLE_ACCESS_TYPE
         The private IPv6 Google access type for the VM.
         PRIVATE_IPV6_GOOGLE_ACCESS_TYPE must be one of:
@@ -757,8 +830,8 @@ FLAGS
         inherit-subnetwork.
 
      --private-network-ip=PRIVATE_NETWORK_IP
-        Specifies the RFC1918 IP to assign to the instance. The IP should be in
-        the subnet or legacy network IP range.
+        Specifies the internal IPv4 address to assign to the instance. The IP
+        should be in the subnet or legacy network IP range.
 
      --provisioning-model=PROVISIONING_MODEL
         Specifies the provisioning model for your VM instances. This choice
@@ -1007,8 +1080,16 @@ FLAGS
           both of which are AMD virtualization features for running
           confidential instances. Trust Domain eXtension based on Intel
           virtualization features for running confidential instances is also
-          supported. CONFIDENTIAL_COMPUTE_TYPE must be one of:
+          supported. Arm Confidential Compute Architecture for running
+          confidential instances is also supported. Bare Metal Secure AI for
+          running confidential instances is also supported.
 
+          CONFIDENTIAL_COMPUTE_TYPE must be one of:
+
+           BMSAI
+              Bare Metal Secure AI
+           CCA
+              Arm Confidential Compute Architecture
            SEV
               Secure Encrypted Virtualization
            SEV_SNP
@@ -1202,7 +1283,7 @@ FLAGS
        --no-service-account
           Create instance without service account
 
-     --service-proxy=[enabled],[use-regional-control-plane],[access-log=ACCESS-LOG],[network=NETWORK],[proxy-port=PROXY-PORT],[serving-ports=SERVING-PORTS],[tracing=TRACING]
+     --service-proxy=[enabled],[use-regional-control-plane],[access-log=ACCESS-LOG],[envoy-bootstrap=ENVOY-BOOTSTRAP],[network=NETWORK],[proxy-port=PROXY-PORT],[serving-ports=SERVING-PORTS],[tracing=TRACING]
         Controls whether the Traffic Director service proxy (Envoy) and agent
         are installed and configured on the VM. "cloud-platform" scope is
         enabled automatically to allow connections to the Traffic Director API.

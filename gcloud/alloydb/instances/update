@@ -38,6 +38,8 @@ SYNOPSIS
         [--psc-network-attachment-uri=PSC_NETWORK_ATTACHMENT_URI]
         [--read-pool-node-count=READ_POOL_NODE_COUNT]
         [--[no-]require-connectors] [--ssl-mode=SSL_MODE]
+        [--update-labels=[KEY=VALUE,...]]
+        [--clear-labels | --remove-labels=[KEY,...]]
         [--clear-psc-auto-connections
           | --psc-auto-connections=[network=NETWORK],[project=PROJECT]]
         [GCLOUD_WIDE_FLAG ...]
@@ -280,6 +282,35 @@ OPTIONAL FLAGS
             SSL connections are optional. CA verification is not enforced.
          ENCRYPTED_ONLY
             SSL connections are required. CA verification is not enforced.
+
+     --update-labels=[KEY=VALUE,...]
+        List of label KEY=VALUE pairs to update. If a label exists, its value
+        is modified. Otherwise, a new label is created.
+
+        Keys must start with a lowercase character and contain only hyphens
+        (-), underscores (_), lowercase characters, and numbers. Values must
+        contain only hyphens (-), underscores (_), lowercase characters, and
+        numbers.
+
+     At most one of these can be specified:
+
+       --clear-labels
+          Remove all labels. If --update-labels is also specified then
+          --clear-labels is applied first.
+
+          For example, to remove all labels:
+
+              $ gcloud alloydb instances update --clear-labels
+
+          To remove all existing labels and create two new labels, foo and baz:
+
+              $ gcloud alloydb instances update --clear-labels \
+                --update-labels foo=bar,baz=qux
+
+       --remove-labels=[KEY,...]
+          List of label keys to remove. If a label does not exist it is
+          silently ignored. If --update-labels is also specified then
+          --update-labels is applied first.
 
      PSC auto connection options for an AlloyDB instance.
 

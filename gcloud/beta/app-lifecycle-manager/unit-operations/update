@@ -1,6 +1,6 @@
 NAME
-    gcloud beta app-lifecycle-manager unit-operations update - update a Unit
-        Operation
+    gcloud beta app-lifecycle-manager unit-operations update - update a unit
+        operation
 
 SYNOPSIS
     gcloud beta app-lifecycle-manager unit-operations update UNIT_OPERATION
@@ -30,18 +30,29 @@ SYNOPSIS
           | --remove-labels=REMOVE_LABELS] [GCLOUD_WIDE_FLAG ...]
 
 DESCRIPTION
-    (BETA) Update a Unit Operation
+    (BETA) Update an App Lifecycle Manager unit operation.
+
+    Use --cancel to request cancellation of a unit operation.
 
 EXAMPLES
-    To update the Unit Operation, run:
+    To request cancellation of the unit operation named my-unit-operation in
+    location us-central1, run:
 
-        $ gcloud beta app-lifecycle-manager unit-operations update
+        $ gcloud beta app-lifecycle-manager unit-operations update \
+            my-unit-operation --location=us-central1 --cancel
+
+    To reschedule the unit operation named my-unit-operation to start at
+    2099-01-02T10:00:00Z and add or update the label env=prod, run:
+
+        $ gcloud beta app-lifecycle-manager unit-operations update \
+            my-unit-operation --location=us-central1 \
+            --schedule-start-time=2099-01-02T10:00:00Z \
+            --update-labels=env=prod
 
 POSITIONAL ARGUMENTS
-     UnitOperation resource - Identifier. The resource name (full URI of the
-     resource) following the standard naming scheme:
-
-         "projects/{project}/locations/{location}/unitOperations/{unitOperation}" This represents a Cloud resource. (NOTE) Some attributes are not given arguments in this group but can be set in other ways.
+     UnitOperation resource - Unit operation to update. This represents a Cloud
+     resource. (NOTE) Some attributes are not given arguments in this group but
+     can be set in other ways.
 
      To set the project attribute:
       ◆ provide the argument unit_operation on the command line with a fully
@@ -65,8 +76,8 @@ POSITIONAL ARGUMENTS
 
 FLAGS
      --cancel
-        When true, attempt to cancel the operation. Cancellation may fail if
-        the operation is already executing. (Optional)
+        Attempt to cancel the operation. Cancellation might fail if the
+        operation is already running.
 
      --location=LOCATION
         For resources [flag-update, parent-unit-operation, provision-release,
@@ -74,11 +85,11 @@ FLAGS
         resource location attribute. When the resource's full URI path is not
         provided, location will fallback to this flag value.
 
-     A time specification to schedule the maintenance.
+     Time specification to schedule the operation.
 
      --schedule-start-time=SCHEDULE_START_TIME
-        Start of operation. If not set, will be set to the start of the next
-        window. (optional)
+        Start time of the operation. If not set, the start of the next
+        maintenance window is used.
 
      Update parent_unit_operation.
 
@@ -89,12 +100,11 @@ FLAGS
 
        ParentUnitOperation resource - Set parent_unit_operation to new value.
 
-       Reference to parent resource: UnitOperation. If an operation needs to
-       create other operations as part of its workflow, each of the child
-       operations should have this field set to the parent. This can be used
-       for tracing. (Optional) This represents a Cloud resource. (NOTE) Some
-       attributes are not given arguments in this group but can be set in other
-       ways.
+       Parent unit operation. If an operation creates child operations as part
+       of its workflow, set this flag on each child operation to the parent
+       unit operation for tracing. This represents a Cloud resource. (NOTE)
+       Some attributes are not given arguments in this group but can be set in
+       other ways.
 
        To set the project attribute:
         ▸ provide the argument --parent-unit-operation on the command line
@@ -123,12 +133,12 @@ FLAGS
 
        RolloutId resource - Set rollout to new value.
 
-       Specifies which rollout created this Unit Operation. This cannot be
-       modified and is used for filtering purposes only. If a dependent unit
-       and unit operation are created as part of another unit operation, they
-       will use the same rolloutId. This represents a Cloud resource. (NOTE)
-       Some attributes are not given arguments in this group but can be set in
-       other ways.
+       Rollout that created this unit operation. The rollout cannot be changed
+       after it is set and is used only for filtering. If a dependent unit and
+       unit operation are created as part of another unit operation, they use
+       the same rollout. This represents a Cloud resource. (NOTE) Some
+       attributes are not given arguments in this group but can be set in other
+       ways.
 
        To set the project attribute:
         ▸ provide the argument --rollout on the command line with a fully
@@ -147,20 +157,20 @@ FLAGS
           To set the rollout attribute:
           ▸ provide the argument --rollout on the command line.
 
-     Arguments for the unit operation type.
+     Unit operation type.
 
      At most one of these can be specified:
 
-       Deprovision is the unit operation that deprovision the underlying
-       resources represented by a Unit. Can only execute if the Unit is
-       currently provisioned.
+       Deprovision operation, which deprovisions the underlying resources
+       represented by the unit. The operation can run only if the unit is
+       provisioned.
 
        --deprovision
-          This flag can be used to specify an empty deprovision operation.
+          Deprovision the unit.
 
-       Flag update is the unit operation that pushes new flag values to Units.
+       Flag update operation, which pushes new flag values to units.
 
-       FlagRelease resource - Flag release being applied by UnitOperation. This
+       FlagRelease resource - Flag release applied by the unit operation. This
        represents a Cloud resource. (NOTE) Some attributes are not given
        arguments in this group but can be set in other ways.
 
@@ -182,12 +192,12 @@ FLAGS
           To set the flag-release attribute:
           ▸ provide the argument --flag-update on the command line.
 
-       Provision is the unit operation that provision the underlying resources
-       represented by a Unit. Can only execute if the Unit is not currently
+       Provision operation, which provisions the underlying resources
+       represented by the unit. The operation can run only if the unit is not
        provisioned.
 
        --provision
-          This flag can be used to specify an empty provision operation.
+          Provision the unit.
 
        Update provision_release.
 
@@ -198,9 +208,9 @@ FLAGS
 
          Release resource - Set provision_release to new value.
 
-         Reference to the Release object to use for the Unit. (optional). This
-         represents a Cloud resource. (NOTE) Some attributes are not given
-         arguments in this group but can be set in other ways.
+         Release to use for the unit. This represents a Cloud resource. (NOTE)
+         Some attributes are not given arguments in this group but can be set
+         in other ways.
 
          To set the project attribute:
           ▫ provide the argument --provision-release on the command line with
@@ -224,18 +234,21 @@ FLAGS
        At most one of these can be specified:
 
          --provision-input-variables=[type=TYPE],[value=VALUE],[variable=VARIABLE]
-            Set provision_input_variables to new value. Set of input variables.
-            Maximum 100. (optional).
+            Set provision_input_variables to new value. Input variables for the
+            provision operation. A maximum of 100 input variables can be
+            specified.
 
              type
                 Name of a supported variable type. Supported types are string,
-                int, bool.
+                int, bool, struct, and list.
 
              value
-                String encoded value for the variable.
+                String-encoded value for the variable. Values of type struct or
+                list must be JSON-encoded strings.
 
              variable
-                Name of the variable from actuation configs.
+                Required, Name of the variable from the actuation
+                configuration.
 
             Shorthand Example:
 
@@ -252,18 +265,21 @@ FLAGS
          Or at least one of these can be specified:
 
            --add-provision-input-variables=[type=TYPE],[value=VALUE],[variable=VARIABLE]
-              Add new value to provision_input_variables list. Set of input
-              variables. Maximum 100. (optional).
+              Add new value to provision_input_variables list. Input variables
+              for the provision operation. A maximum of 100 input variables can
+              be specified.
 
                type
                   Name of a supported variable type. Supported types are
-                  string, int, bool.
+                  string, int, bool, struct, and list.
 
                value
-                  String encoded value for the variable.
+                  String-encoded value for the variable. Values of type struct
+                  or list must be JSON-encoded strings.
 
                variable
-                  Name of the variable from actuation configs.
+                  Required, Name of the variable from the actuation
+                  configuration.
 
               Shorthand Example:
 
@@ -283,18 +299,21 @@ FLAGS
                 Clear provision_input_variables value and set to empty list.
 
              --remove-provision-input-variables=[type=TYPE],[value=VALUE],[variable=VARIABLE]
-                Remove existing value from provision_input_variables list. Set
-                of input variables. Maximum 100. (optional).
+                Remove existing value from provision_input_variables list.
+                Input variables for the provision operation. A maximum of 100
+                input variables can be specified.
 
                  type
                     Name of a supported variable type. Supported types are
-                    string, int, bool.
+                    string, int, bool, struct, and list.
 
                  value
-                    String encoded value for the variable.
+                    String-encoded value for the variable. Values of type
+                    struct or list must be JSON-encoded strings.
 
                  variable
-                    Name of the variable from actuation configs.
+                    Required, Name of the variable from the actuation
+                    configuration.
 
                 Shorthand Example:
 
@@ -308,12 +327,12 @@ FLAGS
 
                     --remove-provision-input-variables=path_to_file.(yaml|json)
 
-       Upgrade is the unit operation that upgrades a provisioned unit, which
-       may also include the underlying resources represented by a Unit. Can
-       only execute if the Unit is currently provisioned.
+       Upgrade operation, which upgrades a provisioned unit, possibly including
+       the underlying resources represented by the unit. The operation can run
+       only if the unit is provisioned.
 
        --upgrade
-          This flag can be used to specify an empty upgrade operation.
+          Upgrade the unit.
 
        Update upgrade_release.
 
@@ -324,9 +343,9 @@ FLAGS
 
          Release resource - Set upgrade_release to new value.
 
-         Reference to the Release object to use for the Unit. (optional). This
-         represents a Cloud resource. (NOTE) Some attributes are not given
-         arguments in this group but can be set in other ways.
+         Release to use for the unit. This represents a Cloud resource. (NOTE)
+         Some attributes are not given arguments in this group but can be set
+         in other ways.
 
          To set the project attribute:
           ▫ provide the argument --upgrade-release on the command line with a
@@ -350,18 +369,21 @@ FLAGS
        At most one of these can be specified:
 
          --upgrade-input-variables=[type=TYPE],[value=VALUE],[variable=VARIABLE]
-            Set upgrade_input_variables to new value. Set of input variables.
-            Maximum 100. (optional).
+            Set upgrade_input_variables to new value. Input variables for the
+            upgrade operation. A maximum of 100 input variables can be
+            specified.
 
              type
                 Name of a supported variable type. Supported types are string,
-                int, bool.
+                int, bool, struct, and list.
 
              value
-                String encoded value for the variable.
+                String-encoded value for the variable. Values of type struct or
+                list must be JSON-encoded strings.
 
              variable
-                Name of the variable from actuation configs.
+                Required, Name of the variable from the actuation
+                configuration.
 
             Shorthand Example:
 
@@ -378,18 +400,21 @@ FLAGS
          Or at least one of these can be specified:
 
            --add-upgrade-input-variables=[type=TYPE],[value=VALUE],[variable=VARIABLE]
-              Add new value to upgrade_input_variables list. Set of input
-              variables. Maximum 100. (optional).
+              Add new value to upgrade_input_variables list. Input variables
+              for the upgrade operation. A maximum of 100 input variables can
+              be specified.
 
                type
                   Name of a supported variable type. Supported types are
-                  string, int, bool.
+                  string, int, bool, struct, and list.
 
                value
-                  String encoded value for the variable.
+                  String-encoded value for the variable. Values of type struct
+                  or list must be JSON-encoded strings.
 
                variable
-                  Name of the variable from actuation configs.
+                  Required, Name of the variable from the actuation
+                  configuration.
 
               Shorthand Example:
 
@@ -409,18 +434,21 @@ FLAGS
                 Clear upgrade_input_variables value and set to empty list.
 
              --remove-upgrade-input-variables=[type=TYPE],[value=VALUE],[variable=VARIABLE]
-                Remove existing value from upgrade_input_variables list. Set of
-                input variables. Maximum 100. (optional).
+                Remove existing value from upgrade_input_variables list. Input
+                variables for the upgrade operation. A maximum of 100 input
+                variables can be specified.
 
                  type
                     Name of a supported variable type. Supported types are
-                    string, int, bool.
+                    string, int, bool, struct, and list.
 
                  value
-                    String encoded value for the variable.
+                    String-encoded value for the variable. Values of type
+                    struct or list must be JSON-encoded strings.
 
                  variable
-                    Name of the variable from actuation configs.
+                    Required, Name of the variable from the actuation
+                    configuration.
 
                 Shorthand Example:
 
@@ -439,8 +467,8 @@ FLAGS
      At most one of these can be specified:
 
        --labels=[LABELS,...]
-          Set labels to new value. The labels on the resource, which can be
-          used for categorization. similar to Kubernetes resource labels.
+          Set labels to new value. Labels on the resource, which can be used
+          for categorization, similar to Kubernetes resource labels.
 
            KEY
               Keys must start with a lowercase character and contain only
@@ -465,9 +493,9 @@ FLAGS
        Or at least one of these can be specified:
 
          --update-labels=[UPDATE_LABELS,...]
-            Update labels value or add key value pair. The labels on the
-            resource, which can be used for categorization. similar to
-            Kubernetes resource labels.
+            Update labels value or add key value pair. Labels on the resource,
+            which can be used for categorization, similar to Kubernetes
+            resource labels.
 
              KEY
                 Keys must start with a lowercase character and contain only
@@ -520,7 +548,8 @@ GCLOUD WIDE FLAGS
 
 API REFERENCE
     This command uses the saasservicemgmt/v1beta1 API. The full documentation
-    for this API can be found at: https://cloud.google.com/saas-runtime/docs
+    for this API can be found at:
+    https://docs.cloud.google.com/app-lifecycle-manager
 
 NOTES
     This command is currently in beta and might change without notice.

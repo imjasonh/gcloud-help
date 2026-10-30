@@ -23,12 +23,12 @@ SYNOPSIS
         [--connection-pooling-server-lifetime=CONNECTION_POOLING_SERVER_LIFETIME]
         [--connection-pooling-stats-users=[STATS_USERS,...]]
         [--cpu-count=CPU_COUNT] [--database-flags=FLAG=VALUE,[FLAG=VALUE,...]]
-        [--[no-]enable-connection-pooling]
+        [--[no-]enable-connection-pooling] [--[no-]enable-public-dns]
         [--insights-config-query-plans-per-minute=INSIGHTS_CONFIG_QUERY_PLANS_PER_MINUTE]
         [--insights-config-query-string-length=INSIGHTS_CONFIG_QUERY_STRING_LENGTH]
         [--[no-]insights-config-record-application-tags]
         [--[no-]insights-config-record-client-address]
-        [--machine-type=MACHINE_TYPE]
+        [--labels=[KEY=VALUE,...]] [--machine-type=MACHINE_TYPE]
         [--[no-]observability-config-assistive-experiences-enabled]
         [--[no-]observability-config-enabled]
         [--observability-config-max-query-string-length=OBSERVABILITY_CONFIG_MAX_QUERY_STRING_LENGTH]
@@ -43,7 +43,9 @@ SYNOPSIS
         [--psc-network-attachment-uri=PSC_NETWORK_ATTACHMENT_URI]
         [--read-pool-node-count=READ_POOL_NODE_COUNT]
         [--[no-]require-connectors]
-        [--ssl-mode=SSL_MODE; default="ENCRYPTED_ONLY"] [GCLOUD_WIDE_FLAG ...]
+        [--ssl-mode=SSL_MODE; default="ENCRYPTED_ONLY"]
+        [--autoscaler-cool-down-period-seconds=AUTOSCALER_COOL_DOWN_PERIOD_SECONDS --autoscaler-max-node-count=AUTOSCALER_MAX_NODE_COUNT --autoscaler-schedule-cron-exp=AUTOSCALER_SCHEDULE_CRON_EXP --autoscaler-schedule-description=AUTOSCALER_SCHEDULE_DESCRIPTION --autoscaler-schedule-duration-seconds=AUTOSCALER_SCHEDULE_DURATION_SECONDS --autoscaler-schedule-min-node-count=AUTOSCALER_SCHEDULE_MIN_NODE_COUNT --autoscaler-schedule-time-zone=AUTOSCALER_SCHEDULE_TIME_ZONE --autoscaler-set-schedule=AUTOSCALER_SET_SCHEDULE --autoscaler-target-cpu-usage=AUTOSCALER_TARGET_CPU_USAGE --[no-]enable-autoscaler]
+        [GCLOUD_WIDE_FLAG ...]
 
 DESCRIPTION
     (ALPHA) Creates a new AlloyDB instance within a given cluster.
@@ -202,6 +204,13 @@ OPTIONAL FLAGS
         --enable-connection-pooling to enable and
         --no-enable-connection-pooling to disable.
 
+     --[no-]enable-public-dns
+        Enable or disable Public DNS for the instance. When enabled, the
+        instance is assigned a public DNS name, which is returned in
+        networkInfo.publicDnsName. Public DNS is only supported for instances
+        in Express clusters. Use --enable-public-dns to enable and
+        --no-enable-public-dns to disable.
+
      --insights-config-query-plans-per-minute=INSIGHTS_CONFIG_QUERY_PLANS_PER_MINUTE
         Number of query plans to sample every minute. Default value is 5.
         Allowed range: 0 to 20.
@@ -222,6 +231,14 @@ OPTIONAL FLAGS
 
         Use --insights-config-record-client-address to enable and
         --no-insights-config-record-client-address to disable.
+
+     --labels=[KEY=VALUE,...]
+        List of label KEY=VALUE pairs to add.
+
+        Keys must start with a lowercase character and contain only hyphens
+        (-), underscores (_), lowercase characters, and numbers. Values must
+        contain only hyphens (-), underscores (_), lowercase characters, and
+        numbers.
 
      --machine-type=MACHINE_TYPE
         Specifies machine type for the instance. MACHINE_TYPE must be one of:
@@ -341,6 +358,39 @@ OPTIONAL FLAGS
             SSL connections are optional. CA verification is not enforced.
          ENCRYPTED_ONLY
             SSL connections are required. CA verification is not enforced.
+
+     Autoscaler flags.
+
+     --autoscaler-cool-down-period-seconds=AUTOSCALER_COOL_DOWN_PERIOD_SECONDS
+        Cool down period in seconds for the autoscaler.
+
+     --autoscaler-max-node-count=AUTOSCALER_MAX_NODE_COUNT
+        Maximum node count for the autoscaler.
+
+     --autoscaler-schedule-cron-exp=AUTOSCALER_SCHEDULE_CRON_EXP
+        Cron expression for the autoscaler schedule.
+
+     --autoscaler-schedule-description=AUTOSCALER_SCHEDULE_DESCRIPTION
+        Description for the autoscaler schedule.
+
+     --autoscaler-schedule-duration-seconds=AUTOSCALER_SCHEDULE_DURATION_SECONDS
+        Duration for which the autoscaler schedule is active in seconds.
+
+     --autoscaler-schedule-min-node-count=AUTOSCALER_SCHEDULE_MIN_NODE_COUNT
+        Minimum node count for the autoscaler schedule.
+
+     --autoscaler-schedule-time-zone=AUTOSCALER_SCHEDULE_TIME_ZONE
+        Time zone for the autoscaler schedule.
+
+     --autoscaler-set-schedule=AUTOSCALER_SET_SCHEDULE
+        The name of the schedule to create for the autoscaler.
+
+     --autoscaler-target-cpu-usage=AUTOSCALER_TARGET_CPU_USAGE
+        Target CPU usage for the autoscaler.
+
+     --[no-]enable-autoscaler
+        Enable autoscaler for the instance. Use --enable-autoscaler to enable
+        and --no-enable-autoscaler to disable.
 
 GCLOUD WIDE FLAGS
     These flags are available to all commands: --access-token-file, --account,

@@ -31,6 +31,7 @@ SYNOPSIS
         [--create-subnetwork=[KEY=VALUE,...]]
         [--data-cache-count=DATA_CACHE_COUNT]
         [--database-encryption-key=DATABASE_ENCRYPTION_KEY]
+        [--dataplane-optimization-mode=DATAPLANE_OPTIMIZATION_MODE]
         [--default-max-pods-per-node=DEFAULT_MAX_PODS_PER_NODE]
         [--disable-default-snat] [--disable-l4-lb-firewall-reconciliation]
         [--disable-multi-nic-lustre] [--disable-pod-cidr-overprovision]
@@ -61,9 +62,11 @@ SYNOPSIS
         [--enable-pod-security-policy] [--enable-ray-cluster-logging]
         [--enable-ray-cluster-monitoring] [--enable-scheduled-upgrades]
         [--enable-service-externalips] [--enable-shielded-nodes]
-        [--enable-stackdriver-kubernetes] [--enable-vertical-pod-autoscaling]
+        [--enable-slice-controller] [--enable-stackdriver-kubernetes]
+        [--enable-vertical-pod-autoscaling]
         [--fleet-project=PROJECT_ID_OR_NUMBER] [--gateway-api=GATEWAY_API]
         [--hpa-profile=HPA_PROFILE] [--identity-provider=IDENTITY_PROVIDER]
+        [--image=IMAGE] [--image-project=IMAGE_PROJECT]
         [--image-type=IMAGE_TYPE]
         [--in-transit-encryption=IN_TRANSIT_ENCRYPTION]
         [--ipv6-access-type=IPV6_ACCESS_TYPE] [--issue-client-certificate]
@@ -84,6 +87,7 @@ SYNOPSIS
         [--network=NETWORK]
         [--network-performance-configs=[PROPERTY1=VALUE1,...]]
         [--node-architecture-taint-behavior=NODE_ARCHITECTURE_TAINT_BEHAVIOR]
+        [--node-creation-mode=NODE_CREATION_MODE]
         [--node-labels=[NODE_LABEL,...]] [--node-pool-name=NODE_POOL_NAME]
         [--node-pool-upgrade-concurrency-config=[max-count=MAX-COUNT]]
         [--node-taints=[NODE_TAINT,...]] [--node-version=NODE_VERSION]
@@ -158,23 +162,29 @@ SYNOPSIS
         [--enable-secret-sync --enable-secret-sync-rotation
           --secret-sync-rotation-interval=SECRET_SYNC_ROTATION_INTERVAL]
         [--ephemeral-storage[=[local-ssd-count=LOCAL-SSD-COUNT]]
-          | --ephemeral-storage-local-ssd[=[count=COUNT]]
+          | --ephemeral-storage-local-ssd[=[capacity=CAPACITY],[count=COUNT]]
           | --local-nvme-ssd-block[=[count=COUNT]]
           | --local-ssd-count=LOCAL_SSD_COUNT
           | --local-ssd-volumes=[[count=COUNT],
           [type=TYPE],[format=FORMAT],...]]
         [--location=LOCATION | --region=REGION | --zone=ZONE, -z ZONE]
         [--maintenance-minor-version-disruption-interval=MAINTENANCE_MINOR_VERSION_DISRUPTION_INTERVAL --maintenance-patch-version-disruption-interval=MAINTENANCE_PATCH_VERSION_DISRUPTION_INTERVAL]
-        [--maintenance-window=START_TIME | --maintenance-window-end=TIME_STAMP
-          --maintenance-window-recurrence=RRULE
-          --maintenance-window-start=TIME_STAMP]
+        [--maintenance-window=START_TIME
+          | --maintenance-window-recurrence=RRULE
+          --maintenance-window-start=TIME_STAMP
+          (--maintenance-window-duration=PT1H23M45S
+          | --maintenance-window-end=TIME_STAMP)]
         [--password=PASSWORD --enable-basic-auth
           | --username=USERNAME, -u USERNAME]
         [--reservation=RESERVATION --reservation-affinity=RESERVATION_AFFINITY]
         [--scopes=[SCOPE,...];
           default="gke-default" --service-account=SERVICE_ACCOUNT]
         [--security-profile=SECURITY_PROFILE
-          --no-security-profile-runtime-rules] [GCLOUD_WIDE_FLAG ...]
+          --no-security-profile-runtime-rules]
+        [--wiz-sensor-api-key-secret-uri=WIZ_SENSOR_API_KEY_SECRET_URI
+          --wiz-sensor-proxy-secret-uri=WIZ_SENSOR_PROXY_SECRET_URI
+          --wiz-sensor-registry-secret-uri=WIZ_SENSOR_REGISTRY_SECRET_URI]
+        [GCLOUD_WIDE_FLAG ...]
 
 DESCRIPTION
     (ALPHA) Create a cluster for running containers.
@@ -241,12 +251,16 @@ FLAGS
         HttpLoadBalancing, HorizontalPodAutoscaling. The Istio addon is
         deprecated and removed. For more information and migration, see
         https://cloud.google.com/istio/docs/istio-on-gke/migrate-to-anthos-service-mesh.
+        The ConfigConnector add-on lags behind the latest open-source release
+        by 12 months or more. For the latest version, CustomResourceDefinition
+        of Google Cloud resources, and independent upgrades, install the
+        self-managed Config Connector Operator instead:
+        https://cloud.google.com/config-connector/docs/how-to/install-manually#switch-add-on.
         ADDON must be one of: HttpLoadBalancing, HorizontalPodAutoscaling,
         KubernetesDashboard, NetworkPolicy, NodeLocalDNS, ConfigConnector,
         GcePersistentDiskCsiDriver, GcpFilestoreCsiDriver, BackupRestore,
-        GcsFuseCsiDriver, ParallelstoreCsiDriver, HighScaleCheckpointing,
-        LustreCsiDriver, RayOperator, SlurmOperator, NodeReadinessController,
-        Istio, CloudBuild, CloudRun.
+        GcsFuseCsiDriver, HighScaleCheckpointing, LustreCsiDriver, RayOperator,
+        SlurmOperator, NodeReadinessController, Istio, CloudBuild, CloudRun.
 
      --allow-route-overlap
         Allows the provided cluster CIDRs to overlap with existing routes that
@@ -573,6 +587,15 @@ FLAGS
         For more information, see
         https://cloud.google.com/kubernetes-engine/docs/how-to/encrypting-secrets.
 
+     --dataplane-optimization-mode=DATAPLANE_OPTIMIZATION_MODE
+        Select scalability mode for dataplane v2. DATAPLANE_OPTIMIZATION_MODE
+        must be one of:
+
+         DISABLED
+            Selects standard mode for the dataplane v2.
+         SCALE_OPTIMIZED
+            Selects scaled optimized mode for the dataplane v2.
+
      --default-max-pods-per-node=DEFAULT_MAX_PODS_PER_NODE
         The default max number of pods per node for node pools in the cluster.
 
@@ -708,9 +731,9 @@ FLAGS
         Storage will create boot disk with confidential mode
 
      --enable-cost-allocation
-        Enable the cost management feature.
+        Enable the cost allocation feature.
 
-        When enabled, you can get informational GKE cost breakdowns by cluster,
+        When enabled, you can get informational GKE cost allocation by cluster,
         namespace and label in your billing data exported to BigQuery
         (https://cloud.google.com/billing/docs/how-to/export-data-bigquery).
 
@@ -952,6 +975,10 @@ FLAGS
         Starting with version 1.18, clusters will have Shielded GKE nodes by
         default.
 
+     --enable-slice-controller
+        Enable Slice Controller for the cluster. Use
+        --no-enable-slice-controller to disable.
+
      --enable-stackdriver-kubernetes
         (DEPRECATED) Enable Cloud Operations for GKE.
 
@@ -996,6 +1023,16 @@ FLAGS
 
      --identity-provider=IDENTITY_PROVIDER
         Enable 3P identity provider on the cluster.
+
+     --image=IMAGE
+        The Operating System image for the node pool. This is a private
+        feature, please contact your Google account team for allowlisting this
+        feature.
+
+     --image-project=IMAGE_PROJECT
+        The Google Cloud project storing the Operating System image for the
+        node pool. This is a private feature, please contact your Google
+        account team for allowlisting this feature.
 
      --image-type=IMAGE_TYPE
         The image type to use for the cluster. Defaults to server-specified.
@@ -1074,7 +1111,7 @@ FLAGS
      --logging=[COMPONENT,...]
         Set the components that have logging enabled. Valid component values
         are: SYSTEM, WORKLOAD, API_SERVER, CONTROLLER_MANAGER, SCHEDULER,
-        KCP_HPA, NONE
+        KCP_HPA, KCP_VPA, NONE
 
         For more information, see
         https://cloud.google.com/kubernetes-engine/docs/concepts/about-logs#available-logs
@@ -1216,7 +1253,8 @@ FLAGS
 
      --metadata-from-file=KEY=LOCAL_FILE_PATH,[...]
         Same as --metadata except that the value for the entry will be read
-        from a local file.
+        from a local file. A value can be read from standard input by
+        specifying ``-'' as the file path.
 
      --min-cpu-platform=PLATFORM
         When specified, the nodes for the new cluster's default node pool will
@@ -1291,6 +1329,17 @@ FLAGS
 
         NODE_ARCHITECTURE_TAINT_BEHAVIOR must be one of: unspecified, arm,
         none.
+
+     --node-creation-mode=NODE_CREATION_MODE
+        Configures node creation mode for the cluster, either via kubelet or
+        via control plane. NODE_CREATION_MODE must be one of:
+
+         CONTROL_PLANE
+            registers nodes via control plane; kubelet registration will be
+            rejected. This selection will not take effect if you turn off
+            Shielded Nodes.
+         KUBELET
+            registers nodes via kubelet.
 
      --node-labels=[NODE_LABEL,...]
         Applies the given Kubernetes labels on all nodes in the new node pool.
@@ -1384,7 +1433,12 @@ FLAGS
         It can be either the project ID or the project number.
 
      --num-nodes=NUM_NODES; default=3
-        The number of nodes to be created in each of the cluster's zones.
+        The number of nodes to be created in each of the cluster's zones. Set
+        to 0 to create the cluster without a default node pool. This requires a
+        GKE version that supports clusters without a default node pool. Flags
+        that only configure the default node pool, such as '--machine-type',
+        can't be used with '--num-nodes=0'. To add nodes later, use 'gcloud
+        container node-pools create'.
 
      --patch-update=[PATCH_UPDATE]
         The patch update to use for the cluster.
@@ -1625,7 +1679,10 @@ FLAGS
 
      --system-config-from-file=PATH_TO_FILE
         Path of the YAML/JSON file that contains the node configuration,
-        including Linux kernel parameters (sysctls) and kubelet configs.
+        including Linux kernel parameters (sysctls) and kubelet configs. For
+        more information about the configuration options, such as supported
+        machine series and limits, see Customize node system config
+        (https://docs.cloud.google.com/kubernetes-engine/docs/how-to/node-system-config#kubelet-options).
 
         Examples:
 
@@ -1654,6 +1711,11 @@ FLAGS
               cgroupMode: 'CGROUP_MODE_V2'
               nodeKernelModuleLoading:
                 policy: 'ENFORCE_SIGNED_MODULES'
+              nodeVfioConfig:
+                dmaEntryLimit: 65536
+              diskIoScheduler:
+                nodeSystemIoScheduler: 'bfq'
+                nodeAttachedDiskIoScheduler: 'mq-deadline'
 
         List of supported kubelet configs in 'kubeletConfig'.
 
@@ -1722,6 +1784,10 @@ FLAGS
                                                   between [2, 5].)
           crashLoopBackOff                        specify crashloopbackoff
                                                   thresholds
+          reservedSystemCpus                      string. The list of CPUs
+                                                  reserved for host system
+                                                  services (for example, '0-3'
+                                                  or '0,1').
 
         List of supported keys in memoryManager in 'kubeletConfig'.
 
@@ -2025,6 +2091,22 @@ FLAGS
           policy                                      ENFORCE_SIGNED_MODULES,
                                                       DO_NOT_ENFORCE_SIGNED_MODU
                                                       LES, POLICY_UNSPECIFIED
+
+        List of supported keys in 'nodeVfioConfig' under 'linuxConfig'.
+
+          KEY                                         VALUE
+          dmaEntryLimit                               integer between [65535,
+                                                      4194304]
+
+        List of supported keys in 'diskIoScheduler' under 'linuxConfig'.
+
+          KEY                                         VALUE
+          nodeSystemIoScheduler                       string. Supported values:
+                                                      'mq-deadline', 'bfq',
+                                                      'kyber', 'none'.
+          nodeAttachedDiskIoScheduler                 string. Supported values:
+                                                      'mq-deadline', 'bfq',
+                                                      'kyber', 'none'.
 
         The upper limit for total allocated hugepage size differs based upon
         machine size.
@@ -2792,12 +2874,12 @@ FLAGS
      Flags for Secret Sync configuration:
 
      --enable-secret-sync
-        Enables the Secret Sync component. See
-        https://cloud.google.com/secret-manager/docs/sync-k8-secrets
+        Enables the Secret Sync component. For details, see Synchronize secrets
+        to Kubernetes Secrets
+        (https://docs.cloud.google.com/secret-manager/docs/sync-k8-secrets).
 
      --enable-secret-sync-rotation
-        Enables the rotation of secrets in the Secret Sync component. provider
-        component.
+        Enables the rotation of secrets in the Secret Sync component.
 
      --secret-sync-rotation-interval=SECRET_SYNC_ROTATION_INTERVAL
         Set the rotation period for secrets in the Secret Sync component.
@@ -2823,7 +2905,7 @@ FLAGS
           See https://cloud.google.com/compute/docs/disks/local-ssd for more
           information.
 
-       --ephemeral-storage-local-ssd[=[count=COUNT]]
+       --ephemeral-storage-local-ssd[=[capacity=CAPACITY],[count=COUNT]]
           Parameters for the ephemeral storage filesystem. If unspecified,
           ephemeral storage is backed by the boot disk.
 
@@ -2833,7 +2915,7 @@ FLAGS
                   --ephemeral-storage-local-ssd count=2
 
           'count' specifies the number of local SSDs to use to back ephemeral
-          storage. Local SDDs use NVMe interfaces. For first- and
+          storage. Local SSDs use NVMe interfaces. For first- and
           second-generation machine types, a nonzero count field is required
           for local ssd to be configured. For third-generation machine types,
           the count field is optional because the count is inferred from the
@@ -2972,22 +3054,6 @@ FLAGS
                  --maintenance-window-end=2000-01-02T04:00:00Z \
                  --maintenance-window-recurrence=FREQ=DAILY
 
-         --maintenance-window-end=TIME_STAMP
-            The end time for calculating the duration of the maintenance
-            window, as expressed by the amount of time after the START_TIME, in
-            the same format. The value for END_TIME must be in the future,
-            relative to START_TIME. This only calculates the duration of the
-            window, and doesn't set when the maintenance window stops
-            recurring. Maintenance windows only stop recurring when they're
-            removed. See $ gcloud topic datetimes for information on time
-            formats.
-
-            This flag argument must be specified if any of the other arguments
-            in this group are specified.
-
-            This flag argument must be specified if any of the other arguments
-            in this group are specified.
-
          --maintenance-window-recurrence=RRULE
             An RFC 5545 RRULE, specifying how the window will recur. Note that
             minimum requirements for maintenance periods will be enforced. Note
@@ -3003,6 +3069,29 @@ FLAGS
 
             This flag argument must be specified if any of the other arguments
             in this group are specified.
+
+         Exactly one of these must be specified:
+
+           --maintenance-window-duration=PT1H23M45S
+              The duration of maintenance windows, expressed as an ISO 8601
+              duration (https://en.wikipedia.org/wiki/ISO_8601#Durations) in
+              hours, minutes, and seconds. You must set a maintenance window to
+              at least 4 hours (4H). Use this flag or the
+              --maintenance-window-end flag for the duration of the maintenance
+              window.
+
+           --maintenance-window-end=TIME_STAMP
+              The end time for calculating the duration of the maintenance
+              window, as expressed by the amount of time after the START_TIME,
+              in the same format. The value for END_TIME must be in the future,
+              relative to START_TIME. This only calculates the duration of the
+              window, and doesn't set when the maintenance window stops
+              recurring. Maintenance windows only stop recurring when they're
+              removed. See $ gcloud topic datetimes for information on time
+              formats.
+
+              This flag argument must be specified if any of the other
+              arguments in this group are specified.
 
      Basic auth
 
@@ -3035,7 +3124,8 @@ FLAGS
 
      --reservation-affinity=RESERVATION_AFFINITY
         The type of the reservation for the default initial node pool.
-        RESERVATION_AFFINITY must be one of: any, none, specific.
+        RESERVATION_AFFINITY must be one of: any, none, specific,
+        any-reservation-then-fail.
 
      Options to specify the node identity.
 
@@ -3136,6 +3226,26 @@ FLAGS
         feature, only bootstrapping rules are applied, and no security profile
         controller or webhook are installed. Enabled by default, use
         --no-security-profile-runtime-rules to disable.
+
+     Flags for Wiz Sensor configuration:
+
+     --wiz-sensor-api-key-secret-uri=WIZ_SENSOR_API_KEY_SECRET_URI
+        The Secret Manager URI for the Wiz API key secret, for example,
+        projects/my-project/secrets/my-api-key/versions/1 or
+        projects/my-project/secrets/my-api-key/versions/latest. Requires the
+        Wiz Sensor and Secret Sync addons to be enabled.
+
+     --wiz-sensor-proxy-secret-uri=WIZ_SENSOR_PROXY_SECRET_URI
+        The Secret Manager URI for the Wiz proxy configuration, for example,
+        projects/my-project/secrets/my-proxy-secret/versions/1 or
+        projects/my-project/secrets/my-proxy-secret/versions/latest. Requires
+        the Wiz Sensor and Secret Sync addons to be enabled.
+
+     --wiz-sensor-registry-secret-uri=WIZ_SENSOR_REGISTRY_SECRET_URI
+        The Secret Manager URI for the Wiz registry secret, for example,
+        projects/my-project/secrets/my-registry-secret/versions/1 or
+        projects/my-project/secrets/my-registry-secret/versions/latest.
+        Requires the Wiz Sensor and Secret Sync addons to be enabled.
 
 GCLOUD WIDE FLAGS
     These flags are available to all commands: --access-token-file, --account,

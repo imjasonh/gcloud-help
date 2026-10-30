@@ -10,6 +10,7 @@ SYNOPSIS
           [source-backupdr-backup=SOURCE-BACKUPDR-BACKUP]
         --network=[address-mode=ADDRESS-MODE],[connect-mode=CONNECT-MODE],
           [name=NAME],[psc-endpoint-project=PSC-ENDPOINT-PROJECT],
+          [psc-requested-ip-address=PSC-REQUESTED-IP-ADDRESS],
           [reserved-ip-range=RESERVED-IP-RANGE] [--async]
         [--description=DESCRIPTION] [--labels=[KEY=VALUE,...]]
         [--location=LOCATION]
@@ -117,12 +118,12 @@ REQUIRED FLAGS
             ▸ BASIC_SSD: 2.5TB-63.9TB in 1GB increments or its multiples.
             ▸ HIGH_SCALE_SSD: 10TB-100TB in 2.5TB increments or its
               multiples.
-            ▸ ZONAL: 1TB-100TB:
-              ▫ 1TB-9.75TB in 256GB increments or its multiples.
+            ▸ ZONAL: 100GB-100TB:
+              ▫ 100GB-10239GB in 1GB increments or its multiples.
               ▫ 10TB-100TB in 2.5TB increments or its multiples.
             ▸ ENTERPRISE: 1TB-10TB in 256GB increments or its multiples.
-            ▸ REGIONAL: 1TB-100TB:
-              ▫ 1TB-9.75TB in 256GB increments or its multiples.
+            ▸ REGIONAL: 1TB-100TB (100GB-100TB in supported regions):
+              ▫ (100GB|1TB)-10239GB in 1GB increments or its multiples.
               ▫ 10TB-100TB in 2.5TB increments or its multiples.
 
          name
@@ -185,7 +186,7 @@ REQUIRED FLAGS
             projects/{project_id}/locations/{location_id}/backupVaults/{backupvault_id}/dataSources/{datasource_id}/backups/{backup_id},
             that this file share has been restored from.
 
-     --network=[address-mode=ADDRESS-MODE],[connect-mode=CONNECT-MODE],[name=NAME],[psc-endpoint-project=PSC-ENDPOINT-PROJECT],[reserved-ip-range=RESERVED-IP-RANGE]
+     --network=[address-mode=ADDRESS-MODE],[connect-mode=CONNECT-MODE],[name=NAME],[psc-endpoint-project=PSC-ENDPOINT-PROJECT],[psc-requested-ip-address=PSC-REQUESTED-IP-ADDRESS],[reserved-ip-range=RESERVED-IP-RANGE]
         Network configuration for a Cloud Filestore instance. Specifying
         reserved-ip-range, address-mode and connect-mode is optional.
          name
@@ -220,6 +221,11 @@ REQUIRED FLAGS
             This is optional, and only relevant in case the network is a shared
             VPC. If this is not specified, the psc endpoint would be setup in
             the VPC host project.
+         psc-requested-ip-address
+            (Optional) IP address for the Filestore instance. This IP must be
+            within the subnetwork range configured in the Service Connection
+            Policy and must not already be in use. If not specified, an IP will
+            be automatically allocated.
 
 OPTIONAL FLAGS
      --async

@@ -7,37 +7,42 @@ SYNOPSIS
         [--action-on-vm-failed-health-check=ACTION_ON_FAILED_HEALTH_CHECK]
         [--default-action-on-vm-failure=ACTION_ON_VM_FAILURE]
         [--description=DESCRIPTION] [--[no-]force-update-on-repair]
-        [--instance-redistribution-type=TYPE]
         [--list-managed-instances-results=MODE]
         [--on-repair-allow-changing-zone=ON_REPAIR_ALLOW_CHANGING_ZONE]
-        [--remove-stateful-disks=DEVICE_NAME,[DEVICE_NAME,...]]
-        [--remove-stateful-external-ips=INTERFACE_NAME,[...]]
-        [--remove-stateful-internal-ips=INTERFACE_NAME,[...]] [--size=SIZE]
-        [--standby-policy-initial-delay=STANDBY_POLICY_INITIAL_DELAY]
-        [--standby-policy-mode=STANDBY_POLICY_MODE]
-        [--stateful-disk=[auto-delete=AUTO-DELETE],[device-name=DEVICE-NAME]]
-        [--stateful-external-ip=[enabled],
-          [auto-delete=AUTO-DELETE],[interface-name=INTERFACE-NAME]]
-        [--stateful-internal-ip=[enabled],
-          [auto-delete=AUTO-DELETE],[interface-name=INTERFACE-NAME]]
-        [--stopped-size=STOPPED_SIZE] [--suspended-size=SUSPENDED_SIZE]
-        [--target-distribution-shape=SHAPE] [--template=TEMPLATE]
+        [--size=SIZE] [--stopped-size=STOPPED_SIZE]
+        [--suspended-size=SUSPENDED_SIZE] [--template=TEMPLATE]
         [--clear-autohealing
           | --initial-delay=INITIAL_DELAY --health-check=HEALTH_CHECK
           | --http-health-check=HTTP_HEALTH_CHECK
           | --https-health-check=HTTPS_HEALTH_CHECK]
         [--instance-flexibility-policy=[INSTANCE_FLEXIBILITY_POLICY,...]
-          | --instance-selection=name=NAME,
-          machine-type=MACHINE_TYPE[,machine-type=MACHINE_TYPE...][,rank=RANK]
+          | --instance-selection=name=NAME,machine-type=MACHINE_TYPE[,
+          machine-type=MACHINE_TYPE...][,
+          rank=RANK][,min-cpu-platform=MIN_CPU_PLATFORM]
           --instance-selection-machine-types=[MACHINE_TYPE,...]
           --remove-instance-selections=[INSTANCE_SELECTION_NAME,...]
-          --remove-instance-selections-all] [--region=REGION | --zone=ZONE]
+          --remove-instance-selections-all]
+        [--instance-redistribution-type=TYPE --target-distribution-shape=SHAPE]
+        [--region=REGION | --zone=ZONE]
+        [--remove-stateful-disks=DEVICE_NAME,[DEVICE_NAME,...]
+          --remove-stateful-external-ips=INTERFACE_NAME,[...]
+          --remove-stateful-internal-ips=INTERFACE_NAME,[...]
+          --stateful-disk=[auto-delete=AUTO-DELETE],[device-name=DEVICE-NAME]
+          --stateful-external-ip=[enabled],
+          [auto-delete=AUTO-DELETE],[interface-name=INTERFACE-NAME]
+          --stateful-internal-ip=[enabled],
+          [auto-delete=AUTO-DELETE],[interface-name=INTERFACE-NAME]]
         [--remove-workload-policy | --workload-policy=WORKLOAD_POLICY]
+        [--standby-policy-initial-delay=STANDBY_POLICY_INITIAL_DELAY
+          --standby-policy-mode=STANDBY_POLICY_MODE]
         [--update-policy-max-surge=MAX_SURGE
           --update-policy-max-unavailable=MAX_UNAVAILABLE
           --update-policy-min-ready=MIN_READY
-          --update-policy-minimal-action=UPDATE_POLICY_MINIMAL_ACTION
-          --update-policy-most-disruptive-action=UPDATE_POLICY_MOST_DISRUPTIVE_ACTION --update-policy-replacement-method=UPDATE_POLICY_REPLACEMENT_METHOD --update-policy-type=UPDATE_TYPE]
+          --update-policy-replacement-method=UPDATE_POLICY_REPLACEMENT_METHOD
+          --update-policy-type=UPDATE_TYPE
+          --update-policy-allowed-actions=[ACTION,...]
+          | --update-policy-minimal-action=UPDATE_POLICY_MINIMAL_ACTION
+          --update-policy-most-disruptive-action=UPDATE_POLICY_MOST_DISRUPTIVE_ACTION]
         [GCLOUD_WIDE_FLAG ...]
 
 DESCRIPTION
@@ -113,25 +118,6 @@ FLAGS
         --force-update-on-repair to enable and --no-force-update-on-repair to
         disable.
 
-     --instance-redistribution-type=TYPE
-        Specifies the type of the instance redistribution policy. An instance
-        redistribution type lets you enable or disable automatic instance
-        redistribution across zones to meet the group's target distribution
-        shape.
-
-        An instance redistribution type can be specified only for a
-        non-autoscaled regional managed instance group. By default it is set to
-        proactive.
-
-        TYPE must be one of:
-
-         none
-            The managed instance group does not redistribute instances across
-            zones.
-         proactive
-            The managed instance group proactively redistributes instances to
-            meet its target distribution.
-
      --list-managed-instances-results=MODE
         Pagination behavior for the group's listManagedInstances API method.
         This flag does not affect the group's gcloud or console list-instances
@@ -154,6 +140,167 @@ FLAGS
          yes
             MIG can select a different zone for the VM during a repair.
 
+     --size=SIZE
+        Target number of running instances in managed instance group.
+
+     --stopped-size=STOPPED_SIZE
+        Specifies the target size of stopped VMs in the group.
+
+     --suspended-size=SUSPENDED_SIZE
+        Specifies the target size of suspended VMs in the group.
+
+     --template=TEMPLATE
+        Specifies the instance template that will replace the existing template
+        used by the MIG. The MIG then uses this new template to create
+        instances. Specifying the new template overrides any template versions
+        that you've set for the MIG. Specify either a global or a regional
+        instance template.
+
+     At most one of these can be specified:
+
+       --clear-autohealing
+          Clears all autohealing policy fields for the managed instance group.
+
+       Or at least one of these can be specified:
+
+         --initial-delay=INITIAL_DELAY
+            Specifies the number of seconds that a new VM takes to initialize
+            and run its startup script. During a VM's initial delay period, the
+            MIG ignores unsuccessful health checks because the VM might be in
+            the startup process. This prevents the MIG from prematurely
+            recreating a VM. If the health check receives a healthy response
+            during the initial delay, it indicates that the startup process is
+            complete and the VM is ready. The value of initial delay must be
+            between 0 and 3600 seconds. The default value is 0. See $ gcloud
+            topic datetimes for information on duration formats.
+
+         At most one of these can be specified:
+
+           --health-check=HEALTH_CHECK
+              Name of the health check to operate on.
+
+           --http-health-check=HTTP_HEALTH_CHECK
+              (DEPRECATED) HTTP health check object used for autohealing
+              instances in this group.
+
+              HttpHealthCheck is deprecated. Use --health-check instead.
+
+           --https-health-check=HTTPS_HEALTH_CHECK
+              (DEPRECATED) HTTPS health check object used for autohealing
+              instances in this group.
+
+              HttpsHealthCheck is deprecated. Use --health-check instead.
+
+     At most one of these can be specified:
+
+       --instance-flexibility-policy=[INSTANCE_FLEXIBILITY_POLICY,...]
+          Instance flexibility configuration containing the named selections of
+          machine types with optional ranks. This flag can contain multiple
+          instance selections. Use this flag to specify additional instance
+          overrides, such as minimum CPU platform and disks. For example,
+          --instance-flexibility-policy={"instanceSelections":{"instance-selection-1":{"rank":1,"machineTypes":["e2-standard-8","n1-standard-1"],"minCpuPlatform":"MIN_CPU_PLATFORM"
+          ,"disks":[{"deviceName":"disk-name","boot":true}]},{"instance-selection-2":{"rank":2,"machineTypes":["n1-standard-2"]}}}}
+
+          Instead of --instance-flexibility-policy flag, you can also use one
+          of the following flags to specify instance selections.
+
+       Or at least one of these can be specified:
+
+         --instance-selection=name=NAME,machine-type=MACHINE_TYPE[,machine-type=MACHINE_TYPE...][,rank=RANK][,min-cpu-platform=MIN_CPU_PLATFORM]
+            Named selection of machine types with optional rank. Repeat this
+            flag for each selection of instances. You can use this flag for
+            overriding minimum CPU platform but not disks. For example,
+            --instance-selection="name=instance-selection-1,machine-type=e2-standard-8,machine-type=t2d-standard-8,rank=0,min-cpu-platform=MIN_CPU_PLATFORM"
+
+         --instance-selection-machine-types=[MACHINE_TYPE,...]
+            A single selection of machine types. If not provided, the machine
+            type specified in the instance template is used.
+
+         --remove-instance-selections=[INSTANCE_SELECTION_NAME,...]
+            Remove specific instance selections from the instance flexibility
+            policy.
+
+         --remove-instance-selections-all
+            Remove all instance selections from the instance flexibility
+            policy.
+
+     Parameters for setting distribution policy.
+
+     --instance-redistribution-type=TYPE
+        Specifies the type of the instance redistribution policy. An instance
+        redistribution type lets you enable or disable automatic instance
+        redistribution across zones to meet the group's target distribution
+        shape.
+
+        An instance redistribution type can be specified only for a
+        non-autoscaled regional managed instance group. By default it is set to
+        proactive.
+
+        TYPE must be one of:
+
+         none
+            The managed instance group does not redistribute instances across
+            zones.
+         proactive
+            The managed instance group proactively redistributes instances to
+            meet its target distribution.
+
+     --target-distribution-shape=SHAPE
+        Specifies how a regional managed instance group distributes its
+        instances across zones within the region. The default shape is even.
+        SHAPE must be one of:
+
+         any
+            The group picks zones for creating VM instances to fulfill the
+            requested number of VMs within present resource constraints and to
+            maximize utilization of unused zonal reservations. Recommended for
+            batch workloads that do not require high availability.
+         any-single-zone
+            The group schedules all instances within a single zone. The zone is
+            chosen based on hardware support, current resources availability,
+            and matching reservations. The group might not be able to create
+            the requested number of VMs in case of zonal resource availability
+            constraints. Recommended for workloads requiring extensive
+            communication between VMs.
+         balanced
+            The group prioritizes acquisition of resources, scheduling VMs in
+            zones where resources are available while distributing VMs as
+            evenly as possible across selected zones to minimize the impact of
+            zonal failure. Recommended for highly available serving or batch
+            workloads that do not require autoscaling.
+         even
+            The group schedules VM instance creation and deletion to achieve
+            and maintain an even number of managed instances across the
+            selected zones. The distribution is even when the number of managed
+            instances does not differ by more than 1 between any two zones.
+            Recommended for highly available serving workloads.
+
+     At most one of these can be specified:
+
+       --region=REGION
+          Region of the managed instance group to update. If not specified, you
+          might be prompted to select a region (interactive mode only).
+
+          A list of regions can be fetched by running:
+
+              $ gcloud compute regions list
+
+          Overrides the default compute/region property value for this command
+          invocation.
+
+       --zone=ZONE
+          Zone of the managed instance group to update. If not specified, you
+          might be prompted to select a zone (interactive mode only).
+
+          A list of zones can be fetched by running:
+
+              $ gcloud compute zones list
+
+          Overrides the default compute/zone property value for this command
+          invocation.
+
+     Stateful policy settings for the managed instance group.
+
      --remove-stateful-disks=DEVICE_NAME,[DEVICE_NAME,...]
         Remove stateful configuration for the specified disks.
 
@@ -164,26 +311,6 @@ FLAGS
      --remove-stateful-internal-ips=INTERFACE_NAME,[...]
         Remove stateful configuration for the specified interfaces for internal
         IPs.
-
-     --size=SIZE
-        Target number of running instances in managed instance group.
-
-     --standby-policy-initial-delay=STANDBY_POLICY_INITIAL_DELAY
-        Specifies the number of seconds that the MIG should wait before
-        suspending or stopping a VM. The initial delay gives the initialization
-        script the time to prepare your VM for a quick scale out.
-
-     --standby-policy-mode=STANDBY_POLICY_MODE
-        Defines how a MIG resumes or starts VMs from a standby pool when the
-        group scales out. The default mode is manual. STANDBY_POLICY_MODE must
-        be one of:
-
-         manual
-            MIG does not automatically resume or start VMs in the standby pool
-            when the group scales out.
-         scale-out-pool
-            MIG automatically resumes or starts VMs in the standby pool when
-            the group scales out, and replenishes the standby pool afterwards.
 
      --stateful-disk=[auto-delete=AUTO-DELETE],[device-name=DEVICE-NAME]
         Disks considered stateful by the instance group. Managed instance
@@ -288,141 +415,6 @@ FLAGS
               the instance is deleted manually or when the group size is
               decreased.
 
-     --stopped-size=STOPPED_SIZE
-        Specifies the target size of stopped VMs in the group.
-
-     --suspended-size=SUSPENDED_SIZE
-        Specifies the target size of suspended VMs in the group.
-
-     --target-distribution-shape=SHAPE
-        Specifies how a regional managed instance group distributes its
-        instances across zones within the region. The default shape is even.
-        SHAPE must be one of:
-
-         any
-            The group picks zones for creating VM instances to fulfill the
-            requested number of VMs within present resource constraints and to
-            maximize utilization of unused zonal reservations. Recommended for
-            batch workloads that do not require high availability.
-         any-single-zone
-            The group schedules all instances within a single zone. The zone is
-            chosen based on hardware support, current resources availability,
-            and matching reservations. The group might not be able to create
-            the requested number of VMs in case of zonal resource availability
-            constraints. Recommended for workloads requiring extensive
-            communication between VMs.
-         balanced
-            The group prioritizes acquisition of resources, scheduling VMs in
-            zones where resources are available while distributing VMs as
-            evenly as possible across selected zones to minimize the impact of
-            zonal failure. Recommended for highly available serving or batch
-            workloads that do not require autoscaling.
-         even
-            The group schedules VM instance creation and deletion to achieve
-            and maintain an even number of managed instances across the
-            selected zones. The distribution is even when the number of managed
-            instances does not differ by more than 1 between any two zones.
-            Recommended for highly available serving workloads.
-
-     --template=TEMPLATE
-        Specifies the instance template that will replace the existing template
-        used by the MIG. The MIG then uses this new template to create
-        instances. Specifying the new template overrides any template versions
-        that you've set for the MIG. Specify either a global or a regional
-        instance template.
-
-     At most one of these can be specified:
-
-       --clear-autohealing
-          Clears all autohealing policy fields for the managed instance group.
-
-       Or at least one of these can be specified:
-
-         --initial-delay=INITIAL_DELAY
-            Specifies the number of seconds that a new VM takes to initialize
-            and run its startup script. During a VM's initial delay period, the
-            MIG ignores unsuccessful health checks because the VM might be in
-            the startup process. This prevents the MIG from prematurely
-            recreating a VM. If the health check receives a healthy response
-            during the initial delay, it indicates that the startup process is
-            complete and the VM is ready. The value of initial delay must be
-            between 0 and 3600 seconds. The default value is 0. See $ gcloud
-            topic datetimes for information on duration formats.
-
-         At most one of these can be specified:
-
-           --health-check=HEALTH_CHECK
-              Name of the health check to operate on.
-
-           --http-health-check=HTTP_HEALTH_CHECK
-              (DEPRECATED) HTTP health check object used for autohealing
-              instances in this group.
-
-              HttpHealthCheck is deprecated. Use --health-check instead.
-
-           --https-health-check=HTTPS_HEALTH_CHECK
-              (DEPRECATED) HTTPS health check object used for autohealing
-              instances in this group.
-
-              HttpsHealthCheck is deprecated. Use --health-check instead.
-
-     At most one of these can be specified:
-
-       --instance-flexibility-policy=[INSTANCE_FLEXIBILITY_POLICY,...]
-          Instance flexibility configuration containing the named selections of
-          machine types with optional ranks. This flag can contain multiple
-          instance selections. Use this flag to specify additional instance
-          overrides, such as minimum CPU platform and disks. For example,
-          --instance-flexibility-policy={"instanceSelections":{"instance-selection-1":{"rank":1,"machineTypes":["e2-standard-8","n1-standard-1"],"minCpuPlatform":"MIN_CPU_PLATFORM"
-          ,"disks":[{"deviceName":"disk-name","boot":true}]},{"instance-selection-2":{"rank":2,"machineTypes":["n1-standard-2"]}}}}
-
-          Instead of --instance-flexibility-policy flag, you can also use one
-          of the following flags to specify instance selections.
-
-       Or at least one of these can be specified:
-
-         --instance-selection=name=NAME,machine-type=MACHINE_TYPE[,machine-type=MACHINE_TYPE...][,rank=RANK]
-            Named selection of machine types with optional rank. Repeat this
-            flag for each selection of instances. You can use this flag for
-            overriding minimum CPU platform but not disks. For example,
-            --instance-selection="name=instance-selection-1,machine-type=e2-standard-8,machine-type=t2d-standard-8,rank=0,min-cpu-platform=MIN_CPU_PLATFORM"
-
-         --instance-selection-machine-types=[MACHINE_TYPE,...]
-            A single selection of machine types. If not provided, the machine
-            type specified in the instance template is used.
-
-         --remove-instance-selections=[INSTANCE_SELECTION_NAME,...]
-            Remove specific instance selections from the instance flexibility
-            policy.
-
-         --remove-instance-selections-all
-            Remove all instance selections from the instance flexibility
-            policy.
-
-     At most one of these can be specified:
-
-       --region=REGION
-          Region of the managed instance group to update. If not specified, you
-          might be prompted to select a region (interactive mode only).
-
-          A list of regions can be fetched by running:
-
-              $ gcloud compute regions list
-
-          Overrides the default compute/region property value for this command
-          invocation.
-
-       --zone=ZONE
-          Zone of the managed instance group to update. If not specified, you
-          might be prompted to select a zone (interactive mode only).
-
-          A list of zones can be fetched by running:
-
-              $ gcloud compute zones list
-
-          Overrides the default compute/zone property value for this command
-          invocation.
-
      At most one of these can be specified:
 
        --remove-workload-policy
@@ -432,6 +424,25 @@ FLAGS
           Specifies the workload policy for the managed instance group. It can
           be a full or partial URL to a resource policy containing the workload
           policy.
+
+     Parameters for setting standby policy.
+
+     --standby-policy-initial-delay=STANDBY_POLICY_INITIAL_DELAY
+        Specifies the number of seconds that the MIG should wait before
+        suspending or stopping a VM. The initial delay gives the initialization
+        script the time to prepare your VM for a quick scale out.
+
+     --standby-policy-mode=STANDBY_POLICY_MODE
+        Defines how a MIG resumes or starts VMs from a standby pool when the
+        group scales out. The default mode is manual. STANDBY_POLICY_MODE must
+        be one of:
+
+         manual
+            MIG does not automatically resume or start VMs in the standby pool
+            when the group scales out.
+         scale-out-pool
+            MIG automatically resumes or starts VMs in the standby pool when
+            the group scales out, and replenishes the standby pool afterwards.
 
      Parameters for setting update policy for this managed instance group.
 
@@ -450,49 +461,6 @@ FLAGS
         Minimum time for which a newly created VM should be ready to be
         considered available. For example 10s for 10 seconds. See $ gcloud
         topic datetimes for information on duration formats.
-
-     --update-policy-minimal-action=UPDATE_POLICY_MINIMAL_ACTION
-        Use this flag to minimize disruption as much as possible or to apply a
-        more disruptive action than is strictly necessary. The MIG performs at
-        least this action on each VM while updating. If the update requires a
-        more disruptive action than the one specified here, then the more
-        disruptive action is performed. UPDATE_POLICY_MINIMAL_ACTION must be
-        one of:
-
-         none
-            No action
-         refresh
-            Apply the new configuration without stopping VMs, if possible. For
-            example, use ``refresh`` to apply changes that only affect metadata
-            or additional disks.
-         restart
-            Apply the new configuration without replacing VMs, if possible. For
-            example, stopping VMs and starting them again is sufficient to
-            apply changes to machine type.
-         replace
-            Replace old VMs according to the --update-policy-replacement-method
-            flag.
-
-     --update-policy-most-disruptive-action=UPDATE_POLICY_MOST_DISRUPTIVE_ACTION
-        Use this flag to prevent an update if it requires more disruption than
-        you can afford. At most, the MIG performs the specified action on each
-        VM while updating. If the update requires a more disruptive action than
-        the one specified here, then the update fails and no changes are made.
-        UPDATE_POLICY_MOST_DISRUPTIVE_ACTION must be one of:
-
-         none
-            No action
-         refresh
-            Apply the new configuration without stopping VMs, if possible. For
-            example, use ``refresh`` to apply changes that only affect metadata
-            or additional disks.
-         restart
-            Apply the new configuration without replacing VMs, if possible. For
-            example, stopping VMs and starting them again is sufficient to
-            apply changes to machine type.
-         replace
-            Replace old VMs according to the --update-policy-replacement-method
-            flag.
 
      --update-policy-replacement-method=UPDATE_POLICY_REPLACEMENT_METHOD
         Type of replacement method. Specifies what action will be taken to
@@ -518,6 +486,80 @@ FLAGS
             updated or recreated.
          proactive
             Replace VMs proactively.
+
+     At most one of these can be specified:
+
+       --update-policy-allowed-actions=[ACTION,...]
+          Use this flag to specify a list of actions that are allowed to be
+          performed on each VM while updating. The MIG performs the least
+          disruptive action from the allowed actions that is sufficient to
+          apply the update. If the update requires a more disruptive action
+          than any of the allowed actions, then the update fails and no changes
+          are made. Set to an empty string (--update-policy-allowed-actions="")
+          to clear allowed actions. ACTION must be one of:
+
+           none
+              No action
+           refresh
+              Apply the new configuration without stopping VMs, if possible.
+              For example, use ``refresh`` to apply changes that only affect
+              metadata or additional disks.
+           restart-in-place
+              Restart VMs using the same capacity and preserving local SSDs, if
+              possible.
+           restart
+              Apply the new configuration without replacing VMs, if possible.
+              For example, stopping VMs and starting them again is sufficient
+              to apply changes to machine type. Local SSDs are replaced.
+           replace
+              Replace old VMs according to the
+              --update-policy-replacement-method flag.
+
+       Or at least one of these can be specified:
+
+         --update-policy-minimal-action=UPDATE_POLICY_MINIMAL_ACTION
+            Use this flag to minimize disruption as much as possible or to
+            apply a more disruptive action than is strictly necessary. The MIG
+            performs at least this action on each VM while updating. If the
+            update requires a more disruptive action than the one specified
+            here, then the more disruptive action is performed.
+            UPDATE_POLICY_MINIMAL_ACTION must be one of:
+
+             none
+                No action
+             refresh
+                Apply the new configuration without stopping VMs, if possible.
+                For example, use ``refresh`` to apply changes that only affect
+                metadata or additional disks.
+             restart
+                Apply the new configuration without replacing VMs, if possible.
+                For example, stopping VMs and starting them again is sufficient
+                to apply changes to machine type.
+             replace
+                Replace old VMs according to the
+                --update-policy-replacement-method flag.
+
+         --update-policy-most-disruptive-action=UPDATE_POLICY_MOST_DISRUPTIVE_ACTION
+            Use this flag to prevent an update if it requires more disruption
+            than you can afford. At most, the MIG performs the specified action
+            on each VM while updating. If the update requires a more disruptive
+            action than the one specified here, then the update fails and no
+            changes are made. UPDATE_POLICY_MOST_DISRUPTIVE_ACTION must be one
+            of:
+
+             none
+                No action
+             refresh
+                Apply the new configuration without stopping VMs, if possible.
+                For example, use ``refresh`` to apply changes that only affect
+                metadata or additional disks.
+             restart
+                Apply the new configuration without replacing VMs, if possible.
+                For example, stopping VMs and starting them again is sufficient
+                to apply changes to machine type.
+             replace
+                Replace old VMs according to the
+                --update-policy-replacement-method flag.
 
 GCLOUD WIDE FLAGS
     These flags are available to all commands: --access-token-file, --account,

@@ -1,5 +1,6 @@
 NAME
-    gcloud alpha agent-registry agents search - search agents
+    gcloud alpha agent-registry agents search - search for agents matching a
+        query
 
 SYNOPSIS
     gcloud alpha agent-registry agents search --location=LOCATION
@@ -7,17 +8,20 @@ SYNOPSIS
         [--search-string=SEARCH_STRING] [GCLOUD_WIDE_FLAG ...]
 
 DESCRIPTION
-    (ALPHA) search agents
+    (ALPHA) Search across all agents matching specific filter expressions.
 
 EXAMPLES
-    To search all agents, run:
+    To search agents in location 'us-central1' matching query
+    'displayName:Gemini Enterprise Core Assistant', run:
 
-        $ gcloud alpha agent-registry agents search
+        $ gcloud alpha agent-registry agents search --location=us-central1 \
+            --search-string="displayName:Gemini Enterprise Core Assistant"
 
 REQUIRED FLAGS
-     Location resource - Parent value for SearchAgentsRequest This represents a
-     Cloud resource. (NOTE) Some attributes are not given arguments in this
-     group but can be set in other ways.
+     Location resource - Parent value for SearchAgentsRequest. Format:
+     projects/{project}/locations/{location}. This represents a Cloud resource.
+     (NOTE) Some attributes are not given arguments in this group but can be
+     set in other ways.
 
      To set the project attribute:
       ◆ provide the argument --location on the command line with a fully
@@ -40,19 +44,31 @@ OPTIONAL FLAGS
         The maximum value is 100; values above 100 will be coerced to 100.
 
      --page-token=PAGE_TOKEN
-        A page token, received from a previous SearchAgents call. Provide this
-        to retrieve the subsequent page.
-
-        When paginating, all other parameters provided to SearchAgents must
-        match the call that provided the page token.
+        A page token, received from a previous SearchAgents call.
 
      --search-string=SEARCH_STRING
         Search criteria used to select the Agents to return. If no search
         criteria is specified then all accessible Agents will be returned.
 
-        Search expressions can be used to restrict results based upon skills,
-        agentId, description, name and trust, where the operators =, NOT, AND
-        and OR can be used along with the suffix wildcard symbol *.
+        Search expressions can be used to restrict results based upon
+        searchable fields, where the operators can be used along with the
+        suffix wildcard symbol *. See instructions
+        (https://docs.cloud.google.com/agent-registry/search-agents-and-tools)
+        for more details.
+
+        Allowed operators: =, :, NOT, AND, OR, and ().
+
+        Examples:
+
+        ◆ agentId="urn:agent:projects-123:projects:123:locations:us-central1:reasoningEngines:1234"
+          to find the agent with the specified agent ID.
+        ◆ name:important to find agents whose name contains important as a
+          word.
+        ◆ displayName:works* to find agents whose display name contains words
+          that start with works.
+        ◆ skills.tags:test to find agents whose skills tags contain test.
+        ◆ planner OR booking to find agents whose metadata contains the words
+          planner or booking.
 
 GCLOUD WIDE FLAGS
     These flags are available to all commands: --access-token-file, --account,
@@ -71,5 +87,7 @@ NOTES
     This command is currently in alpha and might change without notice. If this
     command fails with API permission errors despite specifying the correct
     project, you might be trying to access an API with an invitation-only early
-    access allowlist.
+    access allowlist. This variant is also available:
+
+        $ gcloud agent-registry agents search
 

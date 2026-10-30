@@ -43,7 +43,7 @@ REQUIRED FLAGS
             'vector-config' must be specified.
 
          field-path
-            Specifies the field path (e.g. 'address.city'). This is required.
+            Required, specifies the field path (e.g. address.city).
 
          order
             Specifies the order. Valid options are 'ascending', 'descending'.
@@ -55,11 +55,21 @@ REQUIRED FLAGS
             must contain either only 'search-config' fields or only non
             'search-config' fields.
 
+            The following shorthand aliases are supported instead of a full
+            'search-config':
+            ▸ TEXT_TOKENIZED_MATCH_GLOBALLY: Tokenized text search with
+              global matching.
+            ▸ GEO_POINT: Geo search.
+
             Examples:
+
+            With alias:
+
+                --field-config=field-path=title,search-config=TEXT_TOKENIZED_MATCH_GLOBALLY
 
             Text search:
 
-                --field-config=field-path=title,search-config='{"text-spec": {"index-specs": [{"index-type": "TOKENIZED", "match-type": "MATCH_GLOBALLY"}]}}'
+                --field-config=field-path=title,search-config='{"text-spec": {"index-specs": [{"index-type": "tokenized", "match-type": "match-globally"}]}}'
 
             Geo search:
 
@@ -88,28 +98,24 @@ REQUIRED FLAGS
                     be indexed.
 
                      index-type
-                        Required. How to index the text field value. Valid
-                        options are:
-                        ▹ TOKENIZED: Field values are tokenized.
+                        Required. How to index the text field value.
 
                      match-type
-                        Required. How to match the text field value. Valid
-                        options are:
-                        ▹ MATCH_GLOBALLY: Match on any indexed field.
+                        Required. How to match the text field value.
 
          vector-config
             Specifies the configuration for a vector field. Exactly one of
             'order', 'array-config', or 'vector-config' must be specified.
 
              dimension
-                Sets dimension value.
+                Required, sets dimension value.
 
              flat
                 Sets flat value.
 
         Shorthand Example:
 
-            --field-config=array-config=string,field-path=string,order=string,search-config={geo-spec={geo-json-indexing-disabled=boolean},text-spec={index-specs=[{index-type=string,match-type=string}]}},vector-config={dimension=int,flat} --field-config=array-config=string,field-path=string,order=string,search-config={geo-spec={geo-json-indexing-disabled=boolean},text-spec={index-specs=[{index-type=string,match-type=string}]}},vector-config={dimension=int,flat}
+            --field-config=array-config=string,field-path=string,order=string,search-config=geo-spec={geo-json-indexing-disabled=boolean},text-spec={index-specs=[{index-type=string,match-type=string}]},vector-config={dimension=int,flat} --field-config=array-config=string,field-path=string,order=string,search-config=geo-spec={geo-json-indexing-disabled=boolean},text-spec={index-specs=[{index-type=string,match-type=string}]},vector-config={dimension=int,flat}
 
         JSON Example:
 
@@ -171,11 +177,12 @@ OPTIONAL FLAGS
         index. For multikey indexes, at most one of the paths in the index
         definition reach or traverse an array, except via an explicit array
         index. Violations will result in errors. Note this field only applies
-        to index with 'MONGODB_COMPATIBLE_API' ApiScope.
+        to index with 'mongodb-compatible-api' ApiScope.
 
      --query-scope=QUERY_SCOPE; default="collection"
         Query scope the index applies to. QUERY_SCOPE must be one of:
-        collection, collection-group, collection-recursive.
+        collection, collection-group, collection-recursive,
+        query-scope-unspecified.
 
      --search-index-options=[text-language=TEXT-LANGUAGE],[text-language-override-field-path=TEXT-LANGUAGE-OVERRIDE-FIELD-PATH]
         Optional. Configuration options for search indexes.
@@ -185,8 +192,8 @@ OPTIONAL FLAGS
             default language if not overridden at the document level by
             specifying the 'text-language-override-field-path'. The language is
             specified as a BCP 47 language code. For indexes with
-            'MONGODB_COMPATIBLE_API' ApiScope: If unspecified, the default
-            language is English. For indexes with 'ANY_API' ApiScope: If
+            'mongodb-compatible-api' ApiScope: If unspecified, the default
+            language is English. For indexes with 'any-api' ApiScope: If
             unspecified, the default behavior is autodetect.
 
          text-language-override-field-path
@@ -220,8 +227,13 @@ GCLOUD WIDE FLAGS
     Run $ gcloud help for details.
 
 API REFERENCE
-    This command uses the firestore/v1 API. The full documentation for this API
-    can be found at: https://cloud.google.com/firestore
+    This command uses the firestore/v1 API.
+
+    The index specification can be found at:
+    https://firebase.google.com/docs/firestore/reference/rpc/google.firestore.admin.v1#index_1
+
+    The full API documentation can be found at:
+    https://cloud.google.com/firestore
 
 NOTES
     This command is currently in alpha and might change without notice. If this

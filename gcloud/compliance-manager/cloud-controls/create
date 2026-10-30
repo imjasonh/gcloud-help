@@ -36,12 +36,39 @@ EXAMPLES
          false","resourceTypesValues":{"values":["compute.googleapis.com/Ins\
         tance"]}}}]' \
 
+    To create a cloud control my-cloud-control-id in project my-project-number
+    and location global with a specific rule, run:
+
+        $ gcloud compliance-manager cloud-controls create \
+            my-cloud-control-id --project=my-project-number \
+            --location=global \
+            --display-name="My cloud control display name" \
+            --description="My cloud control description" \
+            --rules='[{"description":"VM IP forwarding
+         check","ruleActionTypes":["rule-action-type-detective"],"celExpress\
+        ion":{"expression":"resource.canIpForward ==
+         false","resourceTypesValues":{"values":["compute.googleapis.com/Ins\
+        tance"]}}}]' \
+
 POSITIONAL ARGUMENTS
-     CloudControl resource - Identifier. The name of the cloud control, in the
-     format
-     organizations/{organization}/locations/{location}/cloudControls/{cloud_control_id}.
+     CloudControl resource - Identifier. The name of the cloud control, in
+     either of the formats:
+
+      ◆ organizations/{organization}/locations/{location}/cloudControls/{cloud_control}
+      ◆ projects/{project}/locations/{location}/cloudControls/{cloud_control}.
+
      The only supported location is global. The arguments in this group can be
-     used to specify the attributes of this resource.
+     used to specify the attributes of this resource. (NOTE) Some attributes
+     are not given arguments in this group but can be set in other ways.
+
+     To set the project attribute:
+      ◆ provide the argument cloud_control on the command line with a fully
+        specified name;
+      ◆ provide the argument --project on the command line;
+      ◆ set the property core/project. This resource can be one of the
+        following types:
+        [cloudsecuritycompliance.organizations.locations.cloudControls,
+        cloudsecuritycompliance.projects.locations.cloudControls].
 
      This must be specified.
 
@@ -69,16 +96,22 @@ POSITIONAL ARGUMENTS
           To set the organization attribute:
           ▸ provide the argument cloud_control on the command line with a
             fully specified name;
-          ▸ provide the argument --organization on the command line.
+          ▸ provide the argument --organization on the command line. Must be
+            specified for resource of type
+            [cloudsecuritycompliance.organizations.locations.cloudControls].
 
 FLAGS
      --categories=[CATEGORIES,...]
         The categories for the cloud control. CATEGORIES must be one of:
 
+         cc-category-admin-access
+            The admin access category.
          cc-category-artificial-intelligence
             The artificial intelligence category.
          cc-category-bcdr
             The business continuity and disaster recovery (BCDR) category.
+         cc-category-data-residency
+            DRZ (Data Residency).
          cc-category-data-security
             The data security category.
          cc-category-encryption
@@ -101,6 +134,10 @@ FLAGS
             The physical security category.
          cc-category-privacy
             The privacy category.
+         cc-category-resource-usage-restriction
+            RUR (Resource Usage Restriction).
+         cc-category-service-specific
+            SERVICE SPECIFIC
          cc-category-third-party-and-sub-processor-management
             The third-party and sub-processor management category.
          cc-category-vulnerability-management

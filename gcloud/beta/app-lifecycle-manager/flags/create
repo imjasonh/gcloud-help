@@ -29,6 +29,15 @@ EXAMPLES
            --evaluation-spec='{"defaultTarget": "Disabled"}' \
            --location=global
 
+    To create a simple boolean flag including a flag set, description, state,
+    and the default variants and evaluation spec, run:
+
+        $ gcloud beta app-lifecycle-manager flags create beta-feature \
+          --key=beta_rollout --flag-value-type=bool \
+          --unit-kind=my-service-unit --flag-set=my-flag-set \
+          --description="A beta feature flag" --state=in-development \
+          --location=global
+
     To create a percentage rollout (10% Enabled) using a userID attribute, run:
 
         $ gcloud beta app-lifecycle-manager flags create beta-feature \
@@ -42,6 +51,48 @@ EXAMPLES
         "defaultTarget": "p10", "attributes":
         ["projects/my-project/locations/global/flagAttributes/id-attr"]}' \
            --location=global
+
+    To create an integer flag for a retry limit, run:
+
+        $ gcloud beta app-lifecycle-manager flags create retry-limit \
+          --key=max_retries --flag-value-type=int \
+          --unit-kind=my-service-unit \
+          --variants='[{"id": "Low", "integerValue": 3}, {"id": "High",
+        "integerValue": 10}]' \
+           --evaluation-spec='{"defaultTarget": "Low"}' --location=global
+
+    To create a double flag for a discount percentage, run:
+
+        $ gcloud beta app-lifecycle-manager flags create \
+          discount-percentage --key=discount_percentage \
+          --flag-value-type=double --unit-kind=my-service-unit \
+          --variants='[{"id": "Zero", "doubleValue": 0.0}, {"id":
+        "TenPercent", "doubleValue": 0.1}, {"id": "TwentyPercent",
+        "doubleValue": 0.2}]' \
+           --evaluation-spec='{"defaultTarget": "Zero"}' --location=global
+
+    To create a string flag for a theme color, run:
+
+        $ gcloud beta app-lifecycle-manager flags create header-color \
+          --key=header_color --flag-value-type=string \
+          --unit-kind=my-service-unit \
+          --variants='[{"id": "Blue", "stringValue": "blue"}, {"id":
+        "Red", "stringValue": "red"}]' \
+           --evaluation-spec='{"defaultTarget": "Blue"}' --location=global
+
+    To create a flag with complex targeting rules using a CEL expression and
+    attributes, run:
+
+        $ gcloud beta app-lifecycle-manager flags create beta-feature \
+          --key=beta_enabled --flag-value-type=bool \
+          --unit-kind=my-service-unit \
+          --variants='[{"id": "Enabled", "booleanValue": true}, {"id":
+        "Disabled", "booleanValue": false}]' \
+           --evaluation-spec='{"rules": [{"id": "internal-testers",
+        "condition": "email.endsWith(\"@google.com\")", "target":
+        "Enabled"}], "defaultTarget": "Disabled", "attributes":
+        ["projects/my-project/locations/global/flagAttributes/email-attr"]}\
+        ' --location=global
 
 POSITIONAL ARGUMENTS
      Flag resource - ID of the Flag:
@@ -289,7 +340,8 @@ GCLOUD WIDE FLAGS
 
 API REFERENCE
     This command uses the saasservicemgmt/v1beta1 API. The full documentation
-    for this API can be found at: https://cloud.google.com/saas-runtime/docs
+    for this API can be found at:
+    https://docs.cloud.google.com/app-lifecycle-manager
 
 NOTES
     This command is currently in beta and might change without notice.

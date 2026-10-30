@@ -14,13 +14,14 @@ SYNOPSIS
         [--disable-public-ip-addresses] [--disable-ssh-to-vm]
         [--disable-tcp-connections] [--enable-audit-agent]
         [--enable-confidential-compute] [--enable-nested-virtualization]
-        [--enable-ssh-to-vm] [--ephemeral-directory=[PROPERTY=VALUE,...]]
+        [--enable-ssh-to-vm] [--endpoint-mode=ENDPOINT_MODE]
+        [--ephemeral-directory=[PROPERTY=VALUE,...]]
         [--grant-workstation-admin-role-on-create]
         [--idle-timeout=IDLE_TIMEOUT; default=7200]
         [--instance-metadata=[INSTANCE_METADATA,...]] [--labels=[LABELS,...]]
         [--machine-type=MACHINE_TYPE; default="e2-standard-4"]
         [--max-usable-workstations-count=MAX_USABLE_WORKSTATIONS_COUNT]
-        [--network-tags=[NETWORK_TAGS,...]] [--pool-size=POOL_SIZE]
+        [--network-tags=[NETWORK_TAGS,...]] [--pool-size=POOL_SIZE; default=1]
         [--replica-zones=[REPLICA_ZONES,...]]
         [--running-timeout=RUNNING_TIMEOUT; default=7200]
         [--service-account=SERVICE_ACCOUNT]
@@ -34,7 +35,8 @@ SYNOPSIS
           | --container-predefined-image=CONTAINER_PREDEFINED_IMAGE;
           default="codeoss"]
         [--kms-key=KMS_KEY : --kms-key-service-account=KMS_KEY_SERVICE_ACCOUNT]
-        [--no-persistent-storage | --disk-reclaim-policy=DISK_RECLAIM_POLICY;
+        [--no-persistent-storage | --disk-archive-timeout=DISK_ARCHIVE_TIMEOUT
+          --disk-reclaim-policy=DISK_RECLAIM_POLICY;
           default="delete" --disk-type=DISK_TYPE --disk-size=DISK_SIZE
           | --disk-source-snapshot=DISK_SOURCE_SNAPSHOT
           | --pd-disk-type=PD_DISK_TYPE; default="pd-standard"
@@ -207,6 +209,24 @@ FLAGS
         Default value is False. If set, workstations enable SSH connections to
         the root VM.
 
+     --endpoint-mode=ENDPOINT_MODE
+        Specifies endpoint mode for a given command. Regional endpoints provide
+        enhanced data residency and reliability by ensuring your request is
+        handled entirely within the specified Google Cloud region. This differs
+        from global endpoints, which may process parts of the request outside
+        the target region. Overrides the default regional/endpoint_mode
+        property value for this command invocation. ENDPOINT_MODE must be one
+        of:
+
+         global
+            (Default) Use global rather than regional endpoints.
+         regional
+            Only use regional endpoints. An error will be raised if a regional
+            endpoint is not available for a given command.
+         regional-preferred
+            Use regional endpoints when available, otherwise use global
+            endpoints. Recommended for most users.
+
      --ephemeral-directory=[PROPERTY=VALUE,...]
         Ephemeral directory which won't persist across workstation sessions. An
         ephemeral directory is backed by a Compute Engine persistent disk whose
@@ -287,7 +307,7 @@ FLAGS
 
             $ gcloud workstations configs create --network-tags=tag_1,tag_2
 
-     --pool-size=POOL_SIZE
+     --pool-size=POOL_SIZE; default=1
         Number of instances to pool for faster Workstation startup.
 
      --replica-zones=[REPLICA_ZONES,...]
@@ -416,6 +436,12 @@ FLAGS
 
        Or at least one of these can be specified:
 
+         --disk-archive-timeout=DISK_ARCHIVE_TIMEOUT
+            Number of seconds to wait after initially creating or subsequently
+            shutting down the workstation before converting its disk into a
+            snapshot to save costs. A value of 0 indicates that the disk will
+            never be archived.
+
          --disk-reclaim-policy=DISK_RECLAIM_POLICY; default="delete"
             What should happen to the disk after the Workstation is deleted.
             DISK_RECLAIM_POLICY must be one of:
@@ -471,6 +497,12 @@ GCLOUD WIDE FLAGS
     --trace-token, --user-output-enabled, --verbosity.
 
     Run $ gcloud help for details.
+
+REGIONAL ENDPOINTS
+    This command supports regional endpoints. To use regional endpoints for
+    this command, use the --endpoint-mode=regional-preferred flag. To use
+    regional endpoints by default, run $ gcloud config set
+    regional/endpoint_mode regional-preferred.
 
 NOTES
     These variants are also available:

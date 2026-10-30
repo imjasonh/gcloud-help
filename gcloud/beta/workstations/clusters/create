@@ -3,9 +3,12 @@ NAME
 
 SYNOPSIS
     gcloud beta workstations clusters create (CLUSTER : --region=REGION)
-        [--async] [--domain=DOMAIN] [--enable-http2]
-        [--enable-private-endpoint] [--labels=[KEY=VALUE,...]]
+        [--async] [--console-base-url=CONSOLE_BASE_URL] [--domain=DOMAIN]
+        [--enable-http2] [--enable-private-endpoint]
+        [--endpoint-mode=ENDPOINT_MODE] [--labels=[KEY=VALUE,...]]
         [--network=NETWORK] [--subnetwork=SUBNETWORK] [--tags=[KEY=VALUE,...]]
+        [--workstation-authorization-url=WORKSTATION_AUTHORIZATION_URL]
+        [--workstation-launch-url=WORKSTATION_LAUNCH_URL]
         [GCLOUD_WIDE_FLAG ...]
 
 DESCRIPTION
@@ -61,6 +64,9 @@ FLAGS
         Return immediately, without waiting for the operation in progress to
         complete.
 
+     --console-base-url=CONSOLE_BASE_URL
+        Cloud Console Base URL to be used for workstations in this cluster.
+
      --domain=DOMAIN
         Domain used by Workstations for HTTP ingress.
 
@@ -72,6 +78,24 @@ FLAGS
         internal IP address to the Cluster Gateway. This isolates the cluster's
         workstations from public networks, but requires additional
         configuration. Learn more: https://cloud.google.com/workstations/docs.
+
+     --endpoint-mode=ENDPOINT_MODE
+        Specifies endpoint mode for a given command. Regional endpoints provide
+        enhanced data residency and reliability by ensuring your request is
+        handled entirely within the specified Google Cloud region. This differs
+        from global endpoints, which may process parts of the request outside
+        the target region. Overrides the default regional/endpoint_mode
+        property value for this command invocation. ENDPOINT_MODE must be one
+        of:
+
+         global
+            (Default) Use global rather than regional endpoints.
+         regional
+            Only use regional endpoints. An error will be raised if a regional
+            endpoint is not available for a given command.
+         regional-preferred
+            Use regional endpoints when available, otherwise use global
+            endpoints. Recommended for most users.
 
      --labels=[KEY=VALUE,...]
         Labels that are applied to the cluster and propagated to the underlying
@@ -87,6 +111,16 @@ FLAGS
         Resource manager tags to be bound to this cluster. For example:
         "123/environment=production" "123/costCenter=marketing"
 
+     --workstation-authorization-url=WORKSTATION_AUTHORIZATION_URL
+        The redirect URL for unauthorized requests. Redirects to this endpoint
+        send a base64 encoded 'state' query param with the workstation name and
+        original request hostname.
+
+     --workstation-launch-url=WORKSTATION_LAUNCH_URL
+        The launch URL for workstations. Requests sent to unstarted
+        workstations will be redirected to this URL with 'workstation' and
+        'project' query params.
+
 GCLOUD WIDE FLAGS
     These flags are available to all commands: --access-token-file, --account,
     --billing-project, --configuration, --flags-file, --flatten, --format,
@@ -98,6 +132,12 @@ GCLOUD WIDE FLAGS
 API REFERENCE
     This command uses the workstations/v1beta API. The full documentation for
     this API can be found at: https://cloud.google.com/workstations
+
+REGIONAL ENDPOINTS
+    This command supports regional endpoints. To use regional endpoints for
+    this command, use the --endpoint-mode=regional-preferred flag. To use
+    regional endpoints by default, run $ gcloud config set
+    regional/endpoint_mode regional-preferred.
 
 NOTES
     This command is currently in beta and might change without notice. These

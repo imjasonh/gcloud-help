@@ -10,6 +10,7 @@ SYNOPSIS
         [--no-boot-disk-auto-delete]
         [--boot-disk-device-name=BOOT_DISK_DEVICE_NAME]
         [--boot-disk-interface=BOOT_DISK_INTERFACE]
+        [--boot-disk-kms-key-service-account=BOOT_DISK_KMS_KEY_SERVICE_ACCOUNT]
         [--boot-disk-provisioned-iops=BOOT_DISK_PROVISIONED_IOPS]
         [--boot-disk-provisioned-throughput=BOOT_DISK_PROVISIONED_THROUGHPUT]
         [--boot-disk-size=BOOT_DISK_SIZE] [--boot-disk-type=BOOT_DISK_TYPE]
@@ -20,13 +21,12 @@ SYNOPSIS
           [device-name=DEVICE-NAME],[name=NAME],[scope=SCOPE]]
         [--enable-display-device] [--[no-]enable-nested-virtualization]
         [--[no-]enable-uefi-networking] [--enable-watchdog-timer]
-        [--erase-windows-vss-signature] [--graceful-shutdown]
+        [--erase-windows-vss-signature] [--[no-]expose-host-topology]
+        [--graceful-shutdown]
         [--graceful-shutdown-max-duration=GRACEFUL_SHUTDOWN_MAX_DURATION]
         [--host-error-timeout-seconds=HOST_ERROR_TIMEOUT_SECONDS]
         [--identity=IDENTITY] [--[no-]identity-certificate]
-        [--instance-selection=name=NAME,
-          machine-type=MACHINE_TYPE[,machine-type=MACHINE_TYPE...][,rank=RANK]]
-        [--instance-selection-machine-types=[MACHINE_TYPE,...]]
+        [--identity-type=IDENTITY_TYPE]
         [--instance-termination-action=INSTANCE_TERMINATION_ACTION]
         [--labels=[KEY=VALUE,...]]
         [--local-ssd=[device-name=DEVICE-NAME],
@@ -58,7 +58,7 @@ SYNOPSIS
         [--target-distribution-shape=SHAPE]
         [--termination-time=TERMINATION_TIME]
         [--threads-per-core=THREADS_PER_CORE] [--turbo-mode=TURBO_MODE]
-        [--visible-core-count=VISIBLE_CORE_COUNT]
+        [--visible-core-count=VISIBLE_CORE_COUNT] [--vsock-mode=VSOCK_MODE]
         [--boot-disk-kms-key=BOOT_DISK_KMS_KEY
           : --boot-disk-kms-keyring=BOOT_DISK_KMS_KEYRING
           --boot-disk-kms-location=BOOT_DISK_KMS_LOCATION
@@ -70,6 +70,11 @@ SYNOPSIS
         [--image-project=IMAGE_PROJECT
           --source-snapshot-region=SOURCE_SNAPSHOT_REGION --image=IMAGE
           | --image-family=IMAGE_FAMILY | --source-snapshot=SOURCE_SNAPSHOT]
+        [--instance-flexibility-policy=[INSTANCE_FLEXIBILITY_POLICY,...]
+          | --instance-selection=name=NAME,machine-type=MACHINE_TYPE[,
+          machine-type=MACHINE_TYPE...][,
+          rank=RANK][,min-cpu-platform=MIN_CPU_PLATFORM]
+          --instance-selection-machine-types=[MACHINE_TYPE,...]]
         [--maintenance-policy=MAINTENANCE_POLICY
           | --on-host-maintenance=MAINTENANCE_POLICY]
         [--public-dns | --no-public-dns]
@@ -179,6 +184,10 @@ OPTIONAL FLAGS
         of the following:
         ◆ SCSI
         ◆ NVME
+
+     --boot-disk-kms-key-service-account=BOOT_DISK_KMS_KEY_SERVICE_ACCOUNT
+        Email address of the service account to use to request boot disk
+        protection with a KMS key.
 
      --boot-disk-provisioned-iops=BOOT_DISK_PROVISIONED_IOPS
         Indicates how many IOPS to provision for the disk. This sets the number
@@ -315,6 +324,14 @@ OPTIONAL FLAGS
             following:
             ▸ SCSI
             ▸ NVME
+
+         on-update-action
+            Specifies the action to take on instance update with this disk. The
+            default action is to use the existing disk. The value must be one
+            of the following:
+            ▸ USE_EXISTING_DISK
+            ▸ RECREATE_DISK
+            ▸ RECREATE_DISK_IF_SOURCE_CHANGED
 
          boot
             If yes, indicates that this is a boot disk. The instance will use
@@ -465,6 +482,11 @@ OPTIONAL FLAGS
         machine image should erase Windows specific VSS signature. See
         https://cloud.google.com/sdk/gcloud/reference/compute/disks/snapshot#--guest-flush
 
+     --[no-]expose-host-topology
+        If true, exposes the hashed physical host ID in the VM's
+        ResourceStatus. Use --expose-host-topology to enable and
+        --no-expose-host-topology to disable.
+
      --graceful-shutdown
         Enables graceful shutdown for the instance.
 
@@ -489,13 +511,16 @@ OPTIONAL FLAGS
         --identity-certificate to enable and --no-identity-certificate to
         disable.
 
-     --instance-selection=name=NAME,machine-type=MACHINE_TYPE[,machine-type=MACHINE_TYPE...][,rank=RANK]
-        Named selection of machine types with an optional rank. For example,
-        --instance-selection="name=instance-selection-1,machine-type=e2-standard-8,machine-type=t2d-standard-8,rank=0"
+     --identity-type=IDENTITY_TYPE
+        Configures the identity type to use for the instance. IDENTITY_TYPE
+        must be one of:
 
-     --instance-selection-machine-types=[MACHINE_TYPE,...]
-        A single selection of machine types. If not provided, the machine type
-        specified in the instance template is used.
+         AGENT_IDENTITY
+            Use an agent identity.
+         IDENTITY_TYPE_UNSPECIFIED
+            Use an unspecified identity type.
+         SERVICE_ACCOUNT
+            Use a service account.
 
      --instance-termination-action=INSTANCE_TERMINATION_ACTION
         Specifies the termination action that will be taken upon VM preemption
@@ -520,6 +545,10 @@ OPTIONAL FLAGS
 
      --local-ssd=[device-name=DEVICE-NAME],[interface=INTERFACE],[size=SIZE]
         Attaches a local SSD to the instances.
+
+        This flag requires a value. To attach a local SSD with the default
+        settings, specify at least one of the keys below (for example,
+        --local-ssd=interface=SCSI) or pass an empty value (--local-ssd="").
 
          device-name
             Optional. A name that indicates the disk name the guest operating
@@ -645,8 +674,9 @@ OPTIONAL FLAGS
 
      --metadata-from-file=KEY=LOCAL_FILE_PATH,[...]
         Same as --metadata except that the value for the entry will be read
-        from a local file. This is useful for values that are too large such as
-        startup-script contents.
+        from a local file. A value can be read from standard input by
+        specifying ``-'' as the file path. This is useful for values that are
+        too large such as startup-script contents.
 
      --min-count=MIN_COUNT
         The minimum number of Compute Engine virtual machines that must be
@@ -687,20 +717,25 @@ OPTIONAL FLAGS
         --stack-type. This flag can be repeated to specify multiple network
         interfaces.
 
-            *network*::: Specifies the network that the interface will be part of.
-            If subnet is also specified it must be subnetwork of this network. If
-            neither is specified, this defaults to the "default" network.
+        The following keys are allowed:
 
-            *network-tier*::: Specifies the network tier of the interface.
-            `_NETWORK_TIER_` must be one of: `PREMIUM`, `STANDARD`. The default
-            value is `PREMIUM`.
+         network
+            Specifies the network that the interface will be part of. If subnet
+            is also specified it must be subnetwork of this network. If neither
+            is specified, this defaults to the "default" network.
 
-            *subnet*::: Specifies the subnet that the interface will be part of.
-            If network key is also specified this must be a subnetwork of the
-            specified network.
+         network-tier
+            Specifies the network tier of the interface. NETWORK_TIER must be
+            one of: PREMIUM, STANDARD. The default value is PREMIUM.
 
-            *nic-type*::: Specifies the  Network Interface Controller (NIC) type for
-            the interface. `_NIC_TYPE_` must be one of: `GVNIC`, `VIRTIO_NET`.
+         subnet
+            Specifies the subnet that the interface will be part of. If network
+            key is also specified this must be a subnetwork of the specified
+            network.
+
+         nic-type
+            Specifies the Network Interface Controller (NIC) type for the
+            interface. NIC_TYPE must be one of: GVNIC, VIRTIO_NET.
 
          no-address
             If specified the interface will have no external IP. If not
@@ -718,9 +753,11 @@ OPTIONAL FLAGS
             be one of: IPV4_ONLY, IPV4_IPV6, IPV6_ONLY. The default value is
             IPV4_ONLY.
 
-                *igmp-query*::: Determines if the Compute Engine Instance can receive and respond to IGMP query packets on the specified network interface.
-                `_IGMP_QUERY_` must be one of: `IGMP_QUERY_V2`, `IGMP_QUERY_DISABLED`.
-                It is disabled by default.
+         igmp-query
+            Determines if the Compute Engine Instance can receive and respond
+            to IGMP query packets on the specified network interface.
+            IGMP_QUERY must be one of: IGMP_QUERY_V2, IGMP_QUERY_DISABLED. It
+            is disabled by default.
 
      --network-performance-configs=[PROPERTY=VALUE,...]
         Configures network performance settings for the instance. If this flag
@@ -954,6 +991,10 @@ OPTIONAL FLAGS
         guest operating system is this number of cores multiplied by the
         instance's count of visible threads per physical core.
 
+     --vsock-mode=VSOCK_MODE
+        Specifies the vsock mode for the instance. VSOCK_MODE must be one of:
+        enabled, disabled.
+
      Key resource - The Cloud KMS (Key Management Service) cryptokey that will
      be used to protect the disk. The 'Compute Engine Service Agent' service
      account must hold permission 'Cloud KMS CryptoKey Encrypter/Decrypter'.
@@ -1012,8 +1053,16 @@ OPTIONAL FLAGS
           both of which are AMD virtualization features for running
           confidential instances. Trust Domain eXtension based on Intel
           virtualization features for running confidential instances is also
-          supported. CONFIDENTIAL_COMPUTE_TYPE must be one of:
+          supported. Arm Confidential Compute Architecture for running
+          confidential instances is also supported. Bare Metal Secure AI for
+          running confidential instances is also supported.
 
+          CONFIDENTIAL_COMPUTE_TYPE must be one of:
+
+           BMSAI
+              Bare Metal Secure AI
+           CCA
+              Arm Confidential Compute Architecture
            SEV
               Secure Encrypted Virtualization
            SEV_SNP
@@ -1099,6 +1148,31 @@ OPTIONAL FLAGS
 
           ▸ https://compute.googleapis.com/compute/v1/projects/myproject/global/snapshots/snapshot
           ▸ snapshot
+
+     At most one of these can be specified:
+
+       --instance-flexibility-policy=[INSTANCE_FLEXIBILITY_POLICY,...]
+          Instance flexibility configuration containing the named selections of
+          machine types with optional ranks. This flag can contain multiple
+          instance selections. Use this flag to specify additional instance
+          overrides, such as minimum CPU platform and disks. For example,
+          --instance-flexibility-policy={"instanceSelections":{"instance-selection-1":{"rank":1,"machineTypes":["e2-standard-8","n1-standard-1"],"minCpuPlatform":"MIN_CPU_PLATFORM"
+          ,"disks":[{"deviceName":"disk-name","boot":true}]},{"instance-selection-2":{"rank":2,"machineTypes":["n1-standard-2"]}}}}
+
+          Instead of --instance-flexibility-policy flag, you can also use one
+          of the following flags to specify instance selections.
+
+       Or at least one of these can be specified:
+
+         --instance-selection=name=NAME,machine-type=MACHINE_TYPE[,machine-type=MACHINE_TYPE...][,rank=RANK][,min-cpu-platform=MIN_CPU_PLATFORM]
+            Named selection of machine types with optional rank. Repeat this
+            flag for each selection of instances. You can use this flag for
+            overriding minimum CPU platform but not disks. For example,
+            --instance-selection="name=instance-selection-1,machine-type=e2-standard-8,machine-type=t2d-standard-8,rank=0,min-cpu-platform=MIN_CPU_PLATFORM"
+
+         --instance-selection-machine-types=[MACHINE_TYPE,...]
+            A single selection of machine types. If not provided, the machine
+            type specified in the instance template is used.
 
      Maintenance Behavior.
 

@@ -82,6 +82,32 @@ EXAMPLES
           --location=global --state=cleanup \
           --description="Ready for permanent deletion."
 
+    To update which flag set a flag is associated with, run:
+
+        $ gcloud beta app-lifecycle-manager flags update my-flag \
+          --location=global --flag-set=new-flag-set
+
+    To update a percentage rollout (50% Enabled) using a userID attribute, run:
+
+        $ gcloud beta app-lifecycle-manager flags update my-flag \
+          --location=global \
+          --evaluation-spec='{"allocations": [{"id": "p10",
+        "randomizedOn": "userID", "slots": [{"variant": "Disabled",
+        "weight": 50}, {"variant": "Enabled", "weight": 50}]}],
+        "defaultTarget": "p10", "attributes":
+        ["projects/my-project/locations/global/flagAttributes/id-attr"]}'
+
+    To add labels to a flag, run:
+
+        $ gcloud beta app-lifecycle-manager flags update my-flag \
+          --location=global --labels=environment=prod,team=frontend
+
+    To clear optional fields, run:
+
+        $ gcloud beta app-lifecycle-manager flags update my-flag \
+          --location=global --clear-description --clear-flag-set \
+          --clear-labels --clear-annotations
+
 POSITIONAL ARGUMENTS
      Flag resource - ID of the Flag:
 
@@ -407,7 +433,8 @@ GCLOUD WIDE FLAGS
 
 API REFERENCE
     This command uses the saasservicemgmt/v1beta1 API. The full documentation
-    for this API can be found at: https://cloud.google.com/saas-runtime/docs
+    for this API can be found at:
+    https://docs.cloud.google.com/app-lifecycle-manager
 
 NOTES
     This command is currently in beta and might change without notice.

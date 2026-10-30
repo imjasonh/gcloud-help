@@ -7,13 +7,14 @@ SYNOPSIS
           [nfs-export-options=NFS-EXPORT-OPTIONS],[source-backup=SOURCE-BACKUP],
           [source-backup-project=SOURCE-BACKUP-PROJECT],
           [source-backup-region=SOURCE-BACKUP-REGION],
-          [source-backupdr-backup=SOURCE-BACKUPDR-BACKUP]
-        --network=[address-mode=ADDRESS-MODE],[connect-mode=CONNECT-MODE],
-          [name=NAME],[psc-endpoint-project=PSC-ENDPOINT-PROJECT],
-          [reserved-ip-range=RESERVED-IP-RANGE] [--async]
+          [source-backupdr-backup=SOURCE-BACKUPDR-BACKUP] [--async]
         [--description=DESCRIPTION] [--labels=[KEY=VALUE,...]]
         [--location=LOCATION]
         [--managed-ad=[computer=COMPUTER],[domain=DOMAIN]]
+        [--network=[address-mode=ADDRESS-MODE],[connect-mode=CONNECT-MODE],
+          [name=NAME],[psc-endpoint-project=PSC-ENDPOINT-PROJECT],
+          [psc-requested-ip-address=PSC-REQUESTED-IP-ADDRESS],
+          [reserved-ip-range=RESERVED-IP-RANGE]]
         [--performance=[max-iops=MAX-IOPS],[max-iops-per-tb=MAX-IOPS-PER-TB]]
         [--protocol=PROTOCOL; default="NFS_V3"] [--region=REGION]
         [--source-instance=SOURCE_INSTANCE] [--tags=[KEY=VALUE,...]]
@@ -69,6 +70,11 @@ EXAMPLES
             --zone=us-central1-c --tier=BASIC_SSD --network=name=default \
             --flags-file=config.json
 
+        To create a Regional instance named `my-psc-instance` in region `us-central1` with a 1TB volume named `my_vol` using Private Service Connect (PSC) with user-created-endpoint (omitting `--network`), run:
+          $ gcloud beta filestore instances create my-psc-instance \
+            --region=us-central1 --tier=REGIONAL \
+            --file-share=name=my_vol,capacity=1TB
+
 POSITIONAL ARGUMENTS
      Instance resource - The instance to create. The arguments in this group
      can be used to specify the attributes of this resource. (NOTE) Some
@@ -118,12 +124,12 @@ REQUIRED FLAGS
             ▸ BASIC_SSD: 2.5TB-63.9TB in 1GB increments or its multiples.
             ▸ HIGH_SCALE_SSD: 10TB-100TB in 2.5TB increments or its
               multiples.
-            ▸ ZONAL: 1TB-100TB:
-              ▫ 1TB-9.75TB in 256GB increments or its multiples.
+            ▸ ZONAL: 100GB-100TB:
+              ▫ 100GB-10239GB in 1GB increments or its multiples.
               ▫ 10TB-100TB in 2.5TB increments or its multiples.
             ▸ ENTERPRISE: 1TB-10TB in 256GB increments or its multiples.
-            ▸ REGIONAL: 1TB-100TB:
-              ▫ 1TB-9.75TB in 256GB increments or its multiples.
+            ▸ REGIONAL: 1TB-100TB (100GB-100TB in supported regions):
+              ▫ (100GB|1TB)-10239GB in 1GB increments or its multiples.
               ▫ 10TB-100TB in 2.5TB increments or its multiples.
 
          name
@@ -205,42 +211,6 @@ REQUIRED FLAGS
             projects/{project_id}/locations/{location_id}/backupVaults/{backupvault_id}/dataSources/{datasource_id}/backups/{backup_id},
             that this file share has been restored from.
 
-     --network=[address-mode=ADDRESS-MODE],[connect-mode=CONNECT-MODE],[name=NAME],[psc-endpoint-project=PSC-ENDPOINT-PROJECT],[reserved-ip-range=RESERVED-IP-RANGE]
-        Network configuration for a Cloud Filestore instance. Specifying
-        reserved-ip-range, address-mode and connect-mode is optional.
-         name
-            The name of the Google Compute Engine VPC network to which the
-            instance is connected.
-         reserved-ip-range
-            The reserved-ip-range can have one of the following two types of
-            values: a CIDR range value when using DIRECT_PEERING connect mode
-            or an allocated IP address range
-            (https://cloud.google.com/compute/docs/ip-addresses/reserve-static-internal-ip-address)
-            when using PRIVATE_SERVICE_ACCESS connect mode. When the name of an
-            allocated IP address range is specified, it must be one of the
-            ranges associated with the private service access connection. When
-            specified as a direct CIDR value, it must be a /29 CIDR block for
-            Basic tier or a /24 CIDR block for High Scale, Zonal, Enterprise or
-            Regional tier in one of the internal IP address ranges
-            (https://www.arin.net/knowledge/address_filters.html) that
-            identifies the range of IP addresses reserved for this instance.
-            For example, 10.0.0.0/29 or 192.168.0.0/24. The range you specify
-            can't overlap with either existing subnets or assigned IP address
-            ranges for other Cloud Filestore instances in the selected VPC
-            network.
-         connect-mode
-            Network connection mode used by instances. CONNECT_MODE must be one
-            of: DIRECT_PEERING, PRIVATE_SERVICE_ACCESS or
-            PRIVATE_SERVICE_CONNECT.
-         address-mode
-            Internet protocol version for which the instance has IP address
-            assigned.
-         psc-endpoint-project
-            Consumer service project in which the psc endpoint would be set up.
-            This is optional, and only relevant in case the network is a shared
-            VPC. If this is not specified, the psc endpoint would be setup in
-            the VPC host project.
-
 OPTIONAL FLAGS
      --async
         Return immediately, without waiting for the operation in progress to
@@ -276,6 +246,49 @@ OPTIONAL FLAGS
               computer
                  The desired active directory computer name to be created by
                  the filestore instance when connecting to the domain.
+
+     --network=[address-mode=ADDRESS-MODE],[connect-mode=CONNECT-MODE],[name=NAME],[psc-endpoint-project=PSC-ENDPOINT-PROJECT],[psc-requested-ip-address=PSC-REQUESTED-IP-ADDRESS],[reserved-ip-range=RESERVED-IP-RANGE]
+        Network configuration for a Cloud Filestore instance. Specifying
+        reserved-ip-range, address-mode and connect-mode is optional. The
+        --network flag itself may be omitted when creating a Scaleout instance
+        using Private Service Connect (PSC) with user-created-endpoint.
+         name
+            The name of the Google Compute Engine VPC network to which the
+            instance is connected.
+         reserved-ip-range
+            The reserved-ip-range can have one of the following two types of
+            values: a CIDR range value when using DIRECT_PEERING connect mode
+            or an allocated IP address range
+            (https://cloud.google.com/compute/docs/ip-addresses/reserve-static-internal-ip-address)
+            when using PRIVATE_SERVICE_ACCESS connect mode. When the name of an
+            allocated IP address range is specified, it must be one of the
+            ranges associated with the private service access connection. When
+            specified as a direct CIDR value, it must be a /29 CIDR block for
+            Basic tier or a /24 CIDR block for High Scale, Zonal, Enterprise or
+            Regional tier in one of the internal IP address ranges
+            (https://www.arin.net/knowledge/address_filters.html) that
+            identifies the range of IP addresses reserved for this instance.
+            For example, 10.0.0.0/29 or 192.168.0.0/24. The range you specify
+            can't overlap with either existing subnets or assigned IP address
+            ranges for other Cloud Filestore instances in the selected VPC
+            network.
+         connect-mode
+            Network connection mode used by instances. CONNECT_MODE must be one
+            of: DIRECT_PEERING, PRIVATE_SERVICE_ACCESS or
+            PRIVATE_SERVICE_CONNECT.
+         address-mode
+            Internet protocol version for which the instance has IP address
+            assigned.
+         psc-endpoint-project
+            Consumer service project in which the psc endpoint would be set up.
+            This is optional, and only relevant in case the network is a shared
+            VPC. If this is not specified, the psc endpoint would be setup in
+            the VPC host project.
+         psc-requested-ip-address
+            (Optional) IP address for the Filestore instance. This IP must be
+            within the subnetwork range configured in the Service Connection
+            Policy and must not already be in use. If not specified, an IP will
+            be automatically allocated.
 
      --performance=[max-iops=MAX-IOPS],[max-iops-per-tb=MAX-IOPS-PER-TB]
         Performance configuration for the instance. This flag is used to

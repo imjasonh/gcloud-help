@@ -4,27 +4,63 @@ NAME
 
 SYNOPSIS
     gcloud beta assured workloads update
-        (WORKLOAD : --location=LOCATION --organization=ORGANIZATION)
-        (--display-name=DISPLAY_NAME --labels=[KEY=VALUE,...]
-          --violation-notifications-enabled=VIOLATION_NOTIFICATIONS_ENABLED)
-        [--etag=ETAG] [GCLOUD_WIDE_FLAG ...]
+        (WORKLOAD : --location=LOCATION --organization=ORGANIZATION) [--async]
+        [--etag=ETAG] [--version=VERSION; default="v1"]
+        [--display-name=DISPLAY_NAME --labels=[KEY=VALUE,...]
+          --violation-notifications-enabled=VIOLATION_NOTIFICATIONS_ENABLED]
+        [--framework-major-revision=FRAMEWORK_MAJOR_REVISION
+          --cloud-control-config=[PROPERTY=VALUE,...]
+          | --cloud-control-configs-from-file=CLOUD_CONTROL_CONFIGS_FROM_FILE]
+        [GCLOUD_WIDE_FLAG ...]
 
 DESCRIPTION
     (BETA) Update a given Assured Workloads environment.
 
 EXAMPLES
-    To update a given Assured Workloads environment in the us-central1 region,
-    belonging to an organization with ID 123, with workload ID 456 and an etag
-    of 789 with a new display name of 'Test-Workload-2' and a new set of labels
-    (including any required existing labels) of (key = 'ExistingLabelKey1',
-    value = 'ExistingLabelValue1') and (key = 'NewLabelKey2', value =
-    'NewLabelValue2'), run:
+    To update the display name and labels of a V1 Assured Workload using a full
+    resource name:
 
         $ gcloud beta assured workloads update \
             organizations/123/locations/us-central1/workloads/456 \
-            --display-name=Test-Workload-2 \
-            --labels=ExistingLabelKey1=ExistingLabelValue1,\
-        NewLabelKey2=NewLabelValue2 --etag=789
+            --display-name=Test-Workload-2 --labels=dept=sec,env=prod \
+            --etag=789
+
+    To update a V1 Assured Workload using discrete resource flags:
+
+        $ gcloud beta assured workloads update 456 --organization=123 \
+            --location=us-central1 --display-name=Test-Workload-2 --etag=789
+
+    To update the major revision and cloud control configurations of a V2
+    Assured Workload using a full resource name:
+
+        $ gcloud beta assured workloads update \
+            organizations/123/locations/us-central1/workloads/456 \
+            --framework-major-revision=2 \
+            --cloud-control-configs-from-file=/path/to/controls.yaml \
+            --version=v2
+
+    To update the major revision and cloud control configurations of a V2
+    Assured Workload using discrete resource flags:
+
+        $ gcloud beta assured workloads update 456 --organization=123 \
+            --location=us-central1 --framework-major-revision=2 \
+            --cloud-control-configs-from-file=/path/to/controls.yaml \
+            --version=v2
+
+    To update cloud control configurations from a file for a V2 Assured
+    Workload:
+
+        $ gcloud beta assured workloads update 456 --organization=123 \
+            --location=us-central1 \
+            --cloud-control-configs-from-file=/path/to/controls.yaml \
+            --version=v2
+
+    To update a V2 Assured Workload asynchronously:
+
+        $ gcloud beta assured workloads update 456 --organization=123 \
+            --location=us-central1 --framework-major-revision=2 \
+            --cloud-control-configs-from-file=/path/to/controls.yaml \
+            --async --version=v2
 
 POSITIONAL ARGUMENTS
      Workload resource - The Assured Workloads environment resource to update.
@@ -58,25 +94,44 @@ POSITIONAL ARGUMENTS
             specified name;
           ▸ provide the argument --organization on the command line.
 
-REQUIRED FLAGS
-     Settings that can be updated on the Assured Workloads environment.
+FLAGS
+     --async
+        Return immediately, without waiting for the operation in progress to
+        complete.
 
-     At least one of these must be specified:
-
-       --display-name=DISPLAY_NAME
-          The new display name of the Assured Workloads environment.
-
-       --labels=[KEY=VALUE,...]
-          The new labels of the Assured Workloads environment, for example,
-          LabelKey1=LabelValue1,LabelKey2=LabelValue2
-
-       --violation-notifications-enabled=VIOLATION_NOTIFICATIONS_ENABLED
-          The notification setting of the Assured Workloads environment.
-
-OPTIONAL FLAGS
      --etag=ETAG
         The etag acquired by reading the Assured Workloads environment before
         updating.
+
+     --version=VERSION; default="v1"
+        Assured Workloads API version to use. Options are v1 and v2. Defaults
+        to v1. VERSION must be one of: v1, v2.
+
+V1 UPDATE FLAGS
+     Settings that can be updated on the Assured Workloads environment.
+
+     --display-name=DISPLAY_NAME
+        The new display name of the Assured Workloads environment (V1).
+
+     --labels=[KEY=VALUE,...]
+        The new labels of the Assured Workloads environment, for example,
+        LabelKey1=LabelValue1,LabelKey2=LabelValue2 (V1).
+
+     --violation-notifications-enabled=VIOLATION_NOTIFICATIONS_ENABLED
+        The notification setting of the Assured Workloads environment (V1).
+
+V2 UPDATE FLAGS
+     --framework-major-revision=FRAMEWORK_MAJOR_REVISION
+        Updated major revision ID for the workload (V2).
+
+     At most one of these can be specified:
+
+       --cloud-control-config=[PROPERTY=VALUE,...]
+          Updated repeated inline control configuration (V2).
+
+       --cloud-control-configs-from-file=CLOUD_CONTROL_CONFIGS_FROM_FILE
+          Path to JSON/YAML file specifying updated control configurations
+          (V2).
 
 GCLOUD WIDE FLAGS
     These flags are available to all commands: --access-token-file, --account,

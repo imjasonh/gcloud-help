@@ -29,10 +29,14 @@ SYNOPSIS
         [--disk=[auto-delete=AUTO-DELETE],[boot=BOOT],[device-name=DEVICE-NAME],
           [force-attach=FORCE-ATTACH],
           [interface=INTERFACE],[mode=MODE],[name=NAME],[scope=SCOPE]]
-        [--[no-]enable-nested-virtualization]
+        [--[no-]enable-nested-virtualization] [--[no-]expose-host-topology]
         [--external-ipv6-address=EXTERNAL_IPV6_ADDRESS]
         [--external-ipv6-prefix-length=EXTERNAL_IPV6_PREFIX_LENGTH]
+        [--graceful-shutdown]
+        [--graceful-shutdown-max-duration=GRACEFUL_SHUTDOWN_MAX_DURATION]
         [--host-error-timeout-seconds=HOST_ERROR_TIMEOUT_SECONDS]
+        [--identity=IDENTITY] [--[no-]identity-certificate]
+        [--identity-type=IDENTITY_TYPE]
         [--instance-termination-action=INSTANCE_TERMINATION_ACTION]
         [--internal-ipv6-address=INTERNAL_IPV6_ADDRESS]
         [--internal-ipv6-prefix-length=INTERNAL_IPV6_PREFIX_LENGTH]
@@ -387,6 +391,14 @@ FLAGS
             ▸ SCSI
             ▸ NVME
 
+         on-update-action
+            Specifies the action to take on instance update with this disk. The
+            default action is to use the existing disk. The value must be one
+            of the following:
+            ▸ USE_EXISTING_DISK
+            ▸ RECREATE_DISK
+            ▸ RECREATE_DISK_IF_SOURCE_CHANGED
+
          replica-zones
             Required for each regional disk associated with the instance.
             Specify the URLs of the zones where the disk should be replicated
@@ -468,6 +480,11 @@ FLAGS
         --enable-nested-virtualization to enable and
         --no-enable-nested-virtualization to disable.
 
+     --[no-]expose-host-topology
+        If true, exposes the hashed physical host ID in the VM's
+        ResourceStatus. Use --expose-host-topology to enable and
+        --no-expose-host-topology to disable.
+
      --external-ipv6-address=EXTERNAL_IPV6_ADDRESS
         Assigns the given external IPv6 address to the instance that is
         created. The address must be the first IP address in the range. This
@@ -478,10 +495,40 @@ FLAGS
         be used together with --external-ipv6-address. Only the /96 IP address
         range is supported, and the default value is 96.
 
+     --graceful-shutdown
+        Enables graceful shutdown for the instance.
+
+     --graceful-shutdown-max-duration=GRACEFUL_SHUTDOWN_MAX_DURATION
+        Specifies the maximum time for the graceful shutdown. After this time,
+        the instance is set to STOPPING even if tasks are still running.
+        Specify the time as the number of hours, minutes, or seconds followed
+        by h, m, and s respectively. For example, specify 30m for 30 minutes or
+        20m10s for 20 minutes and 10 seconds. The value must be between 1
+        second and 1 hour.
+
      --host-error-timeout-seconds=HOST_ERROR_TIMEOUT_SECONDS
         The timeout in seconds for host error detection. The value must be set
         with 30 second increments, with a range of 90 to 330 seconds. If unset,
         the default behavior of the host error recovery is used.
+
+     --identity=IDENTITY
+        The workload identity to use for the instance.
+
+     --[no-]identity-certificate
+        Enables or disables managed workload identity certificates on a VM. Use
+        --identity-certificate to enable and --no-identity-certificate to
+        disable.
+
+     --identity-type=IDENTITY_TYPE
+        Configures the identity type to use for the instance. IDENTITY_TYPE
+        must be one of:
+
+         AGENT_IDENTITY
+            Use an agent identity.
+         IDENTITY_TYPE_UNSPECIFIED
+            Use an unspecified identity type.
+         SERVICE_ACCOUNT
+            Use a service account.
 
      --instance-termination-action=INSTANCE_TERMINATION_ACTION
         Specifies the termination action that will be taken upon VM preemption
@@ -604,8 +651,9 @@ FLAGS
 
      --metadata-from-file=KEY=LOCAL_FILE_PATH,[...]
         Same as --metadata except that the value for the entry will be read
-        from a local file. This is useful for values that are too large such as
-        startup-script contents.
+        from a local file. A value can be read from standard input by
+        specifying ``-'' as the file path. This is useful for values that are
+        too large such as startup-script contents.
 
      --min-cpu-platform=PLATFORM
         When specified, the VM will be scheduled on host with specified CPU
@@ -659,7 +707,7 @@ FLAGS
             one of: PREMIUM, STANDARD. The default value is PREMIUM.
 
          private-network-ip
-            Assigns the given RFC1918 IP address to the interface.
+            Assigns the given internal IPv4 address to the interface.
 
          subnet
             Specifies the subnet that the interface will be part of. If network
@@ -730,6 +778,10 @@ FLAGS
             Specifies the network attachment that this interface should connect
             to. Mutually exclusive with --network and --subnet flags.
 
+         enable-vpc-scoped-dns
+            If specified with network-attachment, DNS resolution will be
+            enabled over this interface.
+
          service-class-id
             The regional Service Class ID for the producer service associated
             with this network interface. Can only be used with
@@ -769,8 +821,8 @@ FLAGS
         inherit-subnetwork.
 
      --private-network-ip=PRIVATE_NETWORK_IP
-        Specifies the RFC1918 IP to assign to the instance. The IP should be in
-        the subnet or legacy network IP range.
+        Specifies the internal IPv4 address to assign to the instance. The IP
+        should be in the subnet or legacy network IP range.
 
      --provisioning-model=PROVISIONING_MODEL
         Specifies the provisioning model for your VM instances. This choice
@@ -978,8 +1030,16 @@ FLAGS
           both of which are AMD virtualization features for running
           confidential instances. Trust Domain eXtension based on Intel
           virtualization features for running confidential instances is also
-          supported. CONFIDENTIAL_COMPUTE_TYPE must be one of:
+          supported. Arm Confidential Compute Architecture for running
+          confidential instances is also supported. Bare Metal Secure AI for
+          running confidential instances is also supported.
 
+          CONFIDENTIAL_COMPUTE_TYPE must be one of:
+
+           BMSAI
+              Bare Metal Secure AI
+           CCA
+              Arm Confidential Compute Architecture
            SEV
               Secure Encrypted Virtualization
            SEV_SNP

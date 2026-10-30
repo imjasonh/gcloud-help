@@ -26,6 +26,11 @@ DESCRIPTION
     during instance recreation, auto-healing, updates, and any other lifecycle
     transitions of the instance.
 
+    For regional managed instance groups, if only the name is provided, the
+    instance will be created in the default zone (REGION-a) of the region. To
+    specify a different zone, use the partial URI in the --instance flag (e.g.,
+    'zones/ZONE/instances/INSTANCE_NAME').
+
 EXAMPLES
     To create an instance instance-1 in my-group (in region europe-west4) with
     metadata my-key: my-value, a disk disk-1 attached to it as the device
@@ -44,6 +49,13 @@ EXAMPLES
             --stateful-external-ip=address=/projects/example-project/\
         regions/europe-west4/addresses/my-address,interface-name=nic1
 
+    To create an instance instance-1 in my-group (in region europe-west4) in a
+    specific zone europe-west4-b, run:
+
+        $ gcloud alpha compute instance-groups managed create-instance \
+          my-group --region=europe-west4 \
+          --instance=zones/europe-west4-b/instances/instance-1
+
 POSITIONAL ARGUMENTS
      NAME
         Name of the managed instance group to create instance in.
@@ -51,6 +63,11 @@ POSITIONAL ARGUMENTS
 REQUIRED FLAGS
      --instance=INSTANCE
         Name of the new instance to create.
+
+        For regional managed instance groups, if only the name is provided, the
+        instance will be created in the default zone (REGION-a) of the region.
+        To specify a different zone, use the partial URI (e.g.
+        'zones/ZONE/instances/INSTANCE_NAME').
 
 OPTIONAL FLAGS
      --stateful-disk=[auto-delete=AUTO-DELETE],[device-name=DEVICE-NAME],[mode=MODE],[source=SOURCE]
@@ -187,9 +204,9 @@ OPTIONAL FLAGS
           invocation.
 
        --zone=ZONE
-          Zone of the managed instance group to create instance in. If not
-          specified, you might be prompted to select a zone (interactive mode
-          only).
+          Zone of the managed instance group. This flag is only applicable for
+          zonal managed instance groups. If not specified, you might be
+          prompted to select a zone (interactive mode only).
 
           A list of zones can be fetched by running:
 

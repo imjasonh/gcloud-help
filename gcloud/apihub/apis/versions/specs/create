@@ -3,16 +3,16 @@ NAME
 
 SYNOPSIS
     gcloud apihub apis versions specs create
-        (SPEC : --api=API --location=LOCATION --version=VERSION)
-        --display-name=DISPLAY_NAME
+        (SPEC : --api=API --version=VERSION) --display-name=DISPLAY_NAME
         (--spec-type-enum-values=[description=DESCRIPTION],
           [displayName=DISPLAYNAME],[id=ID],[immutable=IMMUTABLE]
           | --spec-type-json-values=[SPEC_TYPE_JSON_VALUES,...]
           | --spec-type-string-values=[SPEC_TYPE_STRING_VALUES,...]
           | --spec-type-uri-values=[SPEC_TYPE_URI_VALUES,...])
-        [--attributes=[ATTRIBUTES,...]]
+        [--attributes=[ATTRIBUTES,...]] [--deployments=[DEPLOYMENTS,...]]
         [--documentation-external-uri=DOCUMENTATION_EXTERNAL_URI]
-        [--parsing-mode=PARSING_MODE] [--source-uri=SOURCE_URI]
+        [--location=LOCATION] [--parsing-mode=PARSING_MODE]
+        [--source-uri=SOURCE_URI]
         [--contents=CONTENTS --contents-mime-type=CONTENTS_MIME_TYPE]
         [[--lint-response-create-time=LINT_RESPONSE_CREATE_TIME
           --lint-response-linter=LINT_RESPONSE_LINTER
@@ -49,6 +49,11 @@ POSITIONAL ARGUMENTS
       ◆ provide the argument --project on the command line;
       ◆ set the property core/project.
 
+     To set the location attribute:
+      ◆ provide the argument spec on the command line with a fully specified
+        name;
+      ◆ provide the argument --location on the command line.
+
      This must be specified.
 
        SPEC
@@ -67,14 +72,6 @@ POSITIONAL ARGUMENTS
           ▸ provide the argument spec on the command line with a fully
             specified name;
           ▸ provide the argument --api on the command line.
-
-       --location=LOCATION
-          The location id of the spec resource.
-
-          To set the location attribute:
-          ▸ provide the argument spec on the command line with a fully
-            specified name;
-          ▸ provide the argument --location on the command line.
 
        --version=VERSION
           The version id of the spec resource.
@@ -235,10 +232,38 @@ OPTIONAL FLAGS
 
             --attributes=path_to_file.(yaml|json)
 
+     Deployment resource - The deployments linked directly to this spec. Format
+     is projects/{project}/locations/{location}/deployments/{deployment} This
+     represents a Cloud resource. (NOTE) Some attributes are not given
+     arguments in this group but can be set in other ways.
+
+     To set the project attribute:
+      ◆ provide the argument --deployments on the command line with a fully
+        specified name;
+      ◆ provide the argument --project on the command line;
+      ◆ set the property core/project.
+
+     To set the location attribute:
+      ◆ provide the argument --deployments on the command line with a fully
+        specified name;
+      ◆ provide the argument --location on the command line.
+
+     --deployments=[DEPLOYMENTS,...]
+        IDs of the deployments or fully qualified identifiers for the
+        deployments.
+
+        To set the deployment attribute:
+        ◆ provide the argument --deployments on the command line.
+
      Documentation details.
 
      --documentation-external-uri=DOCUMENTATION_EXTERNAL_URI
         The uri of the externally hosted documentation.
+
+     --location=LOCATION
+        For resources [spec, deployments], provides fallback value for resource
+        location attribute. When the resource's full URI path is not provided,
+        location will fallback to this flag value.
 
      --parsing-mode=PARSING_MODE
         Enum specifying the parsing mode for OpenAPI Specification (OAS)

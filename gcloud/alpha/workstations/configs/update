@@ -12,9 +12,13 @@ SYNOPSIS
         [--container-env=[CONTAINER_ENV,...]]
         [--container-run-as-user=CONTAINER_RUN_AS_USER]
         [--container-working-dir=CONTAINER_WORKING_DIR]
-        [--disable-public-ip-addresses] [--enable-audit-agent]
-        [--enable-confidential-compute] [--enable-nested-virtualization]
-        [--grant-workstation-admin-role-on-create]
+        [--disable-public-ip-addresses]
+        [--disk-archive-timeout=DISK_ARCHIVE_TIMEOUT]
+        [--disk-provisioned-iops=DISK_PROVISIONED_IOPS]
+        [--disk-provisioned-throughput=DISK_PROVISIONED_THROUGHPUT]
+        [--enable-audit-agent] [--enable-confidential-compute]
+        [--enable-nested-virtualization] [--endpoint-mode=ENDPOINT_MODE]
+        [--grant-workstation-admin-role-on-create] [--idle-action=IDLE_ACTION]
         [--idle-timeout=IDLE_TIMEOUT]
         [--instance-metadata=[INSTANCE_METADATA,...]] [--labels=[LABELS,...]]
         [--machine-type=MACHINE_TYPE]
@@ -143,7 +147,8 @@ FLAGS
         Boost Configuration(s) that workstations running with this
         configuration can boost up to. This includes id (required),
         machine-type, accelerator-type, accelerator-count, pool-size,
-        boot-disk-size, and enable-nested-virtualization.
+        boot-disk-size, enable-nested-virtualization, and
+        enable-automatic-failover.
 
         Example:
 
@@ -161,6 +166,9 @@ FLAGS
 
          boot-disk-size
             Sets boot-disk-size value.
+
+         enable-automatic-failover
+            Sets enable-automatic-failover value.
 
          enable-nested-virtualization
             Sets enable-nested-virtualization value.
@@ -188,11 +196,11 @@ FLAGS
 
         Shorthand Example:
 
-            --boost-config=accelerator-count=int,accelerator-type=string,boot-disk-size=int,enable-nested-virtualization=boolean,id=string,machine-type=string,pool-size=int,reservation-affinity={consume-reservation-type=string,key=string,values}
+            --boost-config=accelerator-count=int,accelerator-type=string,boot-disk-size=int,enable-automatic-failover=boolean,enable-nested-virtualization=boolean,id=string,machine-type=string,pool-size=int,reservation-affinity={consume-reservation-type=string,key=string,values}
 
         JSON Example:
 
-            --boost-config='{"accelerator-count": int, "accelerator-type": "string", "boot-disk-size": int, "enable-nested-virtualization": boolean, "id": "string", "machine-type": "string", "pool-size": int, "reservation-affinity": {"consume-reservation-type": "string", "key": "string", "values"}}'
+            --boost-config='{"accelerator-count": int, "accelerator-type": "string", "boot-disk-size": int, "enable-automatic-failover": boolean, "enable-nested-virtualization": boolean, "id": "string", "machine-type": "string", "pool-size": int, "reservation-affinity": {"consume-reservation-type": "string", "key": "string", "values"}}'
 
         File Example:
 
@@ -235,6 +243,20 @@ FLAGS
         Default value is false. If set, instances will have no public IP
         address.
 
+     --disk-archive-timeout=DISK_ARCHIVE_TIMEOUT
+        Number of seconds to wait after initially creating or subsequently
+        shutting down the workstation before converting its disk into a
+        snapshot to save costs. A value of 0 indicates that the disk will never
+        be archived.
+
+     --disk-provisioned-iops=DISK_PROVISIONED_IOPS
+        Number of I/O operations per second that the disk can handle. Values
+        must be between 3000 and 100,000.
+
+     --disk-provisioned-throughput=DISK_PROVISIONED_THROUGHPUT
+        Throughput in MB per second that the disk can handle. Values must be
+        between 1 and 2,400.
+
      --enable-audit-agent
         Whether to enable Linux auditd logging on the workstation. When
         enabled, a service account must also be specified that has
@@ -248,10 +270,37 @@ FLAGS
         Default value is false. If set, instances will have nested
         virtualization enabled.
 
+     --endpoint-mode=ENDPOINT_MODE
+        Specifies endpoint mode for a given command. Regional endpoints provide
+        enhanced data residency and reliability by ensuring your request is
+        handled entirely within the specified Google Cloud region. This differs
+        from global endpoints, which may process parts of the request outside
+        the target region. Overrides the default regional/endpoint_mode
+        property value for this command invocation. ENDPOINT_MODE must be one
+        of:
+
+         global
+            (Default) Use global rather than regional endpoints.
+         regional
+            Only use regional endpoints. An error will be raised if a regional
+            endpoint is not available for a given command.
+         regional-preferred
+            Use regional endpoints when available, otherwise use global
+            endpoints. Recommended for most users.
+
      --grant-workstation-admin-role-on-create
         Default value is false. If set, creator of a workstation will get
         roles/workstations.policyAdmin role along with roles/workstations.user
         role on the workstation created by them.
+
+     --idle-action=IDLE_ACTION
+        Action to take when a workstation using this config has been idle for
+        the duration specified in --idle-timeout. IDLE_ACTION must be one of:
+
+         stop
+            Stop the workstation after idle-timeout.
+         suspend
+            Suspend the workstation after idle-timeout.
 
      --idle-timeout=IDLE_TIMEOUT
         How long (in seconds) to wait before automatically stopping an instance
@@ -506,6 +555,12 @@ GCLOUD WIDE FLAGS
     --trace-token, --user-output-enabled, --verbosity.
 
     Run $ gcloud help for details.
+
+REGIONAL ENDPOINTS
+    This command supports regional endpoints. To use regional endpoints for
+    this command, use the --endpoint-mode=regional-preferred flag. To use
+    regional endpoints by default, run $ gcloud config set
+    regional/endpoint_mode regional-preferred.
 
 NOTES
     This command is currently in alpha and might change without notice. If this

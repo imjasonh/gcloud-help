@@ -6,18 +6,32 @@ SYNOPSIS
     gcloud database-migration conversion-workspaces seed
         (CONVERSION_WORKSPACE : --region=REGION)
         (--destination-connection-profile=DESTINATION_CONNECTION_PROFILE
+          | --gcs-path=GCS_PATH
           | --source-connection-profile=SOURCE_CONNECTION_PROFILE) [--no-async]
-        [--auto-commit] [GCLOUD_WIDE_FLAG ...]
+        [--[no-]auto-commit] [--endpoint-mode=ENDPOINT_MODE]
+        [--source-database-name-override=SOURCE_DATABASE_NAME_OVERRIDE]
+        [GCLOUD_WIDE_FLAG ...]
 
 DESCRIPTION
     Seed a Database Migration Service conversion workspace.
 
+    If --source-database-name-override is specified, this command updates the
+    conversion workspace's source database override before performing a seed
+    operation.
+
 EXAMPLES
-    To seed a conversion workspace:
+    To seed and commit a conversion workspace:
 
         $ gcloud database-migration conversion-workspaces seed \
-          my-conversion-workspace --region=us-central1 \
-          --source-connection-profile=cp1
+            my-conversion-workspace --region=us-central1 \
+            --source-connection-profile=cp1
+
+    To update the source database override before seeding:
+
+        $ gcloud database-migration conversion-workspaces seed \
+            my-conversion-workspace --region=us-central1 \
+            --source-connection-profile=cp1 \
+            --source-database-name-override=my-db
 
 POSITIONAL ARGUMENTS
      Conversion workspace resource - The conversion workspace to seed. The
@@ -52,60 +66,92 @@ POSITIONAL ARGUMENTS
           ▸ provide the argument --region on the command line.
 
 REQUIRED FLAGS
+     The source for seeding the conversion workspace.
+
      Exactly one of these must be specified:
 
-       Connection profile resource - The connection profile to seed from. This
-       represents a Cloud resource. (NOTE) Some attributes are not given
-       arguments in this group but can be set in other ways.
+         Connection profile resource - The connection profile to seed from.
+         This represents a Cloud resource. (NOTE) Some attributes are not given
+         arguments in this group but can be set in other ways.
 
-       To set the project attribute:
-        ▸ provide the argument --destination-connection-profile on the
-          command line with a fully specified name;
-        ▸ provide the argument --project on the command line;
-        ▸ set the property core/project.
+         To set the project attribute:
+         ▸ provide the argument --destination-connection-profile on the
+           command line with a fully specified name;
+         ▸ provide the argument --project on the command line;
+         ▸ set the property core/project.
 
        To set the region attribute:
         ▸ provide the argument --destination-connection-profile on the
           command line with a fully specified name;
         ▸ provide the argument --region on the command line.
 
-       --destination-connection-profile=DESTINATION_CONNECTION_PROFILE
-          ID of the connection_profile or fully qualified identifier for the
-          connection_profile.
+         --destination-connection-profile=DESTINATION_CONNECTION_PROFILE
+            ID of the connection_profile or fully qualified identifier for the
+            connection_profile.
 
-          To set the connection_profile attribute:
-          ▸ provide the argument --destination-connection-profile on the
-            command line.
+            To set the connection_profile attribute:
+         ▸ provide the argument --destination-connection-profile on the
+           command line.
 
-       Connection profile resource - The connection profile to seed from. This
-       represents a Cloud resource. (NOTE) Some attributes are not given
-       arguments in this group but can be set in other ways.
+       --gcs-path=GCS_PATH
+          The Cloud Storage path containing the schema report files. Must be in
+          the format gs://bucket/prefix.
 
-       To set the project attribute:
-        ▸ provide the argument --source-connection-profile on the command
-          line with a fully specified name;
-        ▸ provide the argument --project on the command line;
-        ▸ set the property core/project.
+       Or at least one of these can be specified:
+
+         Connection profile resource - The connection profile to seed from.
+         This represents a Cloud resource. (NOTE) Some attributes are not given
+         arguments in this group but can be set in other ways.
+
+         To set the project attribute:
+         ▸ provide the argument --source-connection-profile on the command
+           line with a fully specified name;
+         ▸ provide the argument --project on the command line;
+         ▸ set the property core/project.
 
        To set the region attribute:
         ▸ provide the argument --source-connection-profile on the command
           line with a fully specified name;
         ▸ provide the argument --region on the command line.
 
-       --source-connection-profile=SOURCE_CONNECTION_PROFILE
-          ID of the connection_profile or fully qualified identifier for the
-          connection_profile.
+         --source-connection-profile=SOURCE_CONNECTION_PROFILE
+            ID of the connection_profile or fully qualified identifier for the
+            connection_profile.
 
-          To set the connection_profile attribute:
-          ▸ provide the argument --source-connection-profile on the command
-            line.
+            To set the connection_profile attribute:
+         ▸ provide the argument --source-connection-profile on the command
+           line.
 
 OPTIONAL FLAGS
      --no-async
         Waits for the operation in progress to complete before returning.
 
-     --auto-commit
-        Auto commits the conversion workspace.
+     --[no-]auto-commit
+        Auto-commit the conversion workspace (default: True). Use --auto-commit
+        to enable and --no-auto-commit to disable.
+
+     --endpoint-mode=ENDPOINT_MODE
+        Specifies endpoint mode for a given command. Regional endpoints provide
+        enhanced data residency and reliability by ensuring your request is
+        handled entirely within the specified Google Cloud region. This differs
+        from global endpoints, which may process parts of the request outside
+        the target region. Overrides the default regional/endpoint_mode
+        property value for this command invocation. ENDPOINT_MODE must be one
+        of:
+
+         global
+            (Default) Use global rather than regional endpoints.
+         regional
+            Only use regional endpoints. An error will be raised if a regional
+            endpoint is not available for a given command.
+         regional-preferred
+            Use regional endpoints when available, otherwise use global
+            endpoints. Recommended for most users.
+
+     --source-database-name-override=SOURCE_DATABASE_NAME_OVERRIDE
+        The database name to use when seeding from a connection profile. If not
+        specified, the database name from the connection profile is used.
+        Currently only supported for SQL Server source seeding.
 
 GCLOUD WIDE FLAGS
     These flags are available to all commands: --access-token-file, --account,
@@ -114,3 +160,9 @@ GCLOUD WIDE FLAGS
     --trace-token, --user-output-enabled, --verbosity.
 
     Run $ gcloud help for details.
+
+REGIONAL ENDPOINTS
+    This command supports regional endpoints. To use regional endpoints for
+    this command, use the --endpoint-mode=regional-preferred flag. To use
+    regional endpoints by default, run $ gcloud config set
+    regional/endpoint_mode regional-preferred.

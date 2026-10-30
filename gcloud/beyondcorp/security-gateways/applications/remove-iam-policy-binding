@@ -5,23 +5,33 @@ NAME
 SYNOPSIS
     gcloud beyondcorp security-gateways applications remove-iam-policy-binding
         (APPLICATION : --location=LOCATION --security-gateway=SECURITY_GATEWAY)
-        --member=PRINCIPAL --role=ROLE [GCLOUD_WIDE_FLAG ...]
+        --member=PRINCIPAL --role=ROLE
+        [--all | --condition=[KEY=VALUE,...]
+          | --condition-from-file=PATH_TO_FILE] [GCLOUD_WIDE_FLAG ...]
 
 DESCRIPTION
     Removes an IAM policy binding from the given security gateway application.
 
-EXAMPLES
-    To remove an IAM policy binding for the role of
-    'roles/beyondcorp.sgApplicationUser' for the user 'test-user@gmail.com' on
-    a security gateway application with ID 'my-application':
+        EXAMPLES
+            To remove an IAM policy binding for the role of
+            'roles/beyondcorp.sgApplicationUser' for the user 'test-user@gmail.com'
+            on a security gateway application 'my-app' under security gateway
+            'my-security-gateway':
 
         $ gcloud beyondcorp security-gateways applications \
-            remove-iam-policy-binding my-application \
-            --member='user:test-user@gmail.com' \
-            --role='roles/beyondcorp.sgApplicationUser' --location=global
+        remove-iam-policy-binding my-app \
+        --security-gateway=my-security-gateway \
+        --member='user:test-user@gmail.com' \
+        --role='roles/beyondcorp.sgApplicationUser' --location=global
 
-    See https://cloud.google.com/iam/docs/managing-policies for details on
-    policy role and member types.
+        To remove a binding with a condition:
+
+        $ gcloud beyondcorp security-gateways applications \
+        remove-iam-policy-binding my-app \
+        --security-gateway=my-security-gateway \
+        --member='user:test-user@gmail.com' \
+        --role='roles/beyondcorp.sgApplicationUser' --location=global \
+        --condition="expression=request.time < timestamp('2026-01-01T00:00:00Z'),title=expires_2026"
 
 POSITIONAL ARGUMENTS
      Application resource - The security gateway application for which to
@@ -48,8 +58,7 @@ POSITIONAL ARGUMENTS
           arguments in this group are specified.
 
        --location=LOCATION
-          The location id of the application resource. We support only global
-          location.
+          The location id. We support only global location.
 
           To set the location attribute:
           ▸ provide the argument application on the command line with a fully
@@ -57,7 +66,7 @@ POSITIONAL ARGUMENTS
           ▸ provide the argument --location on the command line.
 
        --security-gateway=SECURITY_GATEWAY
-          The securityGateway id of the application resource.
+          The security gateway ID.
 
           To set the security-gateway attribute:
           ▸ provide the argument application on the command line with a fully
@@ -86,6 +95,49 @@ REQUIRED FLAGS
      --role=ROLE
         The role to remove the principal from.
 
+OPTIONAL FLAGS
+     At most one of these can be specified:
+
+       --all
+          Remove all bindings with this role and principal, irrespective of any
+          conditions.
+
+       --condition=[KEY=VALUE,...]
+          The condition of the binding that you want to remove. When the
+          condition is explicitly specified as None (--condition=None), a
+          binding without a condition is removed. Otherwise, only a binding
+          with a condition that exactly matches the specified condition
+          (including the optional description) is removed. For more on
+          conditions, refer to the conditions overview guide:
+          https://cloud.google.com/iam/docs/conditions-overview
+
+          When using the --condition flag, include the following key-value
+          pairs:
+
+           expression
+              (Required) Condition expression that evaluates to True or False.
+              This uses a subset of Common Expression Language syntax.
+
+              If the condition expression includes a comma, use a different
+              delimiter to separate the key-value pairs. Specify the delimiter
+              before listing the key-value pairs. For example, to specify a
+              colon (:) as the delimiter, do the following:
+              --condition=^:^title=TITLE:expression=EXPRESSION. For more
+              information, see
+              https://cloud.google.com/sdk/gcloud/reference/topic/escaping.
+
+           title
+              (Required) A short string describing the purpose of the
+              expression.
+
+           description
+              (Optional) Additional description for the expression.
+
+       --condition-from-file=PATH_TO_FILE
+          Path to a local JSON or YAML file that defines the condition. To see
+          available fields, see the help for --condition. Use a full or
+          relative path to a local file containing the value of condition.
+
 GCLOUD WIDE FLAGS
     These flags are available to all commands: --access-token-file, --account,
     --billing-project, --configuration, --flags-file, --flatten, --format,
@@ -93,10 +145,6 @@ GCLOUD WIDE FLAGS
     --trace-token, --user-output-enabled, --verbosity.
 
     Run $ gcloud help for details.
-
-API REFERENCE
-    This command uses the beyondcorp/v1 API. The full documentation for this
-    API can be found at: https://cloud.google.com/
 
 NOTES
     This variant is also available:

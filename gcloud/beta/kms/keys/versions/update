@@ -3,16 +3,22 @@ NAME
 
 SYNOPSIS
     gcloud beta kms keys versions update VERSION
+        [--crypto-key-backend=CRYPTO_KEY_BACKEND]
         [--ekm-connection-key-path=EKM_CONNECTION_KEY_PATH]
         [--external-key-uri=EXTERNAL_KEY_URI] [--key=KEY] [--keyring=KEYRING]
-        [--location=LOCATION] [--state=STATE] [GCLOUD_WIDE_FLAG ...]
+        [--location=LOCATION] [--protection-level=PROTECTION_LEVEL]
+        [--state=STATE] [GCLOUD_WIDE_FLAG ...]
 
 DESCRIPTION
     (BETA) gcloud beta kms keys versions update can be used to update the key
-    versions. Updates can be made to the the key versions's state (enabling or
-    disabling it), to its external key URI (if the key version has protection
-    level EXTERNAL), or to its ekm connection key path (if the key version has
-    protection level EXTERNAL_VPC).
+    versions. For keys of any protection level, you can update the key
+    version's state to enable or disable it.
+
+    For external keys, you can update the protection level to transition
+    between the external and external-vpc protection levels. For key versions
+    with the external protection level, you can also update the external key
+    URI. For key versions with the external-vpc protection level, you can also
+    update the ekm connection key path or the crypto key backend.
 
 EXAMPLES
     The following command enables the key version 8 of key frodo within keyring
@@ -41,17 +47,44 @@ EXAMPLES
             --keyring=fellowship --key=bilbo \
             --ekm-connection-key-path=v0/some/key/path
 
+    The following command updates the protection level to external and the
+    external key URI of version 8 of key frodo within keyring fellowship and
+    location us-east1:
+
+        $ gcloud beta kms keys versions update 8 --location=us-east1 \
+            --keyring=fellowship --key=frodo --protection-level=external \
+            --external-key-uri=https://example.kms/v0/some/key/path
+
+    The following command updates the protection level to external-vpc, sets
+    the crypto key backend, and sets the ekm connection key path of version 8
+    of key bilbo within keyring fellowship and location us-east1:
+
+        $ gcloud beta kms keys versions update 8 --location=us-east1 \
+            --keyring=fellowship --key=bilbo \
+            --protection-level=external-vpc \
+            --crypto-key-backend="projects/$(gcloud config get \
+        project)/locations/us-east1/ekmConnections/eagles" \
+            --ekm-connection-key-path=v0/some/key/path
+
 POSITIONAL ARGUMENTS
      VERSION
         Name of the version to describe.
 
 FLAGS
+     --crypto-key-backend=CRYPTO_KEY_BACKEND
+        For key versions in the external-vpc protection level only, the
+        resource name of the EkmConnection to be used by this key version.
+        Required with the --ekm-connection-key-path flag when a key version is
+        updated to the external-vpc protection level.
+
      --ekm-connection-key-path=EKM_CONNECTION_KEY_PATH
         The path to the external key material on the EKM for keys with
-        protection level "external-vpc".
+        protection level external-vpc. Required with the --crypto-key-backend
+        flag when a key version is updated to the external-vpc protection
+        level.
 
      --external-key-uri=EXTERNAL_KEY_URI
-        The URI of the external key for keys with protection level "external".
+        The URI of the external key for keys with protection level external.
 
      --key=KEY
         The containing key.
@@ -61,6 +94,11 @@ FLAGS
 
      --location=LOCATION
         Location of the keyring.
+
+     --protection-level=PROTECTION_LEVEL
+        Protection level of the key version. Required when a key version is
+        updated from external to external-vpc or from external-vpc to external.
+        PROTECTION_LEVEL must be one of: external, external-vpc.
 
      --state=STATE
         State of the key version.

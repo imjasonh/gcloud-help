@@ -4,8 +4,8 @@ NAME
 SYNOPSIS
     gcloud alpha api-gateway gateways create (GATEWAY : --location=LOCATION)
         (--api-config=API_CONFIG : --api=API) [--async]
-        [--display-name=DISPLAY_NAME] [--labels=[KEY=VALUE,...]]
-        [GCLOUD_WIDE_FLAG ...]
+        [--display-name=DISPLAY_NAME] [--enable-streaming]
+        [--labels=[KEY=VALUE,...]] [GCLOUD_WIDE_FLAG ...]
 
 DESCRIPTION
     (ALPHA) Create a new gateway.
@@ -91,6 +91,29 @@ OPTIONAL FLAGS
 
      --display-name=DISPLAY_NAME
         Human readable name which can optionally be supplied.
+
+     --enable-streaming
+        Creates the gateway with streaming enabled, which supports Server-Sent
+        Events (SSE), HTTP/2 streaming, HTTP chunked transfer, WebSockets, and
+        gRPC bidirectional streaming.
+
+        This can only be set when the gateway is created and cannot be changed
+        afterwards. When omitted, API Gateway selects the streaming mode.
+
+        The API config's backend deadline field governs how long a request
+        (unary or streaming) may run.
+
+        Enabling streaming on a gateway does not change how the deadline field
+        behaves on an SSE or chunked-transfer path. The deadline remains a
+        wall-clock bound on the complete response, so a stream is cut once the
+        deadline elapses regardless of how much data it is sending. The default
+        is 15 seconds and the maximum is 3,600 seconds.
+
+        On gRPC streaming and WebSockets, deadline bounds the gap between
+        messages instead: default 300 seconds; set deadline to change it, up to
+        3,600 seconds. On WebSockets, a deadline of less than 300 seconds is
+        ignored and a 300-second minimum applies. The maximum total request
+        duration is always 3,600 seconds, not configurable.
 
      --labels=[KEY=VALUE,...]
         List of label KEY=VALUE pairs to add.

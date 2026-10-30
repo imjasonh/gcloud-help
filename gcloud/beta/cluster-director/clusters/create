@@ -5,17 +5,7 @@ NAME
 SYNOPSIS
     gcloud beta cluster-director clusters create
         (CLUSTER : --location=LOCATION)
-        (--config=[computeResources=COMPUTERESOURCES],[description=DESCRIPTION],
-          [labels=LABELS],[name=NAME],[networkResources=NETWORKRESOURCES],
-          [orchestrator=ORCHESTRATOR],[storageResources=STORAGERESOURCES]
-          | [--slurm-login-node=[bootDisk=BOOTDISK],[count=COUNT],
-          [enableOsLogin=ENABLEOSLOGIN],[enablePublicIps=ENABLEPUBLICIPS],
-          [labels=LABELS],[machineType=MACHINETYPE],
-          [startupScript=STARTUPSCRIPT],
-          [storageConfigs=STORAGECONFIGS],[zone=ZONE]
-          (--create-network=[description=DESCRIPTION],[name=NAME]
-          | [--network=NETWORK --subnet=SUBNET
-          : --network-project=NETWORK_PROJECT]) : --buckets=[id=ID],[name=NAME]
+        (--buckets=[id=ID],[name=NAME]
           --create-buckets=[enableAutoclass=ENABLEAUTOCLASS],
           [enableHNS=ENABLEHNS],[id=ID],[name=NAME],[storageClass=STORAGECLASS]
           --create-filestores=[capacityGb=CAPACITYGB],[description=DESCRIPTION],
@@ -25,30 +15,86 @@ SYNOPSIS
           [filesystem=FILESYSTEM],[id=ID],
           [name=NAME],[perUnitStorageThroughput=PERUNITSTORAGETHROUGHPUT]
           --description=DESCRIPTION --filestores=[id=ID],[name=NAME]
-          --flex-start-instances=[id=ID],
-          [machineType=MACHINETYPE],[maxDuration=MAXDURATION],[zone=ZONE]
+          --flex-start-instances=[id=ID],[machineType=MACHINETYPE],
+          [maxDuration=MAXDURATION],[networkTags=NETWORKTAGS],[zone=ZONE]
           --labels=[LABELS,...] --lustres=[id=ID],[name=NAME]
-          --on-demand-instances=[id=ID],[machineType=MACHINETYPE],[zone=ZONE]
-          --reserved-instances=[id=ID],[reservation=RESERVATION]
+          --nfs=[id=ID],[mountOptions=MOUNTOPTIONS],
+          [remoteMount=REMOTEMOUNT],[serverIpAddress=SERVERIPADDRESS]
+          --on-demand-instances=[id=ID],
+          [machineType=MACHINETYPE],[networkTags=NETWORKTAGS],[zone=ZONE]
+          --reference-architecture=REFERENCE_ARCHITECTURE
+          --reserved-instances=[id=ID],
+          [networkTags=NETWORKTAGS],[reservation=RESERVATION]
+          --spot-instances=[id=ID],[machineType=MACHINETYPE],
+          [networkTags=NETWORKTAGS],
+          [terminationAction=TERMINATIONACTION],[zone=ZONE]
+          --create-network=[description=DESCRIPTION],[name=NAME]
+          | [--network=NETWORK --subnet=SUBNET
+          : --network-project=NETWORK_PROJECT]
           --slurm-default-partition=SLURM_DEFAULT_PARTITION
           --slurm-epilog-scripts=[SLURM_EPILOG_SCRIPTS,...]
+          --slurm-login-node=[bootDisk=BOOTDISK],[count=COUNT],
+          [enableOsLogin=ENABLEOSLOGIN],[enablePublicIps=ENABLEPUBLICIPS],
+          [labels=LABELS],[machineType=MACHINETYPE],[networkTags=NETWORKTAGS],
+          [startupScript=STARTUPSCRIPT],
+          [storageConfigs=STORAGECONFIGS],[zone=ZONE]
           --slurm-node-sets=[computeId=COMPUTEID],
           [computeInstance=COMPUTEINSTANCE],[id=ID],
           [maxDynamicNodeCount=MAXDYNAMICNODECOUNT],
           [staticNodeCount=STATICNODECOUNT],[storageConfigs=STORAGECONFIGS]
           --slurm-partitions=[id=ID],[nodeSetIds=NODESETIDS]
-          --slurm-prolog-scripts=[SLURM_PROLOG_SCRIPTS,...]
-          --spot-instances=[id=ID],[machineType=MACHINETYPE],
-          [terminationAction=TERMINATIONACTION],[zone=ZONE]]) [--async]
+          --slurm-prolog-scripts=[SLURM_PROLOG_SCRIPTS,...]) [--async]
         [GCLOUD_WIDE_FLAG ...]
 
 DESCRIPTION
     (BETA) gcloud beta cluster-director clusters create facilitates the
     creation of a cluster resource.
 
-    There are following ways to create a cluster:
+    Use one of the following options to create a cluster:
       ▪ [Preferred] Use granular flags to define cluster specs.
-      ▪ Use --config flag with cluster specs in JSON format.
+      ▪ Use --reference-architecture to apply pre-configured templates.
+
+REFERENCE ARCHITECTURES
+    Reference architectures allow you to quickly provision clusters with
+    pre-defined configurations for compute, storage, and orchestrator.
+
+    quickstart (applied when using --reference-architecture=quickstart):
+      ▪ Compute: 2x a3-megagpu-8g nodes (Flex Start, max duration 7 days).
+      ▪ Login Node: 1x n2-standard-16 node.
+      ▪ Storage: 36TB Lustre storage (scratch disk).
+
+    a3-ultra (applied when using --reference-architecture=a3-ultra):
+      ▪ Compute: 4x reserved nodes (requires specifying
+        --reserved-instances).
+      ▪ Login Node: 1x n2-standard-16 node.
+      ▪ Storage: 36TB Lustre storage (scratch disk) and 5.1TB Filestore
+        storage.
+
+    a4-high-flex-start (applied when using
+    --reference-architecture=a4-high-flex-start):
+      ▪ Compute: 4x a4-highgpu-8g nodes (Flex Start, max duration 7 days).
+      ▪ Login Node: 1x n2-standard-16 node.
+      ▪ Storage: 18TB Lustre storage (scratch disk) and 2TB Filestore
+        storage.
+
+    a4x-high (applied when using --reference-architecture=a4x-high):
+      ▪ Compute: 18x reserved nodes (requires specifying
+        --reserved-instances).
+      ▪ Login Node: 1x n2-standard-16 node.
+      ▪ Storage: 36TB Lustre storage (scratch disk).
+
+    g4-flex-start (applied when using --reference-architecture=g4-flex-start):
+      ▪ Compute: 4x g4-standard-384 nodes (Flex Start, max duration 7 days).
+      ▪ Login Node: 1x n2-standard-16 node.
+      ▪ Storage: 36TB Lustre storage (scratch disk) and 10.2TB Filestore
+        storage.
+
+    h4d-highmem-flex-start (applied when using
+    --reference-architecture=h4d-highmem-flex-start):
+      ▪ Compute: 4x h4d-highmem-192 nodes (Flex Start, max duration 7 days).
+      ▪ Login Node: 1x n2-standard-16 node.
+      ▪ Storage: 18TB Lustre storage (scratch disk) and 1TB Filestore
+        storage.
 
     Please refer to the examples below for more details.
 
@@ -57,38 +103,39 @@ EXAMPLES
     run the following example:
 
         $ gcloud beta cluster-director clusters create my-cluster \
-            --location us-central1 --description "My cluster description" \
-            --labels env=prod,client=gcloud-cli \
-            --create-network name=network0 \
-            --create-filestores \
-            name=locations/us-central1-a/instances/filestore0,tier=ZONAL,\
-        capacityGb={filestoreSize},fileshare={fileshare} \
-            --filestores locations/us-central1-a/instances/filestore1 \
-            --create-buckets name=bucket0 --buckets bucket1 \
-            --create-lustres \
-            name=locations/us-central1-a/instances/lustre0,\
-        capacityGb={lustreSize},filesystem={filesystem} \
-            --lustres locations/us-central1-a/instances/lustre1 \
-            --reserved-instances \
-            id=compute0,reservation=zones/us-central1-a/reservations/\
-        {reservation} \
-            --slurm-login-node \
-            machineType={machineType},zone=us-central1-a \
-            --slurm-node-sets id=nodeset0,computeId=compute0 \
-            --slurm-partitions id=partition0,nodesetIds=[nodeset0] \
-            --slurm-default-partition partition0 --format json
+            --location=us-central1 --description="My cluster description" \
+            --labels=env=prod,client=gcloud-cli \
+            --create-network=name=network0 \
+            --create-filestores=name=locations/us-central1-a/instances/\
+        filestore0,tier=ZONAL,capacityGb={filestoreSize},\
+        fileshare={fileshare} \
+            --filestores=locations/us-central1-a/instances/filestore1 \
+            --create-buckets=name=bucket0 --buckets=bucket1 \
+            --create-lustres=name=locations/us-central1-a/instances/\
+        lustre0,capacityGb={lustreSize},filesystem={filesystem} \
+            --lustres=locations/us-central1-a/instances/lustre1 \
+            --reserved-instances=id=compute0,reservation=zones/\
+        us-central1-a/reservations/{reservation} \
+            --slurm-login-node=machineType={machineType},\
+        zone=us-central1-a \
+            --slurm-node-sets=id=nodeset0,computeId=compute0 \
+            --slurm-partitions=id=partition0,nodesetIds=[nodeset0] \
+            --slurm-default-partition=partition0 --format=json
 
-    To create a cluster my-cluster in location us-central1 with config in JSON
-    string format run the following example:
+    To create a cluster my-cluster in location us-central1 using the quickstart
+    setup with default cluster parameters, run the following example:
 
         $ gcloud beta cluster-director clusters create my-cluster \
-            --location=us-central1 --config='{"key": "value"}'
+            --location=us-central1 --reference-architecture=quickstart \
+            --create-network=name=network0
 
-    Or create a JSON file my-cluster-config.json with the cluster specs and run
-    the following file example:
+    To create a cluster my-cluster in location us-central1 using a pre-defined
+    reference architecture choice (such as g4-flex-start), run the following
+    example:
 
         $ gcloud beta cluster-director clusters create my-cluster \
-            --location=us-central1 --config=my-cluster-config.json
+            --location=us-central1 --reference-architecture=g4-flex-start \
+            --create-network=name=network0
 
 POSITIONAL ARGUMENTS
      Cluster resource - Name of the cluster resource. Formats: cluster |
@@ -115,7 +162,7 @@ POSITIONAL ARGUMENTS
           arguments in this group are specified.
 
        --location=LOCATION
-          The location id of the cluster resource.
+          Location ID of the cluster resource.
 
           To set the location attribute:
           ▸ provide the argument cluster on the command line with a fully
@@ -123,1036 +170,523 @@ POSITIONAL ARGUMENTS
           ▸ provide the argument --location on the command line.
 
 REQUIRED FLAGS
-     Cluster configuration for provisioning.
+     Flag Configurations to define cluster spec.
 
-     Exactly one of these must be specified:
+     At least one of these must be specified:
 
-       --config=[computeResources=COMPUTERESOURCES],[description=DESCRIPTION],[labels=LABELS],[name=NAME],[networkResources=NETWORKRESOURCES],[orchestrator=ORCHESTRATOR],[storageResources=STORAGERESOURCES]
-          Configuration of the cluster specs in the form of a JSON object. Sets
-          config value.
+       --buckets=[id=ID],[name=NAME]
+          Reference of existing Google Cloud Storage bucket.
 
-           computeResources
-              Sets computeResources value.
+          id: ID of the bucket resource, used to refer to this resource in
+          storage-configs. name: Name of the existing Cloud Storage bucket to
+          import from your project in the format of bucket-name.
 
-               KEY
-                  Sets KEY value.
+          For example --buckets id=my-bucket,name=bucket-1.
 
-               VALUE
-                  Sets VALUE value.
-
-                   config
-                      Sets config value.
-
-                       newDwsFlexInstances
-                          Sets newDwsFlexInstances value.
-
-                           machineType
-                              Sets machineType value.
-
-                           maxDuration
-                              Sets maxDuration value.
-
-                           zone
-                              Sets zone value.
-
-                       newFlexStartInstances
-                          Sets newFlexStartInstances value.
-
-                           machineType
-                              Sets machineType value.
-
-                           maxDuration
-                              Sets maxDuration value.
-
-                           zone
-                              Sets zone value.
-
-                       newOnDemandInstances
-                          Sets newOnDemandInstances value.
-
-                           machineType
-                              Sets machineType value.
-
-                           zone
-                              Sets zone value.
-
-                       newReservedInstances
-                          Sets newReservedInstances value.
-
-                           reservation
-                              Sets reservation value.
-
-                       newSpotInstances
-                          Sets newSpotInstances value.
-
-                           machineType
-                              Sets machineType value.
-
-                           terminationAction
-                              Sets terminationAction value.
-
-                           zone
-                              Sets zone value.
-
-           description
-              Sets description value.
-
-           labels
-              Sets labels value.
-
-               KEY
-                  Sets KEY value.
-
-               VALUE
-                  Sets VALUE value.
-
-           name
-              Sets name value.
-
-           networkResources
-              Sets networkResources value.
-
-               KEY
-                  Sets KEY value.
-
-               VALUE
-                  Sets VALUE value.
-
-                   config
-                      Sets config value.
-
-                       existingComputeNetwork
-                          Sets existingComputeNetwork value.
-
-                           network
-                              Sets network value.
-
-                           subnetwork
-                              Sets subnetwork value.
-
-                       existingNetwork
-                          Sets existingNetwork value.
-
-                           network
-                              Sets network value.
-
-                           subnetwork
-                              Sets subnetwork value.
-
-                       newComputeNetwork
-                          Sets newComputeNetwork value.
-
-                           description
-                              Sets description value.
-
-                           network
-                              Sets network value.
-
-                       newNetwork
-                          Sets newNetwork value.
-
-                           description
-                              Sets description value.
-
-                           network
-                              Sets network value.
-
-           orchestrator
-              Sets orchestrator value.
-
-               slurm
-                  Sets slurm value.
-
-                   defaultPartition
-                      Sets defaultPartition value.
-
-                   epilogBashScripts
-                      Sets epilogBashScripts value.
-
-                   loginNodes
-                      Sets loginNodes value.
-
-                       bootDisk
-                          Sets bootDisk value.
-
-                           sizeGb
-                              Required, sets sizeGb value.
-
-                           type
-                              Required, sets type value.
-
-                       count
-                          Sets count value.
-
-                       enableOsLogin
-                          Sets enableOsLogin value.
-
-                       enablePublicIps
-                          Sets enablePublicIps value.
-
-                       labels
-                          Sets labels value.
-
-                           KEY
-                              Sets KEY value.
-
-                           VALUE
-                              Sets VALUE value.
-
-                       machineType
-                          Required, sets machineType value.
-
-                       startupScript
-                          Sets startupScript value.
-
-                       storageConfigs
-                          Sets storageConfigs value.
-
-                           id
-                              Required, sets id value.
-
-                           localMount
-                              Required, sets localMount value.
-
-                       zone
-                          Required, sets zone value.
-
-                   nodeSets
-                      Sets nodeSets value.
-
-                       computeId
-                          Sets computeId value.
-
-                       computeInstance
-                          Sets computeInstance value.
-
-                           bootDisk
-                              Sets bootDisk value.
-
-                               sizeGb
-                                  Required, sets sizeGb value.
-
-                               type
-                                  Required, sets type value.
-
-                           labels
-                              Sets labels value.
-
-                               KEY
-                                  Sets KEY value.
-
-                               VALUE
-                                  Sets VALUE value.
-
-                           startupScript
-                              Sets startupScript value.
-
-                       id
-                          Required, sets id value.
-
-                       maxDynamicNodeCount
-                          Sets maxDynamicNodeCount value.
-
-                       staticNodeCount
-                          Sets staticNodeCount value.
-
-                       storageConfigs
-                          Sets storageConfigs value.
-
-                           id
-                              Required, sets id value.
-
-                           localMount
-                              Required, sets localMount value.
-
-                   partitions
-                      Sets partitions value.
-
-                       id
-                          Required, sets id value.
-
-                       nodeSetIds
-                          Required, sets nodeSetIds value.
-
-                   prologBashScripts
-                      Sets prologBashScripts value.
-
-           storageResources
-              Sets storageResources value.
-
-               KEY
-                  Sets KEY value.
-
-               VALUE
-                  Sets VALUE value.
-
-                   config
-                      Sets config value.
-
-                       existingBucket
-                          Sets existingBucket value.
-
-                           bucket
-                              Sets bucket value.
-
-                       existingFilestore
-                          Sets existingFilestore value.
-
-                           filestore
-                              Sets filestore value.
-
-                       existingLustre
-                          Sets existingLustre value.
-
-                           lustre
-                              Sets lustre value.
-
-                       newBucket
-                          Sets newBucket value.
-
-                           autoclass
-                              Sets autoclass value.
-
-                               enabled
-                                  Sets enabled value.
-
-                           bucket
-                              Sets bucket value.
-
-                           hierarchicalNamespace
-                              Sets hierarchicalNamespace value.
-
-                               enabled
-                                  Sets enabled value.
-
-                           storageClass
-                              Sets storageClass value.
-
-                       newFilestore
-                          Sets newFilestore value.
-
-                           description
-                              Sets description value.
-
-                           fileShares
-                              Sets fileShares value.
-
-                               capacityGb
-                                  Sets capacityGb value.
-
-                               fileShare
-                                  Sets fileShare value.
-
-                           filestore
-                              Sets filestore value.
-
-                           id
-                              Sets id value.
-
-                           protocol
-                              Sets protocol value.
-
-                           tier
-                              Sets tier value.
-
-                       newLustre
-                          Sets newLustre value.
-
-                           capacityGb
-                              Sets capacityGb value.
-
-                           description
-                              Sets description value.
-
-                           filesystem
-                              Sets filesystem value.
-
-                           id
-                              Sets id value.
-
-                           lustre
-                              Sets lustre value.
-
-                           perUnitStorageThroughput
-                              Sets perUnitStorageThroughput value.
+          Sets buckets value.
 
           Shorthand Example:
 
-              --config=computeResources={string={config={newDwsFlexInstances={machineType=string,maxDuration=string,zone=string},newFlexStartInstances={machineType=string,maxDuration=string,zone=string},newOnDemandInstances={machineType=string,zone=string},newReservedInstances={reservation=string},newSpotInstances={machineType=string,terminationAction=string,zone=string}}}},description=string,labels={string=string},name=string,networkResources={string={config={existingComputeNetwork={network=string,subnetwork=string},existingNetwork={network=string,subnetwork=string},newComputeNetwork={description=string,network=string},newNetwork={description=string,network=string}}}},orchestrator={slurm={defaultPartition=string,epilogBashScripts,loginNodes={bootDisk={sizeGb=int,type=string},count=int,enableOsLogin=boolean,enablePublicIps=boolean,labels={string=string},machineType=string,startupScript=string,storageConfigs=[{id=string,localMount=string}],zone=string},nodeSets=[{computeId=string,computeInstance={bootDisk={sizeGb=int,type=string},labels={string=string},startupScript=string},id=string,maxDynamicNodeCount=int,staticNodeCount=int,storageConfigs=[{id=string,localMount=string}]}],partitions=[{id=string,nodeSetIds=[string]}],prologBashScripts}},storageResources={string={config={existingBucket={bucket=string},existingFilestore={filestore=string},existingLustre={lustre=string},newBucket={autoclass={enabled=boolean},bucket=string,hierarchicalNamespace={enabled=boolean},storageClass=string},newFilestore={description=string,fileShares=[{capacityGb=int,fileShare=string}],filestore=string,id=string,protocol=string,tier=string},newLustre={capacityGb=int,description=string,filesystem=string,id=string,lustre=string,perUnitStorageThroughput=int}}}}
+              --buckets=id=string,name=string --buckets=id=string,name=string
 
           JSON Example:
 
-              --config='{"computeResources": {"string": {"config": {"newDwsFlexInstances": {"machineType": "string", "maxDuration": "string", "zone": "string"}, "newFlexStartInstances": {"machineType": "string", "maxDuration": "string", "zone": "string"}, "newOnDemandInstances": {"machineType": "string", "zone": "string"}, "newReservedInstances": {"reservation": "string"}, "newSpotInstances": {"machineType": "string", "terminationAction": "string", "zone": "string"}}}}, "description": "string", "labels": {"string": "string"}, "name": "string", "networkResources": {"string": {"config": {"existingComputeNetwork": {"network": "string", "subnetwork": "string"}, "existingNetwork": {"network": "string", "subnetwork": "string"}, "newComputeNetwork": {"description": "string", "network": "string"}, "newNetwork": {"description": "string", "network": "string"}}}}, "orchestrator": {"slurm": {"defaultPartition": "string", "epilogBashScripts", "loginNodes": {"bootDisk": {"sizeGb": int, "type": "string"}, "count": int, "enableOsLogin": boolean, "enablePublicIps": boolean, "labels": {"string": "string"}, "machineType": "string", "startupScript": "string", "storageConfigs": [{"id": "string", "localMount": "string"}], "zone": "string"}, "nodeSets": [{"computeId": "string", "computeInstance": {"bootDisk": {"sizeGb": int, "type": "string"}, "labels": {"string": "string"}, "startupScript": "string"}, "id": "string", "maxDynamicNodeCount": int, "staticNodeCount": int, "storageConfigs": [{"id": "string", "localMount": "string"}]}], "partitions": [{"id": "string", "nodeSetIds": ["string"]}], "prologBashScripts"}}, "storageResources": {"string": {"config": {"existingBucket": {"bucket": "string"}, "existingFilestore": {"filestore": "string"}, "existingLustre": {"lustre": "string"}, "newBucket": {"autoclass": {"enabled": boolean}, "bucket": "string", "hierarchicalNamespace": {"enabled": boolean}, "storageClass": "string"}, "newFilestore": {"description": "string", "fileShares": [{"capacityGb": int, "fileShare": "string"}], "filestore": "string", "id": "string", "protocol": "string", "tier": "string"}, "newLustre": {"capacityGb": int, "description": "string", "filesystem": "string", "id": "string", "lustre": "string", "perUnitStorageThroughput": int}}}}}'
+              --buckets='[{"id": "string", "name": "string"}]'
 
           File Example:
 
-              --config=path_to_file.(yaml|json)
+              --buckets=path_to_file.(yaml|json)
 
-       Or at least one of these can be specified:
+       --create-buckets=[enableAutoclass=ENABLEAUTOCLASS],[enableHNS=ENABLEHNS],[id=ID],[name=NAME],[storageClass=STORAGECLASS]
+          Parameters to create a Google Cloud Storage bucket.
 
-         Flag Configurations to define cluster spec.
+          Required fields:
+          ▸ id
+          ▸ name
 
-         --slurm-login-node=[bootDisk=BOOTDISK],[count=COUNT],[enableOsLogin=ENABLEOSLOGIN],[enablePublicIps=ENABLEPUBLICIPS],[labels=LABELS],[machineType=MACHINETYPE],[startupScript=STARTUPSCRIPT],[storageConfigs=STORAGECONFIGS],[zone=ZONE]
-            Parameters to define slurm cluster login node.
+          For example --create-buckets
+          id=my-bucket,name=bucket-1,storageClass=STANDARD,enableHNS=true
 
-            For e.g. --slurm-login-node
-            machineType=n1-standard-1,zone=us-central1-a,count=1,enableOSLogin=true,enablePublicIPs=true,startupScript="echo
-            hello",labels="k1=v1",bootDisk=type=pd-standard,sizeGb=100
+          Supported storageClass values:
+          ▸ STANDARD
+          ▸ NEARLINE
+          ▸ COLDLINE
+          ▸ ARCHIVE
 
-            If bootDisk is specified, sizeGb must be greater than 50.
+          Defaults:
+          ▸ storageClass: STANDARD
 
-            Defaults:
-            ▫ count: 1
-            ▫ enableOSLogin: true
-            ▫ enablePublicIPs: true
-            ▫ bootDisk.sizeGb: 100
+          Note:
+          ▸ Either storageClass or enableAutoclass can be set.
+          ▸ HNS: Hierarchical namespace. Hierarchical namespace buckets
+            cannot use Autoclass.
 
-            Note:
-            ▫ startupScript:
-              ◇ Either str or file_path
-              ◇ For file_path, only bash file format (.sh or .bash) is
-                supported.
-              ◇ For file_path, only absolute path is supported.
+          Sets create_buckets value.
 
-              Required, sets slurm_login_node value.
+          Shorthand Example:
 
-             bootDisk
-                Sets bootDisk value.
+              --create-buckets=enableAutoclass=boolean,enableHNS=boolean,id=string,name=string,storageClass=string --create-buckets=enableAutoclass=boolean,enableHNS=boolean,id=string,name=string,storageClass=string
 
-                 sizeGb
-                    Required, sets sizeGb value.
+          JSON Example:
 
-                 type
-                    Required, sets type value.
+              --create-buckets='[{"enableAutoclass": boolean, "enableHNS": boolean, "id": "string", "name": "string", "storageClass": "string"}]'
 
-             count
-                Sets count value.
+          File Example:
 
-             enableOsLogin
-                Sets enableOsLogin value.
+              --create-buckets=path_to_file.(yaml|json)
 
-             enablePublicIps
-                Sets enablePublicIps value.
+       --create-filestores=[capacityGb=CAPACITYGB],[description=DESCRIPTION],[fileshare=FILESHARE],[id=ID],[name=NAME],[protocol=PROTOCOL],[tier=TIER]
+          Parameters to create a filestore instance.
 
-             labels
-                Sets labels value.
+          Required fields:
+          ▸ id
+          ▸ name
+          ▸ tier
+          ▸ capacityGb
+          ▸ fileshare
 
-                 KEY
-                    Sets KEY value.
+          For example --create-filestores
+          id=my-fs,name=locations/us-central1/instances/filestore-1,tier=REGIONAL,capacityGb=1024,fileshare=share1
 
-                 VALUE
-                    Sets VALUE value.
+          id: Alphanumeric identifier of the filestore resource. Can be used to
+          refer to this resource in storage-configs. name: Name of the
+          filestore instance to create in your project in the format of
+          locations/us-central1/instances/filestore-1.
 
-             machineType
-                Required, sets machineType value.
+          capacityGb: Size of the filestore in GiB. Must be between 1024 and
+          102400, and must meet scalability requirements described at
+          https://cloud.google.com/filestore/docs/service-tiers.
 
-             startupScript
-                Sets startupScript value.
+          fileshare: The directory on a Filestore instance where all shared
+          files are stored. Must match the regex [a-z]([-a-z0-9]*[a-z0-9])?, be
+          1-63 characters in length, and comply with RFC1035.
 
-             storageConfigs
-                Sets storageConfigs value.
+          Supported protocol values:
+          ▸ NFSV3
+          ▸ NFSV41
+          ▸ If not specified, defaults to NFSV3
 
-                 id
-                    Required, sets id value.
+          Defaults:
+          ▸ protocol: NFSV3.
 
-                 localMount
-                    Required, sets localMount value.
+          Sets create_filestores value.
 
-             zone
-                Required, sets zone value.
+          Shorthand Example:
+
+              --create-filestores=capacityGb=int,description=string,fileshare=string,id=string,name=string,protocol=string,tier=string --create-filestores=capacityGb=int,description=string,fileshare=string,id=string,name=string,protocol=string,tier=string
+
+          JSON Example:
+
+              --create-filestores='[{"capacityGb": int, "description": "string", "fileshare": "string", "id": "string", "name": "string", "protocol": "string", "tier": "string"}]'
+
+          File Example:
+
+              --create-filestores=path_to_file.(yaml|json)
+
+       --create-lustres=[capacityGb=CAPACITYGB],[description=DESCRIPTION],[filesystem=FILESYSTEM],[id=ID],[name=NAME],[perUnitStorageThroughput=PERUNITSTORAGETHROUGHPUT]
+          Parameters to create a Lustre instance.
+
+          Required fields:
+          ▸ id
+          ▸ name
+          ▸ capacityGb
+          ▸ filesystem.
+
+          id: ID of the lustre resource, used to refer to this resource in
+          storage-configs.
+
+          name: Name of the Managed Lustre instance to create in your project
+          in the format of locations/us-central1/instances/lustre-1.
+
+          For example --create-lustres
+          id=my-lustre,name=locations/us-central1/instances/lustre-1,capacityGb=1024,filesystem=fs-1,perUnitStorageThroughput=1000
+
+          Values for perUnitStorageThroughput: 125, 250, 500, 1000.
+
+          Sets create_lustres value.
+
+          Shorthand Example:
+
+              --create-lustres=capacityGb=int,description=string,filesystem=string,id=string,name=string,perUnitStorageThroughput=int --create-lustres=capacityGb=int,description=string,filesystem=string,id=string,name=string,perUnitStorageThroughput=int
+
+          JSON Example:
+
+              --create-lustres='[{"capacityGb": int, "description": "string", "filesystem": "string", "id": "string", "name": "string", "perUnitStorageThroughput": int}]'
+
+          File Example:
+
+              --create-lustres=path_to_file.(yaml|json)
+
+       --description=DESCRIPTION
+          Description of the cluster.
+
+          For example --description "My cluster"
+
+       --filestores=[id=ID],[name=NAME]
+          Reference of existing filestore instance.
+
+          id: ID of the filestore resource, used to refer to this resource in
+          storage-configs. name: Name of the existing filestore instance to
+          import from your project in the format of
+          locations/us-central1/instances/filestore-1.
+
+          For example --filestores
+          id=my-fs,name=locations/us-central1/instances/filestore-1.
+
+          Sets filestores value.
+
+          Shorthand Example:
+
+              --filestores=id=string,name=string --filestores=id=string,name=string
+
+          JSON Example:
+
+              --filestores='[{"id": "string", "name": "string"}]'
+
+          File Example:
+
+              --filestores=path_to_file.(yaml|json)
+
+       --flex-start-instances=[id=ID],[machineType=MACHINETYPE],[maxDuration=MAXDURATION],[networkTags=NETWORKTAGS],[zone=ZONE]
+          Parameters to define cluster Flex Start instances.
+
+          For example --flex-start-instances
+          id=c1,zone=us-central1-a,machineType=n1-standard-1,maxDuration=10000s.
+
+          Sets flex_start_instances value.
+
+          Shorthand Example:
+
+              --flex-start-instances=id=string,machineType=string,maxDuration=string,networkTags=[string],zone=string --flex-start-instances=id=string,machineType=string,maxDuration=string,networkTags=[string],zone=string
+
+          JSON Example:
+
+              --flex-start-instances='[{"id": "string", "machineType": "string", "maxDuration": "string", "networkTags": ["string"], "zone": "string"}]'
+
+          File Example:
+
+              --flex-start-instances=path_to_file.(yaml|json)
+
+       --labels=[LABELS,...]
+          Cluster labels as key value pairs.
+
+          For example --labels key1=value1,key2=value2.
+
+          Sets labels value.
+
+          Shorthand Example:
+
+              --labels={string=string}
+
+          JSON Example:
+
+              --labels='{"string": "string"}'
+
+          File Example:
+
+              --labels=path_to_file.(yaml|json)
+
+       --lustres=[id=ID],[name=NAME]
+          Reference of existing Lustre instance.
+
+          id: ID of the lustre resource, used to refer to this resource in
+          storage-configs. name: Name of the existing Managed Lustre instance
+          to import from your project in the format of
+          locations/us-central1/instances/lustre-1.
+
+          For example --lustres
+          id=my-lustre,name=locations/us-central1/instances/lustre-1.
+
+          Sets lustres value.
+
+          Shorthand Example:
+
+              --lustres=id=string,name=string --lustres=id=string,name=string
+
+          JSON Example:
+
+              --lustres='[{"id": "string", "name": "string"}]'
+
+          File Example:
+
+              --lustres=path_to_file.(yaml|json)
+
+       --nfs=[id=ID],[mountOptions=MOUNTOPTIONS],[remoteMount=REMOTEMOUNT],[serverIpAddress=SERVERIPADDRESS]
+          Reference of existing NFS storage to import into your cluster.
+
+          id: ID of the storage resource, used to refer to this resource in
+          storage-configs. serverIpAddress: IP address of the NFS server.
+          remoteMount: Remote mount path on the NFS server. mountOptions:
+          Optional mount options for mounting the NFS share (e.g., ro,nosuid).
+
+          For example --nfs
+          id=my-nfs,serverIpAddress=10.0.0.1,remoteMount=/share,mountOptions=ro.
+
+          Sets nfs value.
+
+          Shorthand Example:
+
+              --nfs=id=string,mountOptions=string,remoteMount=string,serverIpAddress=string --nfs=id=string,mountOptions=string,remoteMount=string,serverIpAddress=string
+
+          JSON Example:
+
+              --nfs='[{"id": "string", "mountOptions": "string", "remoteMount": "string", "serverIpAddress": "string"}]'
+
+          File Example:
+
+              --nfs=path_to_file.(yaml|json)
+
+       --on-demand-instances=[id=ID],[machineType=MACHINETYPE],[networkTags=NETWORKTAGS],[zone=ZONE]
+          Parameters to define cluster on demand instances.
+
+          For example --on-demand-instances
+          id=c1,zone=us-central1-a,machineType=n1-standard-1.
+
+          Sets on_demand_instances value.
+
+          Shorthand Example:
+
+              --on-demand-instances=id=string,machineType=string,networkTags=[string],zone=string --on-demand-instances=id=string,machineType=string,networkTags=[string],zone=string
+
+          JSON Example:
+
+              --on-demand-instances='[{"id": "string", "machineType": "string", "networkTags": ["string"], "zone": "string"}]'
+
+          File Example:
+
+              --on-demand-instances=path_to_file.(yaml|json)
+
+       --reference-architecture=REFERENCE_ARCHITECTURE
+          Reference a pre-defined architecture. Available options:
+          ▸ a3-ultra: 4x reserved nodes (requires --reserved-instances), 1x
+            login node (n2-standard-16), 36TB Lustre storage, and 5.1TB
+            Filestore storage.
+          ▸ a4-high-flex-start: 4x a4-highgpu-8g compute nodes (Flex Start),
+            1x login node (n2-standard-16), 18TB Lustre storage, and 2TB
+            Filestore storage.
+          ▸ a4x-high: 18x reserved nodes (requires --reserved-instances), 1x
+            login node (n2-standard-16), and 36TB Lustre storage.
+          ▸ g4-flex-start: 4x g4-standard-384 compute nodes (Flex Start), 1x
+            login node (n2-standard-16), 36TB Lustre storage, and 10.2TB
+            Filestore storage.
+          ▸ h4d-highmem-flex-start: 4x h4d-highmem-192 compute nodes (Flex
+            Start), 1x login node (n2-standard-16), 18TB Lustre storage, and
+            1TB Filestore storage.
+          ▸ quickstart: 2x a3-megagpu-8g compute nodes (Flex Start, max
+            duration 7 days), 1x login node (n2-standard-16), and 36TB Lustre
+            storage. REFERENCE_ARCHITECTURE must be one of: a3-ultra,
+            a4-high-flex-start, a4x-high, g4-flex-start,
+            h4d-highmem-flex-start, quickstart.
+
+       --reserved-instances=[id=ID],[networkTags=NETWORKTAGS],[reservation=RESERVATION]
+          Parameters to define cluster reserved instances.
+
+          For example --reserved-instances
+          id=c1,reservation=zones/us-central1-a/reservations/reservation-1.
+
+          Sets reserved_instances value.
+
+          Shorthand Example:
+
+              --reserved-instances=id=string,networkTags=[string],reservation=string --reserved-instances=id=string,networkTags=[string],reservation=string
+
+          JSON Example:
+
+              --reserved-instances='[{"id": "string", "networkTags": ["string"], "reservation": "string"}]'
+
+          File Example:
+
+              --reserved-instances=path_to_file.(yaml|json)
+
+       --spot-instances=[id=ID],[machineType=MACHINETYPE],[networkTags=NETWORKTAGS],[terminationAction=TERMINATIONACTION],[zone=ZONE]
+          Parameters to define cluster spot instances.
+
+          For example --spot-instances
+          id=c1,zone=us-central1-a,machineType=n1-standard-1.
+
+          Sets spot_instances value.
+
+          Shorthand Example:
+
+              --spot-instances=id=string,machineType=string,networkTags=[string],terminationAction=string,zone=string --spot-instances=id=string,machineType=string,networkTags=[string],terminationAction=string,zone=string
+
+          JSON Example:
+
+              --spot-instances='[{"id": "string", "machineType": "string", "networkTags": ["string"], "terminationAction": "string", "zone": "string"}]'
+
+          File Example:
+
+              --spot-instances=path_to_file.(yaml|json)
+
+       Network configuration for the cluster.
+
+       At most one of these can be specified:
+
+         --create-network=[description=DESCRIPTION],[name=NAME]
+            Parameters to create a VPC (Virtual Private Cloud) network.
+
+            Required fields:
+            ▫ name Name: Must match the regex [a-z]([-a-z0-9]*[a-z0-9])?, be
+              1-63 characters in length, and comply with RFC1035.
+
+            Description: A description of the network. Maximum of 2048
+            characters.
+
+            For example --create-network name=network-1,description="My
+            network".
+
+            Sets create_network value.
 
             Shorthand Example:
 
-                --slurm-login-node=bootDisk={sizeGb=int,type=string},count=int,enableOsLogin=boolean,enablePublicIps=boolean,labels={string=string},machineType=string,startupScript=string,storageConfigs=[{id=string,localMount=string}],zone=string
+                --create-network=description=string,name=string
 
             JSON Example:
 
-                --slurm-login-node='{"bootDisk": {"sizeGb": int, "type": "string"}, "count": int, "enableOsLogin": boolean, "enablePublicIps": boolean, "labels": {"string": "string"}, "machineType": "string", "startupScript": "string", "storageConfigs": [{"id": "string", "localMount": "string"}], "zone": "string"}'
+                --create-network='{"description": "string", "name": "string"}'
 
             File Example:
 
-                --slurm-login-node=path_to_file.(yaml|json)
+                --create-network=path_to_file.(yaml|json)
 
-            This flag argument must be specified if any of the other arguments
-            in this group are specified.
+         Or at least one of these can be specified:
 
-         --buckets=[id=ID],[name=NAME]
-            Reference of existing Google Cloud Storage bucket.
+           Use an existing network source for the cluster.
 
-            id: ID of the bucket resource, used to refer to this resource in
-            storage-configs. name: Name of the existing Cloud Storage bucket to
-            import from your project in the format of bucket-name.
+           --network=NETWORK
+              Reference of existing network name. If the network is in a
+              different project (Shared VPC), specify the project ID using
+              --network-project.
 
-            For e.g. --buckets id=my-bucket,name=bucket-1.
+              For example --network network-1
 
-            Sets buckets value.
+              This flag argument must be specified if any of the other
+              arguments in this group are specified.
 
-             id
-                Required, sets id value.
+           --subnet=SUBNET
+              Reference of existing subnetwork name. If the subnetwork is in a
+              different project (Shared VPC), specify the project ID using
+              --network-project.
 
-             name
-                Required, sets name value.
+              For example --subnet regions/us-central1/subnetworks/subnet-1
 
-            Shorthand Example:
+              This flag argument must be specified if any of the other
+              arguments in this group are specified.
 
-                --buckets=id=string,name=string --buckets=id=string,name=string
+           --network-project=NETWORK_PROJECT
+              Project ID of the project containing the network and subnetwork
+              resources, if different from the cluster project (e.g. for Shared
+              VPC).
 
-            JSON Example:
+       Orchestrator configuration for the cluster.
 
-                --buckets='[{"id": "string", "name": "string"}]'
+       Slurm orchestrator configuration for the cluster.
 
-            File Example:
+       --slurm-default-partition=SLURM_DEFAULT_PARTITION
+          Parameters to define slurm cluster default partition.
 
-                --buckets=path_to_file.(yaml|json)
+          For example --slurm-default-partition p1
 
-         --create-buckets=[enableAutoclass=ENABLEAUTOCLASS],[enableHNS=ENABLEHNS],[id=ID],[name=NAME],[storageClass=STORAGECLASS]
-            Parameters to create a Google Cloud Storage bucket.
+       --slurm-epilog-scripts=[SLURM_EPILOG_SCRIPTS,...]
+          Slurm epilog bash scripts.
 
-            For e.g. --create-buckets
-            name=bucket-1,storageClass=STANDARD,enableHNS=true
+          For example --slurm-epilog-scripts script1.sh,script2.sh
 
-            Supported storageClass values:
-            ▫ STANDARD
-            ▫ NEARLINE
-            ▫ COLDLINE
-            ▫ ARCHIVE
+       --slurm-login-node=[bootDisk=BOOTDISK],[count=COUNT],[enableOsLogin=ENABLEOSLOGIN],[enablePublicIps=ENABLEPUBLICIPS],[labels=LABELS],[machineType=MACHINETYPE],[networkTags=NETWORKTAGS],[startupScript=STARTUPSCRIPT],[storageConfigs=STORAGECONFIGS],[zone=ZONE]
+          Parameters to define slurm cluster login node.
 
-            Defaults:
-            ▫ storageClass: STANDARD
+          Required:
+          ▸ machineType
+          ▸ zone
 
-            Note:
-            ▫ Either storageClass or enableAutoclass can be set.
-            ▫ HNS: Hierarchical namespace.
+          For example --slurm-login-node
+          machineType=n1-standard-1,zone=us-central1-a,count=1
 
-            Sets create_buckets value.
+          Defaults:
+          ▸ count: 1
+          ▸ enableOsLogin: true
+          ▸ enablePublicIPs: true
+          ▸ bootDisk.sizeGb: 100
 
-             enableAutoclass
-                Sets enableAutoclass value.
+          Note:
+          ▸ startupScript:
+            ▫ Either str or file_path
+            ▫ For file_path, only bash file format (.sh or .bash) is
+              supported.
+            ▫ For file_path, only absolute path is supported.
+          ▸ bootDisk:
+            ▫ Must be 50 GB or greater.
 
-             enableHNS
-                Sets enableHNS value.
+            Sets slurm_login_node value.
 
-             id
-                Required, sets id value.
+          Shorthand Example:
 
-             name
-                Required, sets name value.
+              --slurm-login-node=bootDisk={sizeGb=int,type=string},count=int,enableOsLogin=boolean,enablePublicIps=boolean,labels={string=string},machineType=string,networkTags=[string],startupScript=string,storageConfigs=[{id=string,localMount=string}],zone=string
 
-             storageClass
-                Sets storageClass value.
+          JSON Example:
 
-            Shorthand Example:
+              --slurm-login-node='{"bootDisk": {"sizeGb": int, "type": "string"}, "count": int, "enableOsLogin": boolean, "enablePublicIps": boolean, "labels": {"string": "string"}, "machineType": "string", "networkTags": ["string"], "startupScript": "string", "storageConfigs": [{"id": "string", "localMount": "string"}], "zone": "string"}'
 
-                --create-buckets=enableAutoclass=boolean,enableHNS=boolean,id=string,name=string,storageClass=string --create-buckets=enableAutoclass=boolean,enableHNS=boolean,id=string,name=string,storageClass=string
+          File Example:
 
-            JSON Example:
+              --slurm-login-node=path_to_file.(yaml|json)
 
-                --create-buckets='[{"enableAutoclass": boolean, "enableHNS": boolean, "id": "string", "name": "string", "storageClass": "string"}]'
+       --slurm-node-sets=[computeId=COMPUTEID],[computeInstance=COMPUTEINSTANCE],[id=ID],[maxDynamicNodeCount=MAXDYNAMICNODECOUNT],[staticNodeCount=STATICNODECOUNT],[storageConfigs=STORAGECONFIGS]
+          Parameters to define slurm cluster nodeset config.
 
-            File Example:
+          Required fields:
+          ▸ id
 
-                --create-buckets=path_to_file.(yaml|json)
+          For example --slurm-node-sets
+          id=ns1,computeId=c1,staticNodeCount=1,maxDynamicNodeCount=2,computeInstance=[startupScript="echo
+          hello",labels="k1=v1"]
 
-         --create-filestores=[capacityGb=CAPACITYGB],[description=DESCRIPTION],[fileshare=FILESHARE],[id=ID],[name=NAME],[protocol=PROTOCOL],[tier=TIER]
-            Parameters to create a filestore instance.
+          Defaults:
 
-            For e.g. --create-filestores
-            id=my-fs,name=locations/us-central1/instances/filestore-1,tier=REGIONAL,capacityGb=1024,fileshare=share1
+          Note:
+          ▸ startupScript:
+            ▫ Either str or file_path
+            ▫ For file_path, only bash file format (.sh or .bash) is
+              supported.
+            ▫ For file_path, only absolute path is supported.
 
-            id: ID of the filestore resource, used to refer to this resource in
-            storage-configs. name: Name of the filestore instance to create in
-            your project in the format of
-            locations/us-central1/instances/filestore-1.
+            Sets slurm_node_sets value.
 
-            capacityGb: Size of the filestore in GB. Must be between 1024 and
-            102400, and must meet scalability requirements described at
-            https://cloud.google.com/filestore/docs/service-tiers.
+          Shorthand Example:
 
-            fileshare: The directory on a Filestore instance where all shared
-            files are stored. Must match the regex [a-z]([-a-z0-9]*[a-z0-9])?,
-            be 1-63 characters in length, and comply with RFC1035. Supported
-            tier values:
-            ▫ ZONAL
-            ▫ REGIONAL
+              --slurm-node-sets=computeId=string,computeInstance={bootDisk={sizeGb=int,type=string},labels={string=string},startupScript=string},id=string,maxDynamicNodeCount=int,staticNodeCount=int,storageConfigs=[{id=string,localMount=string}] --slurm-node-sets=computeId=string,computeInstance={bootDisk={sizeGb=int,type=string},labels={string=string},startupScript=string},id=string,maxDynamicNodeCount=int,staticNodeCount=int,storageConfigs=[{id=string,localMount=string}]
 
-            Supported protocol values:
-            ▫ NFSV3
-            ▫ NFSV41
-            ▫ If not specified, defaults to NFSV3
+          JSON Example:
 
-            Defaults:
-            ▫ protocol: NFSV3.
+              --slurm-node-sets='[{"computeId": "string", "computeInstance": {"bootDisk": {"sizeGb": int, "type": "string"}, "labels": {"string": "string"}, "startupScript": "string"}, "id": "string", "maxDynamicNodeCount": int, "staticNodeCount": int, "storageConfigs": [{"id": "string", "localMount": "string"}]}]'
 
-            Sets create_filestores value.
+          File Example:
 
-             capacityGb
-                Required, sets capacityGb value.
+              --slurm-node-sets=path_to_file.(yaml|json)
 
-             description
-                Sets description value.
+       --slurm-partitions=[id=ID],[nodeSetIds=NODESETIDS]
+          Parameters to define slurm cluster partitions.
 
-             fileshare
-                Required, sets fileshare value.
+          For example --slurm-partitions id=p1,nodesetIds=[ns1,ns2].
 
-             id
-                Required, sets id value.
+          Sets slurm_partitions value.
 
-             name
-                Required, sets name value.
+          Shorthand Example:
 
-             protocol
-                Sets protocol value.
+              --slurm-partitions=id=string,nodeSetIds=[string] --slurm-partitions=id=string,nodeSetIds=[string]
 
-             tier
-                Required, sets tier value.
+          JSON Example:
 
-            Shorthand Example:
+              --slurm-partitions='[{"id": "string", "nodeSetIds": ["string"]}]'
 
-                --create-filestores=capacityGb=int,description=string,fileshare=string,id=string,name=string,protocol=string,tier=string --create-filestores=capacityGb=int,description=string,fileshare=string,id=string,name=string,protocol=string,tier=string
+          File Example:
 
-            JSON Example:
+              --slurm-partitions=path_to_file.(yaml|json)
 
-                --create-filestores='[{"capacityGb": int, "description": "string", "fileshare": "string", "id": "string", "name": "string", "protocol": "string", "tier": "string"}]'
+       --slurm-prolog-scripts=[SLURM_PROLOG_SCRIPTS,...]
+          Slurm prolog bash scripts.
 
-            File Example:
-
-                --create-filestores=path_to_file.(yaml|json)
-
-         --create-lustres=[capacityGb=CAPACITYGB],[description=DESCRIPTION],[filesystem=FILESYSTEM],[id=ID],[name=NAME],[perUnitStorageThroughput=PERUNITSTORAGETHROUGHPUT]
-            Parameters to create a Lustre instance.
-
-            id: ID of the lustre resource, used to refer to this resource in
-            storage-configs. name: Name of the Managed Lustre instance to
-            create in your project in the format of
-            locations/us-central1/instances/lustre-1.
-
-            For e.g. --create-lustres
-            id=my-lustre,name=locations/us-central1/instances/lustre-1,capacityGb=1024,filesystem=fs-1,perUnitStorageThroughput=1000
-
-            Values for perUnitStorageThroughput: 125, 250, 500, 1000.
-
-            Sets create_lustres value.
-
-             capacityGb
-                Required, sets capacityGb value.
-
-             description
-                Sets description value.
-
-             filesystem
-                Required, sets filesystem value.
-
-             id
-                Required, sets id value.
-
-             name
-                Required, sets name value.
-
-             perUnitStorageThroughput
-                Sets perUnitStorageThroughput value.
-
-            Shorthand Example:
-
-                --create-lustres=capacityGb=int,description=string,filesystem=string,id=string,name=string,perUnitStorageThroughput=int --create-lustres=capacityGb=int,description=string,filesystem=string,id=string,name=string,perUnitStorageThroughput=int
-
-            JSON Example:
-
-                --create-lustres='[{"capacityGb": int, "description": "string", "filesystem": "string", "id": "string", "name": "string", "perUnitStorageThroughput": int}]'
-
-            File Example:
-
-                --create-lustres=path_to_file.(yaml|json)
-
-         --description=DESCRIPTION
-            Description of the cluster.
-
-            For e.g. --description "My cluster"
-
-         --filestores=[id=ID],[name=NAME]
-            Reference of existing filestore instance.
-
-            id: ID of the filestore resource, used to refer to this resource in
-            storage-configs. name: Name of the existing filestore instance to
-            import from your project in the format of
-            locations/us-central1/instances/filestore-1.
-
-            For e.g. --filestores
-            id=my-fs,name=locations/us-central1/instances/filestore-1.
-
-            Sets filestores value.
-
-             id
-                Required, sets id value.
-
-             name
-                Required, sets name value.
-
-            Shorthand Example:
-
-                --filestores=id=string,name=string --filestores=id=string,name=string
-
-            JSON Example:
-
-                --filestores='[{"id": "string", "name": "string"}]'
-
-            File Example:
-
-                --filestores=path_to_file.(yaml|json)
-
-         --flex-start-instances=[id=ID],[machineType=MACHINETYPE],[maxDuration=MAXDURATION],[zone=ZONE]
-            Parameters to define cluster Flex Start instances.
-
-            For e.g. --flex-start-instances
-            id=c1,zone=us-central1-a,machineType=n1-standard-1,maxDuration=10000s.
-
-            Sets flex_start_instances value.
-
-             id
-                Required, sets id value.
-
-             machineType
-                Required, sets machineType value.
-
-             maxDuration
-                Required, sets maxDuration value.
-
-             zone
-                Required, sets zone value.
-
-            Shorthand Example:
-
-                --flex-start-instances=id=string,machineType=string,maxDuration=string,zone=string --flex-start-instances=id=string,machineType=string,maxDuration=string,zone=string
-
-            JSON Example:
-
-                --flex-start-instances='[{"id": "string", "machineType": "string", "maxDuration": "string", "zone": "string"}]'
-
-            File Example:
-
-                --flex-start-instances=path_to_file.(yaml|json)
-
-         --labels=[LABELS,...]
-            Cluster labels as key value pairs.
-
-            For e.g. --labels key1=value1,key2=value2.
-
-            Sets labels value.
-
-             KEY
-                Sets KEY value.
-
-             VALUE
-                Sets VALUE value.
-
-            Shorthand Example:
-
-                --labels={string=string}
-
-            JSON Example:
-
-                --labels='{"string": "string"}'
-
-            File Example:
-
-                --labels=path_to_file.(yaml|json)
-
-         --lustres=[id=ID],[name=NAME]
-            Reference of existing Lustre instance.
-
-            id: ID of the lustre resource, used to refer to this resource in
-            storage-configs. name: Name of the existing Managed Lustre instance
-            to import from your project in the format of
-            locations/us-central1/instances/lustre-1.
-
-            For e.g. --lustres
-            id=my-lustre,name=locations/us-central1/instances/lustre-1.
-
-            Sets lustres value.
-
-             id
-                Required, sets id value.
-
-             name
-                Required, sets name value.
-
-            Shorthand Example:
-
-                --lustres=id=string,name=string --lustres=id=string,name=string
-
-            JSON Example:
-
-                --lustres='[{"id": "string", "name": "string"}]'
-
-            File Example:
-
-                --lustres=path_to_file.(yaml|json)
-
-         --on-demand-instances=[id=ID],[machineType=MACHINETYPE],[zone=ZONE]
-            Parameters to define cluster on demand instances.
-
-            For e.g. --on-demand-instances
-            id=c1,zone=us-central1-a,machineType=n1-standard-1.
-
-            Sets on_demand_instances value.
-
-             id
-                Required, sets id value.
-
-             machineType
-                Required, sets machineType value.
-
-             zone
-                Required, sets zone value.
-
-            Shorthand Example:
-
-                --on-demand-instances=id=string,machineType=string,zone=string --on-demand-instances=id=string,machineType=string,zone=string
-
-            JSON Example:
-
-                --on-demand-instances='[{"id": "string", "machineType": "string", "zone": "string"}]'
-
-            File Example:
-
-                --on-demand-instances=path_to_file.(yaml|json)
-
-         --reserved-instances=[id=ID],[reservation=RESERVATION]
-            Parameters to define cluster reserved instances.
-
-            For e.g. --reserved-instances
-            id=c1,reservation=zones/us-central1-a/reservations/reservation-1.
-
-            Sets reserved_instances value.
-
-             id
-                Required, sets id value.
-
-             reservation
-                Sets reservation value.
-
-            Shorthand Example:
-
-                --reserved-instances=id=string,reservation=string --reserved-instances=id=string,reservation=string
-
-            JSON Example:
-
-                --reserved-instances='[{"id": "string", "reservation": "string"}]'
-
-            File Example:
-
-                --reserved-instances=path_to_file.(yaml|json)
-
-         --slurm-default-partition=SLURM_DEFAULT_PARTITION
-            Parameters to define slurm cluster default partition.
-
-            For e.g. --slurm-default-partition p1
-
-         --slurm-epilog-scripts=[SLURM_EPILOG_SCRIPTS,...]
-            Slurm epilog bash scripts.
-
-            For e.g. --slurm-epilog-scripts script1.sh,script2.sh
-
-         --slurm-node-sets=[computeId=COMPUTEID],[computeInstance=COMPUTEINSTANCE],[id=ID],[maxDynamicNodeCount=MAXDYNAMICNODECOUNT],[staticNodeCount=STATICNODECOUNT],[storageConfigs=STORAGECONFIGS]
-            Parameters to define slurm cluster nodeset config.
-
-            For e.g. --slurm-node-sets
-            id=ns1,computeId=c1,staticNodeCount=1,maxDynamicNodeCount=2,computeInstance=[startupScript="echo
-            hello",labels="k1=v1"]
-
-            Defaults:
-            ▫ staticNodeCount: 1
-
-            Note:
-            ▫ startupScript:
-              ◇ Either str or file_path
-              ◇ For file_path, only bash file format (.sh or .bash) is
-                supported.
-              ◇ For file_path, only absolute path is supported.
-
-              Sets slurm_node_sets value.
-
-             computeId
-                Sets computeId value.
-
-             computeInstance
-                Sets computeInstance value.
-
-                 bootDisk
-                    Sets bootDisk value.
-
-                     sizeGb
-                        Required, sets sizeGb value.
-
-                     type
-                        Required, sets type value.
-
-                 labels
-                    Sets labels value.
-
-                     KEY
-                        Sets KEY value.
-
-                     VALUE
-                        Sets VALUE value.
-
-                 startupScript
-                    Sets startupScript value.
-
-             id
-                Required, sets id value.
-
-             maxDynamicNodeCount
-                Sets maxDynamicNodeCount value.
-
-             staticNodeCount
-                Sets staticNodeCount value.
-
-             storageConfigs
-                Sets storageConfigs value.
-
-                 id
-                    Required, sets id value.
-
-                 localMount
-                    Required, sets localMount value.
-
-            Shorthand Example:
-
-                --slurm-node-sets=computeId=string,computeInstance={bootDisk={sizeGb=int,type=string},labels={string=string},startupScript=string},id=string,maxDynamicNodeCount=int,staticNodeCount=int,storageConfigs=[{id=string,localMount=string}] --slurm-node-sets=computeId=string,computeInstance={bootDisk={sizeGb=int,type=string},labels={string=string},startupScript=string},id=string,maxDynamicNodeCount=int,staticNodeCount=int,storageConfigs=[{id=string,localMount=string}]
-
-            JSON Example:
-
-                --slurm-node-sets='[{"computeId": "string", "computeInstance": {"bootDisk": {"sizeGb": int, "type": "string"}, "labels": {"string": "string"}, "startupScript": "string"}, "id": "string", "maxDynamicNodeCount": int, "staticNodeCount": int, "storageConfigs": [{"id": "string", "localMount": "string"}]}]'
-
-            File Example:
-
-                --slurm-node-sets=path_to_file.(yaml|json)
-
-         --slurm-partitions=[id=ID],[nodeSetIds=NODESETIDS]
-            Parameters to define slurm cluster partitions.
-
-            For e.g. --slurm-partitions id=p1,nodesetIds=[ns1,ns2].
-
-            Sets slurm_partitions value.
-
-             id
-                Required, sets id value.
-
-             nodeSetIds
-                Required, sets nodeSetIds value.
-
-            Shorthand Example:
-
-                --slurm-partitions=id=string,nodeSetIds=[string] --slurm-partitions=id=string,nodeSetIds=[string]
-
-            JSON Example:
-
-                --slurm-partitions='[{"id": "string", "nodeSetIds": ["string"]}]'
-
-            File Example:
-
-                --slurm-partitions=path_to_file.(yaml|json)
-
-         --slurm-prolog-scripts=[SLURM_PROLOG_SCRIPTS,...]
-            Slurm prolog bash scripts.
-
-            For e.g. --slurm-prolog-scripts script1.sh,script2.sh
-
-         --spot-instances=[id=ID],[machineType=MACHINETYPE],[terminationAction=TERMINATIONACTION],[zone=ZONE]
-            Parameters to define cluster spot instances.
-
-            For e.g. --spot-instances
-            id=c1,zone=us-central1-a,machineType=n1-standard-1.
-
-            Sets spot_instances value.
-
-             id
-                Required, sets id value.
-
-             machineType
-                Required, sets machineType value.
-
-             terminationAction
-                Sets terminationAction value.
-
-             zone
-                Required, sets zone value.
-
-            Shorthand Example:
-
-                --spot-instances=id=string,machineType=string,terminationAction=string,zone=string --spot-instances=id=string,machineType=string,terminationAction=string,zone=string
-
-            JSON Example:
-
-                --spot-instances='[{"id": "string", "machineType": "string", "terminationAction": "string", "zone": "string"}]'
-
-            File Example:
-
-                --spot-instances=path_to_file.(yaml|json)
-
-         Network configuration for the cluster.
-
-         Exactly one of these must be specified:
-
-           --create-network=[description=DESCRIPTION],[name=NAME]
-              Parameters to create a network. Name: Must match the regex
-              [a-z]([-a-z0-9]*[a-z0-9])?, be 1-63 characters in length, and
-              comply with RFC1035.
-
-              Description: A description of the network. Maximum of 2048
-              characters.
-
-              For e.g. --create-network name=network-1,description="My
-              network".
-
-              Sets create_network value.
-
-               description
-                  Sets description value.
-
-               name
-                  Required, sets name value.
-
-              Shorthand Example:
-
-                  --create-network=description=string,name=string
-
-              JSON Example:
-
-                  --create-network='{"description": "string", "name": "string"}'
-
-              File Example:
-
-                  --create-network=path_to_file.(yaml|json)
-
-           Or at least one of these can be specified:
-
-             Use an existing network source for the cluster.
-
-             --network=NETWORK
-                Reference of existing network name. If the network is in a
-                different project (Shared VPC), specify the project ID using
-                --network-project.
-
-                For e.g. --network network-1
-
-                This flag argument must be specified if any of the other
-                arguments in this group are specified.
-
-             --subnet=SUBNET
-                Reference of existing subnetwork name. If the subnetwork is in
-                a different project (Shared VPC), specify the project ID using
-                --network-project.
-
-                For e.g. --subnet regions/us-central1/subnetworks/subnet-1
-
-                This flag argument must be specified if any of the other
-                arguments in this group are specified.
-
-             --network-project=NETWORK_PROJECT
-                Project ID of the project containing the network and subnetwork
-                resources, if different from the cluster project (e.g. for
-                Shared VPC).
+          For example --slurm-prolog-scripts script1.sh,script2.sh
 
 OPTIONAL FLAGS
      --async
@@ -1167,9 +701,23 @@ GCLOUD WIDE FLAGS
 
     Run $ gcloud help for details.
 
+GUIDANCE
+  Using reference architectures
+    Use --reference-architecture to provision a cluster from a pre-defined
+    template with sensible defaults for compute, storage, and Slurm
+    orchestration. Individual flags can be combined with
+    --reference-architecture to customize or override specific resources.
+
+  Using flags files
+    Store reusable cluster flag configurations in a YAML or JSON file and pass
+    --flags-file=FILE to reuse complex arguments across multiple cluster
+    deployments while overriding individual flags on the command line.
+
 NOTES
-    This command is currently in beta and might change without notice. This
-    variant is also available:
+    This command is currently in beta and might change without notice. These
+    variants are also available:
+
+        $ gcloud cluster-director clusters create
 
         $ gcloud alpha cluster-director clusters create
 

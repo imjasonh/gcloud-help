@@ -8,6 +8,7 @@ SYNOPSIS
         [--explanation-output-file=EXPLANATION_OUTPUT_FILE]
         [--input-file=INPUT_FILE] [--metadata-gcs-uri=METADATA_GCS_URI]
         [--output-file=OUTPUT_FILE]
+        [--source-ddl-output-file=SOURCE_DDL_OUTPUT_FILE]
         [--translation-config-files=[CONFIG_FILE,...]]
         [--translation-log-file=TRANSLATION_LOG_FILE] [GCLOUD_WIDE_FLAG ...]
 
@@ -21,14 +22,15 @@ EXAMPLES
     To translate a Snowflake query from stdin, run:
 
         $ echo 'SELECT * FROM test.my_table;' | gcloud alpha bq \
-            translation translate --source-dialect=SNOWFLAKE --location=us
+            translation translate --source-dialect=SNOWFLAKE \
+            --target-dialect=BIGQUERY --location=us
 
     To translate a Snowflake query from a file and save the output and logs to
     files, run:
 
         $ gcloud alpha bq translation translate --source-dialect=SNOWFLAKE \
-            --location=us --project=my-project --input-file=input.sql \
-            --output-file=output.sql \
+            --target-dialect=BIGQUERY --location=us --project=my-project \
+            --input-file=input.sql --output-file=output.sql \
             --translation-log-file=translation_logs.yaml
 
 REQUIRED FLAGS
@@ -37,11 +39,11 @@ REQUIRED FLAGS
 
      --source-dialect=SOURCE_DIALECT
         Source dialect of the query. See supported dialects in
-        https://docs.cloud.google.com/bigquery/docs/batch-sql-translator#supported_sql_dialects
+        https://docs.cloud.google.com/bigquery/docs/enable-sql-translations#supported_sql_dialects
 
      --target-dialect=TARGET_DIALECT
         Target dialect of the query. See supported dialects in
-        https://docs.cloud.google.com/bigquery/docs/batch-sql-translator#supported_sql_dialects
+        https://docs.cloud.google.com/bigquery/docs/enable-sql-translations#supported_sql_dialects
 
 OPTIONAL FLAGS
      --explanation-output-file=EXPLANATION_OUTPUT_FILE
@@ -57,6 +59,9 @@ OPTIONAL FLAGS
      --output-file=OUTPUT_FILE
         File to which to write the translated SQL. Writes to stdout if not
         provided or if set to ``-''.
+
+     --source-ddl-output-file=SOURCE_DDL_OUTPUT_FILE
+        File to which to write the generated source DDL.
 
      --translation-config-files=[CONFIG_FILE,...]
         A comma-separated list of paths to YAML configuration files. File names

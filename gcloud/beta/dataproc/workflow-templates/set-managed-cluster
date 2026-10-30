@@ -6,7 +6,7 @@ SYNOPSIS
     gcloud beta dataproc workflow-templates set-managed-cluster
         (TEMPLATE : --region=REGION) [--autoscaling-policy=AUTOSCALING_POLICY]
         [--bucket=BUCKET] [--cluster-name=CLUSTER_NAME] [--cluster-type=TYPE]
-        [--enable-component-gateway] [--engine=ENGINE]
+        [--enable-component-gateway] [--[no-]enable-ssh] [--engine=ENGINE]
         [--initialization-action-timeout=TIMEOUT; default="10m"]
         [--initialization-actions=CLOUD_STORAGE_URI,[...]]
         [--labels=[KEY=VALUE,...]]
@@ -17,7 +17,6 @@ SYNOPSIS
         [--master-boot-disk-size=MASTER_BOOT_DISK_SIZE]
         [--master-boot-disk-type=MASTER_BOOT_DISK_TYPE]
         [--master-local-ssd-interface=MASTER_LOCAL_SSD_INTERFACE]
-        [--master-machine-type=MASTER_MACHINE_TYPE]
         [--master-min-cpu-platform=PLATFORM]
         [--min-secondary-worker-fraction=MIN_SECONDARY_WORKER_FRACTION]
         [--node-group=NODE_GROUP]
@@ -33,8 +32,6 @@ SYNOPSIS
         [--secondary-worker-boot-disk-size=SECONDARY_WORKER_BOOT_DISK_SIZE]
         [--secondary-worker-boot-disk-type=SECONDARY_WORKER_BOOT_DISK_TYPE]
         [--secondary-worker-local-ssd-interface=SECONDARY_WORKER_LOCAL_SSD_INTERFACE]
-        [--secondary-worker-machine-types=type=MACHINE_TYPE[,
-          type=MACHINE_TYPE...][,rank=RANK]]
         [--secondary-worker-standard-capacity-base=SECONDARY_WORKER_STANDARD_CAPACITY_BASE]
         [--secondary-worker-standard-capacity-percent-above-base=SECONDARY_WORKER_STANDARD_CAPACITY_PERCENT_ABOVE_BASE]
         [--shielded-integrity-monitoring] [--shielded-secure-boot]
@@ -47,7 +44,6 @@ SYNOPSIS
         [--worker-boot-disk-type=WORKER_BOOT_DISK_TYPE]
         [--worker-local-ssd-interface=WORKER_LOCAL_SSD_INTERFACE]
         [--worker-min-cpu-platform=PLATFORM]
-        [--auto-zone-exclude-zones=[ZONE,...] | --zone=ZONE, -z ZONE]
         [--dataproc-metastore=DATAPROC_METASTORE | --bigquery-metastore
           --bigquery-metastore-database-location=BIGQUERY_METASTORE_DATABASE_LOCATION --bigquery-metastore-project-id=BIGQUERY_METASTORE_PROJECT_ID]
         [--image=IMAGE | --image-version=VERSION]
@@ -55,6 +51,9 @@ SYNOPSIS
           --kerberos-root-principal-password-uri=KERBEROS_ROOT_PRINCIPAL_PASSWORD_URI [--kerberos-kms-key=KERBEROS_KMS_KEY : --kerberos-kms-key-keyring=KERBEROS_KMS_KEY_KEYRING --kerberos-kms-key-location=KERBEROS_KMS_KEY_LOCATION --kerberos-kms-key-project=KERBEROS_KMS_KEY_PROJECT]]
         [--kms-key=KMS_KEY : --kms-keyring=KMS_KEYRING
           --kms-location=KMS_LOCATION --kms-project=KMS_PROJECT]
+        [--master-flexible-config=[KEY=VALUE,...]
+          | --master-instance-flexibility-policy-file=MASTER_INSTANCE_FLEXIBILITY_POLICY_FILE | --master-instance-selection=MASTER_INSTANCE_SELECTION | --master-machine-type=MASTER_MACHINE_TYPE | --master-machine-types=type=MACHINE_TYPE[,
+          type=MACHINE_TYPE...][,rank=RANK]]
         [--metadata=KEY=VALUE,[KEY=VALUE,...]
           --resource-manager-tags=KEY=VALUE,[KEY=VALUE,...]
           --scopes=SCOPE,[SCOPE,...] --service-account=SERVICE_ACCOUNT
@@ -62,13 +61,19 @@ SYNOPSIS
           --reservation=RESERVATION
           --reservation-affinity=RESERVATION_AFFINITY; default="any"]
         [--no-address | --public-ip-address]
+        [--secondary-worker-flexible-config=[KEY=VALUE,...]
+          | --secondary-worker-instance-flexibility-policy-file=SECONDARY_WORKER_INSTANCE_FLEXIBILITY_POLICY_FILE | --secondary-worker-instance-selection=SECONDARY_WORKER_INSTANCE_SELECTION | --secondary-worker-machine-types=type=MACHINE_TYPE[,
+          type=MACHINE_TYPE...][,rank=RANK]]
         [--single-node | --min-num-workers=MIN_NUM_WORKERS
           --num-secondary-workers=NUM_SECONDARY_WORKERS
           --num-workers=NUM_WORKERS
           --secondary-worker-type=TYPE; default="preemptible"]
-        [--worker-machine-type=WORKER_MACHINE_TYPE
-          | --worker-machine-types=type=MACHINE_TYPE[,
-          type=MACHINE_TYPE...][,rank=RANK]] [GCLOUD_WIDE_FLAG ...]
+        [--worker-flexible-config=[KEY=VALUE,...]
+          | --worker-instance-flexibility-policy-file=WORKER_INSTANCE_FLEXIBILITY_POLICY_FILE | --worker-instance-selection=WORKER_INSTANCE_SELECTION | --worker-machine-type=WORKER_MACHINE_TYPE | --worker-machine-types=type=MACHINE_TYPE[,
+          type=MACHINE_TYPE...][,rank=RANK]]
+        [--zone=ZONE, -z ZONE
+          | --auto-zone-exclude-zones=[ZONE,...] --multizone]
+        [GCLOUD_WIDE_FLAG ...]
 
 DESCRIPTION
     (BETA) Set a managed cluster for the workflow template.
@@ -139,6 +144,12 @@ FLAGS
      --enable-component-gateway
         Enable access to the web UIs of selected components on the cluster
         through the component gateway.
+
+     --[no-]enable-ssh
+        Enable SSH access for the cluster. This is supported for Dataproc image
+        version 2.3.30 and later. SSH is enabled by default for image versions
+        earlier than 3.1, and will be disabled by default starting from image
+        version 3.1. Use --enable-ssh to enable and --no-enable-ssh to disable.
 
      --engine=ENGINE
         Cluster engine. ENGINE must be one of: default, lightning.
@@ -236,10 +247,6 @@ FLAGS
 
      --master-local-ssd-interface=MASTER_LOCAL_SSD_INTERFACE
         Interface to use to attach local SSDs to master node(s) in a cluster.
-
-     --master-machine-type=MASTER_MACHINE_TYPE
-        The type of machine to use for the master. Defaults to
-        server-specified.
 
      --master-min-cpu-platform=PLATFORM
         When specified, the VM is scheduled on the host with a specified CPU
@@ -393,11 +400,6 @@ FLAGS
         Interface to use to attach local SSDs to each secondary worker in a
         cluster.
 
-     --secondary-worker-machine-types=type=MACHINE_TYPE[,type=MACHINE_TYPE...][,rank=RANK]
-        Types of machines with optional rank for secondary workers to use.
-        Defaults to server-specified.eg.
-        --secondary-worker-machine-types="type=e2-standard-8,type=t2d-standard-8,rank=0"
-
      --secondary-worker-standard-capacity-base=SECONDARY_WORKER_STANDARD_CAPACITY_BASE
         This flag sets the base number of Standard VMs to use for secondary
         workers
@@ -524,22 +526,6 @@ FLAGS
         support CPU platform selection provide an availableCpuPlatforms field,
         which contains the list of available CPU platforms in the zone (see
         Availability of CPU platforms for more information).
-
-     At most one of these can be specified:
-
-       --auto-zone-exclude-zones=[ZONE,...]
-          A comma-separated list of compute zones (such as us-central1-a) to
-          exclude when Dataproc Auto Zone placement
-          (https://docs.cloud.google.com/dataproc/docs/concepts/configuring-clusters/auto-zone)
-          picks the zone for the cluster.
-
-       --zone=ZONE, -z ZONE
-          The compute zone (such as us-central1-a) for the cluster. If empty
-          and --region is set to a value other than global, Dataproc Auto Zone
-          placement
-          (https://docs.cloud.google.com/dataproc/docs/concepts/configuring-clusters/auto-zone)
-          will pick a zone in the region. Overrides the default compute/zone
-          property value for this command invocation.
 
      At most one of these can be specified:
 
@@ -750,6 +736,30 @@ FLAGS
         ◆ provide the argument --kms-project on the command line;
         ◆ set the property core/project.
 
+     At most one of these can be specified:
+
+       --master-flexible-config=[KEY=VALUE,...]
+          Configuration for master instances in High Obtainability (HO) mode.
+          Supported keys are: cores (power of 2: 2, 4, 8, 16, 32),
+          hardware-class (STANDARD, PERFORMANCE), num-instances (must be 1 for
+          master), and boot-disk-size (e.g. 100GB).
+
+       --master-instance-flexibility-policy-file=MASTER_INSTANCE_FLEXIBILITY_POLICY_FILE
+          Path to a YAML or JSON file containing the instance flexibility
+          policy for the master node group.
+
+       --master-instance-selection=MASTER_INSTANCE_SELECTION
+          Instance selection configurations for the master node group.
+
+       --master-machine-type=MASTER_MACHINE_TYPE
+          The type of machine to use for the master. Defaults to
+          server-specified.
+
+       --master-machine-types=type=MACHINE_TYPE[,type=MACHINE_TYPE...][,rank=RANK]
+          Types of machines with optional rank for master nodes to use.
+          Defaults to server-specified.eg.
+          --master-machine-types="type=e2-standard-8,type=t2d-standard-8,rank=0"
+
      Compute Engine options for Dataproc clusters.
 
      --metadata=KEY=VALUE,[KEY=VALUE,...]
@@ -902,6 +912,27 @@ FLAGS
 
      At most one of these can be specified:
 
+       --secondary-worker-flexible-config=[KEY=VALUE,...]
+          Configuration for secondary worker instances in High Obtainability
+          (HO) mode. Supported keys are: cores (power of 2: 2, 4, 8, 16, 32),
+          hardware-class (STANDARD, PERFORMANCE), num-instances (non-negative
+          integer), and boot-disk-size (e.g. 100GB).
+
+       --secondary-worker-instance-flexibility-policy-file=SECONDARY_WORKER_INSTANCE_FLEXIBILITY_POLICY_FILE
+          Path to a YAML or JSON file containing the instance flexibility
+          policy for the secondary worker node group.
+
+       --secondary-worker-instance-selection=SECONDARY_WORKER_INSTANCE_SELECTION
+          Instance selection configurations for the secondary worker node
+          group.
+
+       --secondary-worker-machine-types=type=MACHINE_TYPE[,type=MACHINE_TYPE...][,rank=RANK]
+          Types of machines with optional rank for secondary workers to use.
+          Defaults to server-specified.eg.
+          --secondary-worker-machine-types="type=e2-standard-8,type=t2d-standard-8,rank=0"
+
+     At most one of these can be specified:
+
        --single-node
           Create a single node cluster.
 
@@ -930,6 +961,19 @@ FLAGS
 
      At most one of these can be specified:
 
+       --worker-flexible-config=[KEY=VALUE,...]
+          Configuration for primary worker instances in High Obtainability (HO)
+          mode. Supported keys are: cores (power of 2: 2, 4, 8, 16, 32),
+          hardware-class (STANDARD, PERFORMANCE), num-instances (positive
+          integer), and boot-disk-size (e.g. 100GB).
+
+       --worker-instance-flexibility-policy-file=WORKER_INSTANCE_FLEXIBILITY_POLICY_FILE
+          Path to a YAML or JSON file containing the instance flexibility
+          policy for the primary worker node group.
+
+       --worker-instance-selection=WORKER_INSTANCE_SELECTION
+          Instance selection configurations for the primary worker node group.
+
        --worker-machine-type=WORKER_MACHINE_TYPE
           The type of machine to use for primary workers. Defaults to
           server-specified.
@@ -946,6 +990,28 @@ FLAGS
           --worker-machine-types="type=e2-standard-8,type=n2-standard-8,rank=0".
           For more information, see Dataproc Flexible VMs
           (https://cloud.google.com/dataproc/docs/concepts/configuring-clusters/flexible-vms)
+
+     At most one of these can be specified:
+
+       --zone=ZONE, -z ZONE
+          The compute zone (such as us-central1-a) for the cluster. If empty
+          and --region is set to a value other than global, Dataproc Auto Zone
+          placement
+          (https://docs.cloud.google.com/dataproc/docs/concepts/configuring-clusters/auto-zone)
+          will pick a zone in the region. Overrides the default compute/zone
+          property value for this command invocation.
+
+       Or at least one of these can be specified:
+
+         --auto-zone-exclude-zones=[ZONE,...]
+            A comma-separated list of compute zones (such as us-central1-a) to
+            exclude when Dataproc Auto Zone placement
+            (https://docs.cloud.google.com/dataproc/docs/concepts/configuring-clusters/auto-zone)
+            picks the zone for the cluster.
+
+         --multizone
+            Create a multi-zonal cluster where instances can be created across
+            multiple zones within the region.
 
 GCLOUD WIDE FLAGS
     These flags are available to all commands: --access-token-file, --account,

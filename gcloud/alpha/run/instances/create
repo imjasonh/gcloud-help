@@ -5,19 +5,20 @@ SYNOPSIS
     gcloud alpha run instances create [INSTANCE] [--async]
         [--binary-authorization=POLICY] [--breakglass=JUSTIFICATION]
         [--container=CONTAINER] [--[no-]default-url]
-        [--endpoint-mode=ENDPOINT_MODE] [--gpu-type=GPU_TYPE]
-        [--[no-]gpu-zonal-redundancy] [--ingress=INGRESS; default="all"]
-        [--[no-]invoker-iam-check] [--key=KEY] [--labels=[KEY=VALUE,...]]
-        [--region=REGION] [--service-account=SERVICE_ACCOUNT]
-        [--set-cloudsql-instances=[CLOUDSQL-INSTANCES,...]] [--timeout=TIMEOUT]
-        [--vpc-connector=VPC_CONNECTOR] [--vpc-egress=VPC_EGRESS]
+        [--endpoint-mode=ENDPOINT_MODE] [--grace-period=GRACE_PERIOD]
+        [--ingress=INGRESS; default="all"] [--[no-]invoker-iam-check]
+        [--key=KEY] [--labels=[KEY=VALUE,...]] [--public] [--region=REGION]
+        [--restart-policy=POLICY] [--service-account=SERVICE_ACCOUNT]
+        [--set-cloudsql-instances=[CLOUDSQL-INSTANCES,...]]
+        [--vpc-egress=VPC_EGRESS]
         [--add-volume=[KEY=VALUE,...]
           --clear-volumes --remove-volume=[VOLUME,...]]
         [--add-volume-mount=[volume=NAME,mount-path=MOUNT_PATH,...]
           --args=[ARG,...] --clear-volume-mounts --command=[COMMAND,...]
-          --cpu=CPU --depends-on=[CONTAINER,...] --gpu=GPU --image=IMAGE
-          --memory=MEMORY --port=PORT --remove-volume-mount=[MOUNT_PATH,...]
-          --startup-probe=[KEY=VALUE,...] --clear-env-vars
+          --cpu=CPU --depends-on=[CONTAINER,...] --image=IMAGE --memory=MEMORY
+          --port=PORT --remove-volume-mount=[MOUNT_PATH,...]
+          --[no-]sandbox-launcher
+          --startup-probe=[KEY=VALUE,...] --[no-]use-http2 --clear-env-vars
           | --env-vars-file=FILE_PATH | --set-env-vars=[KEY=VALUE,...]
           | --remove-env-vars=[KEY,...]
           --update-env-vars=[KEY=VALUE,...] --clear-secrets
@@ -104,12 +105,14 @@ FLAGS
             Use regional endpoints when available, otherwise use global
             endpoints. Recommended for most users.
 
-     --gpu-type=GPU_TYPE
-        The GPU type to use.
-
-     --[no-]gpu-zonal-redundancy
-        Set GPU zonal redundancy. Use --gpu-zonal-redundancy to enable and
-        --no-gpu-zonal-redundancy to disable.
+     --grace-period=GRACE_PERIOD
+        The duration between SIGTERM and SIGKILL when shutting down instances.
+        For example, "10s", "5m". If you don't specify a unit, seconds is
+        assumed. For example, "10" is 10 seconds. Specify 0s to skip SIGTERM
+        and force kill immediately. Leave unspecified or specify "default" to
+        revert back to the default value. This feature is in private preview
+        and is only available to allowlisted projects. Contact your account
+        team or support to get your project allowlisted.
 
      --ingress=INGRESS; default="all"
         Set the ingress traffic sources allowed to call the service. For Cloud
@@ -143,9 +146,24 @@ FLAGS
      --labels=[KEY=VALUE,...]
         List of label KEY=VALUE pairs to add.
 
+     --public
+        Make the service public by disabling invoker IAM checks and IAP.
+        Equivalent to setting --no-invoker-iam-check and --no-iap.
+
      --region=REGION
         Region in which the resource can be found. Alternatively, set the
         property [run/region].
+
+     --restart-policy=POLICY
+        Set the restart policy for the instance. If not specified, the default
+        is on-failure. POLICY must be one of:
+
+         always
+            Always restart the container when it exits.
+         never
+            Never restart the container.
+         on-failure
+            Restart the container only when it exits with a non-zero exit code.
 
      --service-account=SERVICE_ACCOUNT
         the email address of an IAM service account associated with the
@@ -156,15 +174,6 @@ FLAGS
         You can specify a name of a Cloud SQL instance if it's in the same
         project and region as your Cloud Run resource; otherwise specify
         <project>:<region>:<instance> for the instance.
-
-     --timeout=TIMEOUT
-        Set the maximum request execution time (timeout). It is specified as a
-        duration; for example, "10m5s" is ten minutes, and five seconds. If you
-        don't specify a unit, seconds is assumed. For example, "10" is 10
-        seconds.
-
-     --vpc-connector=VPC_CONNECTOR
-        Set a VPC connector for this resource.
 
      --vpc-egress=VPC_EGRESS
         Specify which of the outbound traffic to send through Direct VPC egress
@@ -319,10 +328,6 @@ FLAGS
      --depends-on=[CONTAINER,...]
         List of container dependencies to add to the current container.
 
-     --gpu=GPU
-        Cloud Run supports values 0 or 1. 1 gpu also requires a minimum 4 --cpu
-        value and a minimum 16Gi --memory value.
-
      --image=IMAGE
         Name of the container image to deploy (e.g.
         us-docker.pkg.dev/cloudrun/container/hello:latest).
@@ -341,6 +346,10 @@ FLAGS
         Removes the volume mounted at the specified path from the current
         container.
 
+     --[no-]sandbox-launcher
+        Set the container as a sandbox supervisor to launch sandboxes. Use
+        --sandbox-launcher to enable and --no-sandbox-launcher to disable.
+
      --startup-probe=[KEY=VALUE,...]
         Comma separated settings for startup probe in the form KEY=VALUE. Each
         key stands for a field of the probe described in
@@ -357,6 +366,10 @@ FLAGS
         To remove existing probe:
 
             $ --startup-probe=""
+
+     --[no-]use-http2
+        Whether to use HTTP/2 for connections to the instance. Use --use-http2
+        to enable and --no-use-http2 to disable.
 
      At most one of these can be specified:
 
@@ -458,5 +471,7 @@ NOTES
     This command is currently in alpha and might change without notice. If this
     command fails with API permission errors despite specifying the correct
     project, you might be trying to access an API with an invitation-only early
-    access allowlist.
+    access allowlist. This variant is also available:
+
+        $ gcloud beta run instances create
 

@@ -1,16 +1,13 @@
 NAME
-    gcloud alpha agent-registry services update - update services
+    gcloud alpha agent-registry services update - modify service parameters
 
 SYNOPSIS
     gcloud alpha agent-registry services update (SERVICE : --location=LOCATION)
         [--async] [--description=DESCRIPTION] [--display-name=DISPLAY_NAME]
         [--request-id=REQUEST_ID]
         [--agent-spec-content=AGENT_SPEC_CONTENT
-          --agent-spec-type=AGENT_SPEC_TYPE --clear-agent-spec
-          | --clear-endpoint-spec --endpoint-spec-content=ENDPOINT_SPEC_CONTENT
-          --endpoint-spec-type=ENDPOINT_SPEC_TYPE | --clear-mcp-server-spec
-          --mcp-server-spec-content=MCP_SERVER_SPEC_CONTENT
-          --mcp-server-spec-type=MCP_SERVER_SPEC_TYPE]
+          | --endpoint-spec-content=ENDPOINT_SPEC_CONTENT
+          | --mcp-server-spec-content=MCP_SERVER_SPEC_CONTENT]
         [--interfaces=[protocolBinding=PROTOCOLBINDING],[url=URL]
           | --add-interfaces=[protocolBinding=PROTOCOLBINDING],[url=URL]
           --clear-interfaces
@@ -18,12 +15,15 @@ SYNOPSIS
         [GCLOUD_WIDE_FLAG ...]
 
 DESCRIPTION
-    (ALPHA) Update a service
+    (ALPHA) Update properties on a writable Service resource representing a
+    manually registered agentic component (agent, MCP server, or endpoint).
 
 EXAMPLES
-    To update the service, run:
+    To update the display name of service 'my-service' in location
+    'us-central1', run:
 
-        $ gcloud alpha agent-registry services update
+        $ gcloud alpha agent-registry services update my-service \
+            --location=us-central1 --display-name="New Display Name"
 
 POSITIONAL ARGUMENTS
      Service resource - Identifier. The resource name of the Service. Format:
@@ -96,55 +96,17 @@ FLAGS
           validated against the schema for the specified type. The content size
           is limited to 10KB.
 
-       --agent-spec-type=AGENT_SPEC_TYPE
-          The type of the agent spec content. AGENT_SPEC_TYPE must be one of:
-
-           a2a-agent-card
-              The content is an A2A Agent Card following the A2A specification.
-              The interfaces field must be empty.
-           no-spec
-              There is no spec for the Agent. The content field must be empty.
-
-       --clear-agent-spec
-          Set service.agentSpec back to default value.
-
        The spec of the endpoint.
-
-       --clear-endpoint-spec
-          Set service.endpointSpec back to default value.
 
        --endpoint-spec-content=ENDPOINT_SPEC_CONTENT
           The content of the endpoint spec. Reserved for future use.
 
-       --endpoint-spec-type=ENDPOINT_SPEC_TYPE
-          The type of the endpoint spec content. ENDPOINT_SPEC_TYPE must be
-          (only one value is supported):
-
-           no-spec
-              There is no spec for the Endpoint. The content field must be
-              empty.
-
        The spec of the MCP Server.
-
-       --clear-mcp-server-spec
-          Set service.mcpServerSpec back to default value.
 
        --mcp-server-spec-content=MCP_SERVER_SPEC_CONTENT
           The content of the MCP Server spec. This payload is validated against
           the schema for the specified type. The content size is limited to
           10KB.
-
-       --mcp-server-spec-type=MCP_SERVER_SPEC_TYPE
-          The type of the MCP Server spec content. MCP_SERVER_SPEC_TYPE must be
-          one of:
-
-           no-spec
-              There is no spec for the MCP Server. The content field must be
-              empty.
-           tool-spec
-              The content is a MCP Tool Spec following the One MCP
-              specification. The payload is the same as the tools/list
-              response.
 
      Update interfaces.
 
@@ -239,5 +201,7 @@ NOTES
     This command is currently in alpha and might change without notice. If this
     command fails with API permission errors despite specifying the correct
     project, you might be trying to access an API with an invitation-only early
-    access allowlist.
+    access allowlist. This variant is also available:
+
+        $ gcloud agent-registry services update
 

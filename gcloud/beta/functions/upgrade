@@ -4,8 +4,10 @@ NAME
 
 SYNOPSIS
     gcloud beta functions upgrade (NAME : --region=REGION)
-        [--abort | --commit | --redirect-traffic | --rollback-traffic
-          | --setup-config --trigger-service-account=TRIGGER_SERVICE_ACCOUNT]
+        [--abort | --redirect-traffic | --rollback-traffic
+          | --commit --skip-detach | --max-instances=MAX_INSTANCES
+          --runtime=RUNTIME
+          --setup-config --trigger-service-account=TRIGGER_SERVICE_ACCOUNT]
         [GCLOUD_WIDE_FLAG ...]
 
 DESCRIPTION
@@ -68,12 +70,12 @@ POSITIONAL ARGUMENTS
           ▸ set the property functions/region.
 
 FLAGS
-     Upgrade a 1st gen Cloud Function to the 2nd gen environment. You must
-     specify one of the following flags:
+     Upgrade a 1st gen Cloud Function to a Cloud Run Function. You must specify
+     one of the following flags:
       ◆ --setup-config and optionally --trigger-service-account,
       ◆ --redirect-traffic,
       ◆ --rollback-traffic,
-      ◆ --commit,
+      ◆ --commit and optionally --skip-detach,
       ◆ --abort.
 
      At most one of these can be specified:
@@ -83,10 +85,6 @@ FLAGS
           point to the original 1st gen function copy and the 2nd gen function
           copy will be deleted.
 
-       --commit
-          Finishes the upgrade process and permanently deletes the original 1st
-          gen copy of the function.
-
        --redirect-traffic
           Redirects production traffic to the 2nd gen copy of the function.
 
@@ -95,6 +93,32 @@ FLAGS
           function. The 2nd gen copy will still be available for testing.
 
        Or at least one of these can be specified:
+
+         --commit
+            Finishes the upgrade process and permanently deletes the original
+            1st gen copy of the function.
+
+         --skip-detach
+            The function will not be detached when committing the upgrade to
+            allow continued use of the Cloud Functions v2 API. You can detach
+            the function to Cloud Run afterward
+            https://docs.cloud.google.com/run/docs/functions/comparison#detach_your_function.
+            This flag is only valid when used with the --commit flag.
+
+       Or at least one of these can be specified:
+
+         --max-instances=MAX_INSTANCES
+            Sets the maximum number of instances for the function. A function
+            execution that would exceed max-instances times out.
+
+         --runtime=RUNTIME
+            Runtime in which to run the function.
+
+            Required when deploying a new function; optional when updating an
+            existing function.
+
+            For a list of available runtimes, run gcloud functions runtimes
+            list.
 
          --setup-config
             Sets up the function upgrade config by creating a 2nd gen copy of
@@ -117,8 +141,10 @@ GCLOUD WIDE FLAGS
     Run $ gcloud help for details.
 
 NOTES
-    This command is currently in beta and might change without notice. This
-    variant is also available:
+    This command is currently in beta and might change without notice. These
+    variants are also available:
+
+        $ gcloud functions upgrade
 
         $ gcloud alpha functions upgrade
 

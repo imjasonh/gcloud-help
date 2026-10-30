@@ -10,8 +10,9 @@ SYNOPSIS
           gpu-sharing-strategy=GPU_SHARING_STRATEGY,
           max-shared-clients-per-gpu=MAX_SHARED_CLIENTS_PER_GPU],...]]
         [--accelerator-network-profile=ACCELERATOR_NETWORK_PROFILE]
+        [--add-maintenance-exclusion-until-end-of-support]
         [--additional-node-network=[network=NETWORK_NAME,
-          subnetwork=SUBNETWORK_NAME,...]]
+          subnetwork=SUBNETWORK_NAME[,stack-type=STACK_TYPE],...]]
         [--additional-pod-network=[subnetwork=SUBNETWORK_NAME,
           pod-ipv4-range=SECONDARY_RANGE_NAME,
           [max-pods-per-node=NUM_PODS],...]] [--async]
@@ -32,6 +33,7 @@ SYNOPSIS
         [--enable-kernel-module-signature-enforcement]
         [--enable-nested-virtualization] [--enable-private-nodes]
         [--enable-queued-provisioning] [--enable-surge-upgrade] [--flex-start]
+        [--image=IMAGE] [--image-project=IMAGE_PROJECT]
         [--image-type=IMAGE_TYPE] [--labels=[KEY=VALUE,...]]
         [--linux-sysctls=KEY=VALUE,[KEY=VALUE,...]]
         [--local-ssd-encryption-mode=LOCAL_SSD_ENCRYPTION_MODE]
@@ -77,7 +79,7 @@ SYNOPSIS
         [--enable-best-effort-provision
           --min-provision-nodes=MIN_PROVISION_NODES]
         [--ephemeral-storage[=[local-ssd-count=LOCAL-SSD-COUNT]]
-          | --ephemeral-storage-local-ssd[=[count=COUNT]]
+          | --ephemeral-storage-local-ssd[=[capacity=CAPACITY],[count=COUNT]]
           | --local-nvme-ssd-block[=[count=COUNT]]
           | --local-ssd-count=LOCAL_SSD_COUNT
           | --local-ssd-volumes=[[count=COUNT],
@@ -163,17 +165,28 @@ FLAGS
         machine type needs to be specified with the --machine-type flag. An
         Accelerator Network Profile will be created if it does not exist.
 
-     --additional-node-network=[network=NETWORK_NAME,subnetwork=SUBNETWORK_NAME,...]
+     Node pool maintenance exclusions
+
+     --add-maintenance-exclusion-until-end-of-support
+        Add node pool maintenance exclusion until the end of support.
+
+     --additional-node-network=[network=NETWORK_NAME,subnetwork=SUBNETWORK_NAME[,stack-type=STACK_TYPE],...]
         Attach an additional network interface to each node in the pool. This
         parameter can be specified up to 7 times.
 
-        e.g. --additional-node-network network=dataplane,subnetwork=subnet-dp
+        E.g., to configure the additional interface with 'dataplane' network,
+        'subnet-dp' subnetwork and dual-stack, run: --additional-node-network
+        network=dataplane,subnetwork=subnet-dp,stack-type=ipv4-ipv6
 
          network
             (Required) The network to attach the new interface to.
 
          subnetwork
             (Required) The subnetwork to attach the new interface to.
+
+         stack-type
+            (Optional) The stack-type to be set on the new interface.
+            STACK_TYPE must be one of: ipv4, ipv4-ipv6, ipv6.
 
      --additional-pod-network=[subnetwork=SUBNETWORK_NAME,pod-ipv4-range=SECONDARY_RANGE_NAME,[max-pods-per-node=NUM_PODS],...]
         Specify the details of a secondary range to be used for an additional
@@ -393,6 +406,16 @@ FLAGS
             and other required parameters, for more details see:
             https://cloud.google.com/kubernetes-engine/docs/how-to/provisioningrequest
 
+     --image=IMAGE
+        The Operating System image for the node pool. This is a private
+        feature, please contact your Google account team for allowlisting this
+        feature.
+
+     --image-project=IMAGE_PROJECT
+        The Google Cloud project storing the Operating System image for the
+        node pool. This is a private feature, please contact your Google
+        account team for allowlisting this feature.
+
      --image-type=IMAGE_TYPE
         The image type to use for the node pool. Defaults to server-specified.
 
@@ -547,7 +570,8 @@ FLAGS
 
      --metadata-from-file=KEY=LOCAL_FILE_PATH,[...]
         Same as --metadata except that the value for the entry will be read
-        from a local file.
+        from a local file. A value can be read from standard input by
+        specifying ``-'' as the file path.
 
      --min-cpu-platform=PLATFORM
         When specified, the nodes for the new node pool will be scheduled on
@@ -881,7 +905,10 @@ FLAGS
 
      --system-config-from-file=PATH_TO_FILE
         Path of the YAML/JSON file that contains the node configuration,
-        including Linux kernel parameters (sysctls) and kubelet configs.
+        including Linux kernel parameters (sysctls) and kubelet configs. For
+        more information about the configuration options, such as supported
+        machine series and limits, see Customize node system config
+        (https://docs.cloud.google.com/kubernetes-engine/docs/how-to/node-system-config#kubelet-options).
 
         Examples:
 
@@ -910,6 +937,11 @@ FLAGS
               cgroupMode: 'CGROUP_MODE_V2'
               nodeKernelModuleLoading:
                 policy: 'ENFORCE_SIGNED_MODULES'
+              nodeVfioConfig:
+                dmaEntryLimit: 65536
+              diskIoScheduler:
+                nodeSystemIoScheduler: 'bfq'
+                nodeAttachedDiskIoScheduler: 'mq-deadline'
 
         List of supported kubelet configs in 'kubeletConfig'.
 
@@ -978,6 +1010,10 @@ FLAGS
                                                   between [2, 5].)
           crashLoopBackOff                        specify crashloopbackoff
                                                   thresholds
+          reservedSystemCpus                      string. The list of CPUs
+                                                  reserved for host system
+                                                  services (for example, '0-3'
+                                                  or '0,1').
 
         List of supported keys in memoryManager in 'kubeletConfig'.
 
@@ -1282,6 +1318,22 @@ FLAGS
                                                       DO_NOT_ENFORCE_SIGNED_MODU
                                                       LES, POLICY_UNSPECIFIED
 
+        List of supported keys in 'nodeVfioConfig' under 'linuxConfig'.
+
+          KEY                                         VALUE
+          dmaEntryLimit                               integer between [65535,
+                                                      4194304]
+
+        List of supported keys in 'diskIoScheduler' under 'linuxConfig'.
+
+          KEY                                         VALUE
+          nodeSystemIoScheduler                       string. Supported values:
+                                                      'mq-deadline', 'bfq',
+                                                      'kyber', 'none'.
+          nodeAttachedDiskIoScheduler                 string. Supported values:
+                                                      'mq-deadline', 'bfq',
+                                                      'kyber', 'none'.
+
         The upper limit for total allocated hugepage size differs based upon
         machine size.
 
@@ -1387,11 +1439,12 @@ FLAGS
 
      --windows-os-version=WINDOWS_OS_VERSION
         Specifies the Windows Server Image to use when creating a Windows node
-        pool. Valid variants can be "ltsc2019", "ltsc2022". It means using
-        LTSC2019 server image or LTSC2022 server image. If the node pool
-        doesn't specify a Windows Server Image Os version, then Ltsc2019 will
-        be the default one to use. WINDOWS_OS_VERSION must be one of: ltsc2019,
-        ltsc2022.
+        pool. Valid variants can be "ltsc2019", "ltsc2022", "ltsc2025". It
+        means using LTSC2019 server image, LTSC2022 server image or LTSC2025
+        server image. If the node pool doesn't specify a Windows Server Image
+        OS version, then the default depends on the node version: Ltsc2019 for
+        node versions before 1.37, and Ltsc2022 for node versions 1.37 and
+        later. WINDOWS_OS_VERSION must be one of: ltsc2019, ltsc2022, ltsc2025.
 
      --workload-metadata=WORKLOAD_METADATA
         Type of metadata server available to pods running in the node pool.
@@ -1560,7 +1613,7 @@ FLAGS
           See https://cloud.google.com/compute/docs/disks/local-ssd for more
           information.
 
-       --ephemeral-storage-local-ssd[=[count=COUNT]]
+       --ephemeral-storage-local-ssd[=[capacity=CAPACITY],[count=COUNT]]
           Parameters for the ephemeral storage filesystem. If unspecified,
           ephemeral storage is backed by the boot disk.
 
@@ -1570,7 +1623,7 @@ FLAGS
                   --cluster=example cluster --ephemeral-storage-local-ssd count=2
 
           'count' specifies the number of local SSDs to use to back ephemeral
-          storage. Local SDDs use NVMe interfaces. For first- and
+          storage. Local SSDs use NVMe interfaces. For first- and
           second-generation machine types, a nonzero count field is required
           for local ssd to be configured. For third-generation machine types,
           the count field is optional because the count is inferred from the
@@ -1676,7 +1729,7 @@ FLAGS
 
      --reservation-affinity=RESERVATION_AFFINITY
         The type of the reservation for the node pool. RESERVATION_AFFINITY
-        must be one of: any, none, specific.
+        must be one of: any, none, specific, any-reservation-then-fail.
 
      Options to specify the node identity.
 

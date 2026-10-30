@@ -1,5 +1,6 @@
 NAME
-    gcloud lustre instances reschedule-maintenance - reschedule instances
+    gcloud lustre instances reschedule-maintenance - reschedules a planned
+        maintenance window for a Managed Lustre instance
 
 SYNOPSIS
     gcloud lustre instances reschedule-maintenance
@@ -9,12 +10,27 @@ SYNOPSIS
         [GCLOUD_WIDE_FLAG ...]
 
 DESCRIPTION
-    reschedule instances
+    Reschedules a planned maintenance window for a Managed Lustre instance.
 
 EXAMPLES
-    To reschedule all instances, run:
+    To reschedule maintenance immediately for an instance my-instance in
+    location us-central1-a, run:
 
-        $ gcloud lustre instances reschedule-maintenance
+        $ gcloud lustre instances reschedule-maintenance my-instance \
+            --location=us-central1-a --reschedule-type=immediate
+
+    To reschedule maintenance to the next available window for an instance
+    my-instance in location us-central1-a, run:
+
+        $ gcloud lustre instances reschedule-maintenance my-instance \
+            --location=us-central1-a --reschedule-type=next-available-window
+
+    To reschedule maintenance to a specific time for an instance my-instance in
+    location us-central1-a, run:
+
+        $ gcloud lustre instances reschedule-maintenance my-instance \
+            --location=us-central1-a --reschedule-type=by-time \
+            --reschedule-schedule-time="2026-09-01T10:00:00Z"
 
 POSITIONAL ARGUMENTS
      Instance resource - Format:
@@ -55,7 +71,7 @@ REQUIRED FLAGS
          by-time
             Reschedule to a specific time.
          immediate
-            Apply update immediately
+            Apply update immediately.
          next-available-window
             Reschedule to the next available window.
 

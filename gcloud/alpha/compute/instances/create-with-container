@@ -29,13 +29,14 @@ SYNOPSIS
         [--disk=[auto-delete=AUTO-DELETE],[boot=BOOT],[device-name=DEVICE-NAME],
           [force-attach=FORCE-ATTACH],
           [interface=INTERFACE],[mode=MODE],[name=NAME],[scope=SCOPE]]
-        [--[no-]enable-nested-virtualization]
+        [--[no-]enable-nested-virtualization] [--[no-]expose-host-topology]
         [--external-ipv6-address=EXTERNAL_IPV6_ADDRESS]
         [--external-ipv6-prefix-length=EXTERNAL_IPV6_PREFIX_LENGTH]
         [--graceful-shutdown]
         [--graceful-shutdown-max-duration=GRACEFUL_SHUTDOWN_MAX_DURATION]
         [--host-error-timeout-seconds=HOST_ERROR_TIMEOUT_SECONDS]
         [--identity=IDENTITY] [--[no-]identity-certificate]
+        [--identity-type=IDENTITY_TYPE]
         [--instance-termination-action=INSTANCE_TERMINATION_ACTION]
         [--internal-ipv6-address=INTERNAL_IPV6_ADDRESS]
         [--internal-ipv6-prefix-length=INTERNAL_IPV6_PREFIX_LENGTH]
@@ -64,8 +65,8 @@ SYNOPSIS
         [--stack-type=STACK_TYPE] [--subnet=SUBNET] [--tags=TAG,[TAG,...]]
         [--termination-time=TERMINATION_TIME]
         [--threads-per-core=THREADS_PER_CORE]
-        [--visible-core-count=VISIBLE_CORE_COUNT] [--zone=ZONE]
-        [--address=ADDRESS | --no-address]
+        [--visible-core-count=VISIBLE_CORE_COUNT] [--vsock-mode=VSOCK_MODE]
+        [--zone=ZONE] [--address=ADDRESS | --no-address]
         [--confidential-compute
           | --confidential-compute-type=CONFIDENTIAL_COMPUTE_TYPE]
         [--custom-cpu=CUSTOM_CPU --custom-memory=CUSTOM_MEMORY
@@ -397,6 +398,14 @@ FLAGS
             ▸ SCSI
             ▸ NVME
 
+         on-update-action
+            Specifies the action to take on instance update with this disk. The
+            default action is to use the existing disk. The value must be one
+            of the following:
+            ▸ USE_EXISTING_DISK
+            ▸ RECREATE_DISK
+            ▸ RECREATE_DISK_IF_SOURCE_CHANGED
+
          multi-writer
             If yes, the disk is created in multi-writer mode so that it can be
             attached with read-write access to two VMs. The default value is
@@ -496,6 +505,11 @@ FLAGS
         --enable-nested-virtualization to enable and
         --no-enable-nested-virtualization to disable.
 
+     --[no-]expose-host-topology
+        If true, exposes the hashed physical host ID in the VM's
+        ResourceStatus. Use --expose-host-topology to enable and
+        --no-expose-host-topology to disable.
+
      --external-ipv6-address=EXTERNAL_IPV6_ADDRESS
         Assigns the given external IPv6 address to the instance that is
         created. The address must be the first IP address in the range. This
@@ -529,6 +543,17 @@ FLAGS
         Enables or disables managed workload identity certificates on a VM. Use
         --identity-certificate to enable and --no-identity-certificate to
         disable.
+
+     --identity-type=IDENTITY_TYPE
+        Configures the identity type to use for the instance. IDENTITY_TYPE
+        must be one of:
+
+         AGENT_IDENTITY
+            Use an agent identity.
+         IDENTITY_TYPE_UNSPECIFIED
+            Use an unspecified identity type.
+         SERVICE_ACCOUNT
+            Use a service account.
 
      --instance-termination-action=INSTANCE_TERMINATION_ACTION
         Specifies the termination action that will be taken upon VM preemption
@@ -594,6 +619,10 @@ FLAGS
 
      --local-ssd=[device-name=DEVICE-NAME],[interface=INTERFACE],[size=SIZE]
         Attaches a local SSD to the instances.
+
+        This flag requires a value. To attach a local SSD with the default
+        settings, specify at least one of the keys below (for example,
+        --local-ssd=interface=SCSI) or pass an empty value (--local-ssd="").
 
          device-name
             Optional. A name that indicates the disk name the guest operating
@@ -678,8 +707,9 @@ FLAGS
 
      --metadata-from-file=KEY=LOCAL_FILE_PATH,[...]
         Same as --metadata except that the value for the entry will be read
-        from a local file. This is useful for values that are too large such as
-        startup-script contents.
+        from a local file. A value can be read from standard input by
+        specifying ``-'' as the file path. This is useful for values that are
+        too large such as startup-script contents.
 
      --min-cpu-platform=PLATFORM
         When specified, the VM will be scheduled on host with specified CPU
@@ -733,7 +763,7 @@ FLAGS
             one of: PREMIUM, STANDARD. The default value is PREMIUM.
 
          private-network-ip
-            Assigns the given RFC1918 IP address to the interface.
+            Assigns the given internal IPv4 address to the interface.
 
          subnet
             Specifies the subnet that the interface will be part of. If network
@@ -804,6 +834,10 @@ FLAGS
             Specifies the network attachment that this interface should connect
             to. Mutually exclusive with --network and --subnet flags.
 
+         enable-vpc-scoped-dns
+            If specified with network-attachment, DNS resolution will be
+            enabled over this interface.
+
          service-class-id
             The regional Service Class ID for the producer service associated
             with this network interface. Can only be used with
@@ -824,6 +858,10 @@ FLAGS
             VM, regardless of whether the traffic is going to internal IP or
             external IP destinations. The following tier values are allowed:
             [DEFAULT,TIER_1]
+
+         external-ip-egress-bandwidth-tier
+            The network performance tier for VMs. The following tier values are
+            allowed: [DEFAULT,TIER_1]
 
      --network-tier=NETWORK_TIER
         Specifies the network tier that will be used to configure the instance.
@@ -848,8 +886,8 @@ FLAGS
         inherit-subnetwork.
 
      --private-network-ip=PRIVATE_NETWORK_IP
-        Specifies the RFC1918 IP to assign to the instance. The IP should be in
-        the subnet or legacy network IP range.
+        Specifies the internal IPv4 address to assign to the instance. The IP
+        should be in the subnet or legacy network IP range.
 
      --provisioning-model=PROVISIONING_MODEL
         Specifies the provisioning model for your VM instances. This choice
@@ -999,6 +1037,10 @@ FLAGS
         guest operating system is this number of cores multiplied by the
         instance's count of visible threads per physical core.
 
+     --vsock-mode=VSOCK_MODE
+        Specifies the vsock mode for the instance. VSOCK_MODE must be one of:
+        enabled, disabled.
+
      --zone=ZONE
         Zone of the instances to create. If not specified, you might be
         prompted to select a zone (interactive mode only). gcloud attempts to
@@ -1057,8 +1099,16 @@ FLAGS
           both of which are AMD virtualization features for running
           confidential instances. Trust Domain eXtension based on Intel
           virtualization features for running confidential instances is also
-          supported. CONFIDENTIAL_COMPUTE_TYPE must be one of:
+          supported. Arm Confidential Compute Architecture for running
+          confidential instances is also supported. Bare Metal Secure AI for
+          running confidential instances is also supported.
 
+          CONFIDENTIAL_COMPUTE_TYPE must be one of:
+
+           BMSAI
+              Bare Metal Secure AI
+           CCA
+              Arm Confidential Compute Architecture
            SEV
               Secure Encrypted Virtualization
            SEV_SNP

@@ -10,6 +10,7 @@ SYNOPSIS
         [--row-key-schema-definition-file=ROW_KEY_SCHEMA_DEFINITION_FILE]
         [--row-key-schema-pre-encoded-bytes] [--splits=[SPLITS,...]]
         [--tiered-storage-infrequent-access-older-than=TIERED_STORAGE_INFREQUENT_ACCESS_OLDER_THAN]
+        [--timestamp-granularity=TIMESTAMP_GRANULARITY]
         [--enable-automated-backup
           | --automated-backup-locations=[LOCATION,...]
           --automated-backup-retention-period=AUTOMATED_BACKUP_RETENTION_PERIOD]
@@ -175,29 +176,43 @@ OPTIONAL FLAGS
         See $ gcloud topic datetimes for information on absolute duration
         formats.
 
+     --timestamp-granularity=TIMESTAMP_GRANULARITY
+        The granularity at which timestamps are stored in this table. The
+        granularity is immutable (fixed at table creation) and defaults to
+        millis. Timestamps not matching the granularity will be rejected.
+        Microsecond granularity is supported only for Enterprise Plus
+        instances. TIMESTAMP_GRANULARITY must be one of:
+
+         micros
+            The table keeps data versioned at a granularity of 1 microsecond.
+
+         millis
+            The table keeps data versioned at a granularity of 1 millisecond.
+
      At most one of these can be specified:
 
        --enable-automated-backup
           Once set, enables the default automated backup policy
-          (retention_period=7d, frequency=1d) for the table.
+          (retention_period=7d, frequency=1d) for the table. Defaults to no
+          automated backup policy if omitted.
 
        Or at least one of these can be specified:
 
          Group for automated backup policy parameters.
 
          --automated-backup-locations=[LOCATION,...]
-            List of Cloud Bigtable zones where automated backups are allowed to
-            be created. If empty, automated backups will be created in all
-            zones of the instance. Locations are in the format
-            projects/{project}/locations/{zone}. Setting this flag will enable
+            List of Cloud Bigtable zones where you can create automated
+            backups. If empty, automated backups will be created in all zones
+            of the instance. Locations are in the format
+            projects/{project}/locations/{zone}. Setting this flag enables
             automated backup for the table. If automated backup retention
             period is not specified, it defaults to 7 days.
 
          --automated-backup-retention-period=AUTOMATED_BACKUP_RETENTION_PERIOD
             The retention period of automated backup in the format of 30d for
             30 days. Min retention period is 3d and max is 90d. Setting this
-            flag will enable automated backup for the table. If automated
-            backup retention period is not specified, it defaults to 7 days.
+            flag enables automated backup for the table. If automated backup
+            retention period is not specified, it defaults to 7 days.
 
 GCLOUD WIDE FLAGS
     These flags are available to all commands: --access-token-file, --account,

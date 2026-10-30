@@ -9,10 +9,12 @@ SYNOPSIS
           | --manifest-location=MANIFEST_LOCATION)
           | --dry-run-job-id=DRY_RUN_JOB_ID
           | [--insights-dataset-config=INSIGHTS_DATASET_CONFIG
-          --target-project=TARGET_PROJECT
-          : --bucket-filters=BUCKET_FILTERS --object-filters=OBJECT_FILTERS])
+          --target-project=TARGET_PROJECT : --bucket-filters=BUCKET_FILTERS
+          --object-filters=OBJECT_FILTERS [--target-locations=[LOCATIONS,...]
+          : --target-snapshot-time=TARGET_SNAPSHOT_TIME]])
         (--put-metadata=KEY=VALUE,[KEY=VALUE,...]
           | --rewrite-object=KEY=VALUE,[KEY=VALUE,...]
+          | --set-object-acls-from-file=ACL_UPDATES_FILE
           | --clear-all-object-custom-contexts
           | --clear-object-custom-contexts=[CUSTOM_CONTEXTS_KEYS,...]
           --update-object-custom-contexts=[CUSTOM_CONTEXTS_KEYS_AND_VALUES,...]
@@ -65,6 +67,15 @@ EXAMPLES
           --put-metadata=Content-Disposition=inline,Content-Language=en,\
         Retain-Until=2025-01-01T00:00:00Z,Retention-Mode=locked
 
+    The following example command creates a batch job, named my-job, that
+    removes the object custom context key1 and updates key2 to val2 and key3 to
+    val3 on bucket my-bucket for objects with prefixes prefix1 or prefix2:
+
+        $ gcloud alpha storage batch-operations jobs create my-job \
+          --bucket=my-bucket --included-object-prefixes=prefix1,prefix2 \
+          --clear-object-custom-contexts=key1 \
+          --update-object-custom-contexts=key2=val2,key3=val3
+
     The following example command creates a batch job, named my-job, that puts
     object event based hold on objects in bucket my-bucket with logging config
     enabled for corresponding transform action and succeeded and failed action
@@ -82,10 +93,22 @@ EXAMPLES
           --target-project=my-project \
           --insights-dataset-config=projects/my-project/locations/\
         us-central1/datasetConfigs/my-config \
-            --bucket-filters="bucket_name == 'my-bucket'" \
+            --bucket-filters="name == 'my-bucket'" \
             --object-filters="size > 100" \
             --put-metadata=Retain-Until=2025-01-01T00:00:00Z,\
         Retention-Mode=locked
+
+    The following example command creates a batch job, named my-job, that uses
+    a project as the source with specific target locations and snapshot
+    timestamp:
+
+        $ gcloud alpha storage batch-operations jobs create my-job \
+          --target-project=my-project \
+          --insights-dataset-config=projects/my-project/locations/\
+        us-central1/datasetConfigs/my-config \
+            --target-locations=us-central1,us-east1 \
+            --target-snapshot-time=2024-01-02T03:04:05Z \
+            --put-metadata=Retention-Mode=locked
 
 POSITIONAL ARGUMENTS
      Batch job resource - The batch job to create. This represents a Cloud
@@ -180,6 +203,25 @@ REQUIRED FLAGS
               Filters expressed in Common Expression Language (CEL) to apply to
               objects. E.g. "size > 100".
 
+           --target-locations=[LOCATIONS,...]
+              A comma-separated list of Cloud Storage locations (e.g.,
+              us-central1) to include in the job. Only buckets and objects
+              within these locations will be discovered from the configured
+              Storage Insights dataset.
+
+              This flag argument must be specified if any of the other
+              arguments in this group are specified.
+
+           --target-snapshot-time=TARGET_SNAPSHOT_TIME
+              The exact Storage Insights snapshot timestamp to use for the job
+              compatible with the RFC 3339 format (e.g.,
+              2024-01-02T03:04:00.123456Z). Can only be specified if
+              --target-locations is specified. If omitted, the job
+              automatically defaults to the most recent snapshot timestamp that
+              is successfully populated in both object and bucket attributes
+              views across all specified locations. This snapshot time is
+              precise to the microsecond. Any finer precision is truncated.
+
      Transformation to be performed on the objects.
 
      Exactly one of these must be specified:
@@ -220,6 +262,20 @@ REQUIRED FLAGS
           specified by separating them with commas. For example:
 
           ▸ --rewrite-object=kms-key=projects/PROJECT_ID/locations/LOCATION/keyRings/KEY_RING/cryptoKeys/CRYPTO_KEY,storage-class=STANDARD
+
+       --set-object-acls-from-file=ACL_UPDATES_FILE
+          Path to a local YAML or JSON file containing object ACL updates. The
+          file must use the following format:
+
+          grants:
+          ▸ entity: ENTITY role: ROLE remove_entities:
+          ▸ ENTITY
+
+          For example:
+
+          grants:
+          ▸ entity: allAuthenticatedUsers role: READER remove_entities:
+          ▸ allUsers
 
        Or at most one of these can be specified:
 

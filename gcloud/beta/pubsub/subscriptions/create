@@ -17,7 +17,9 @@ SYNOPSIS
           | --use-topic-schema] | [--bigtable-table=BIGTABLE_TABLE
           : --bigtable-app-profile-id=BIGTABLE_APP_PROFILE_ID
           --bigtable-service-account-email=BIGTABLE_SERVICE_ACCOUNT_EMAIL
-          --bigtable-write-metadata]
+          --bigtable-write-metadata --bigtable-use-row-key-schema
+          | [--bigtable-key-fields=[KEY_FIELD,...]
+          : --bigtable-delimiter=BIGTABLE_DELIMITER]]
           | [--cloud-storage-bucket=CLOUD_STORAGE_BUCKET
           : --cloud-storage-file-datetime-format=CLOUD_STORAGE_FILE_DATETIME_FORMAT --cloud-storage-file-prefix=CLOUD_STORAGE_FILE_PREFIX --cloud-storage-file-suffix=CLOUD_STORAGE_FILE_SUFFIX --cloud-storage-max-bytes=CLOUD_STORAGE_MAX_BYTES --cloud-storage-max-duration=CLOUD_STORAGE_MAX_DURATION --cloud-storage-max-messages=CLOUD_STORAGE_MAX_MESSAGES --cloud-storage-output-format=OUTPUT_FORMAT; default="text" --cloud-storage-service-account-email=CLOUD_STORAGE_SERVICE_ACCOUNT_EMAIL --cloud-storage-use-topic-schema --cloud-storage-write-metadata]]
         [--max-delivery-attempts=MAX_DELIVERY_ATTEMPTS
@@ -224,6 +226,31 @@ OPTIONAL FLAGS
           fields are put in their own fields while all other message properties
           other than data (for example, an ordering_key, if present) are added
           as entries in the attributes map.
+
+       At most one of these can be specified:
+
+         --bigtable-use-row-key-schema
+            Whether or not to write Bigtable row keys for each message based on
+            the row key schema of the target table. Only one of
+            --bigtable-use-row-key-schema or --bigtable-key-fields can be
+            specified.
+
+         Or at least one of these can be specified:
+
+           Bigtable Delimited Key Options.
+
+           --bigtable-key-fields=[KEY_FIELD,...]
+              The Pub/Sub message fields that will be joined for the Bigtable
+              row key when writing to Bigtable. Only one of
+              --bigtable-use-row-key-schema or --bigtable-key-fields can be
+              specified.
+
+              This flag argument must be specified if any of the other
+              arguments in this group are specified.
+
+           --bigtable-delimiter=BIGTABLE_DELIMITER
+              The delimiter to use when joining the Bigtable row key fields.
+              Only allowed if --bigtable-key-fields is specified.
 
        Cloud Storage Config Options. The Cloud Pub/Sub service account
        associated with the enclosing subscription's parent project (i.e.,

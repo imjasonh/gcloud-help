@@ -3,7 +3,12 @@ NAME
 
 SYNOPSIS
     gcloud compute instances update INSTANCE_NAME [--[no-]deletion-protection]
-        [--[no-]enable-display-device] [--min-cpu-platform=PLATFORM]
+        [--[no-]enable-display-device] [--[no-]expose-host-topology]
+        [--[no-]graceful-shutdown]
+        [--graceful-shutdown-max-duration=GRACEFUL_SHUTDOWN_MAX_DURATION]
+        [--identity=IDENTITY] [--[no-]identity-certificate]
+        [--identity-type=IDENTITY_TYPE] [--min-cpu-platform=PLATFORM]
+        [--most-disruptive-allowed-action=MOST_DISRUPTIVE_ALLOWED_ACTION]
         [--[no-]shielded-integrity-monitoring]
         [--shielded-learn-integrity-policy] [--[no-]shielded-secure-boot]
         [--[no-]shielded-vtpm] [--update-labels=[KEY=VALUE,...]] [--zone=ZONE]
@@ -51,6 +56,42 @@ FLAGS
         Enable a display device on VM instances. Use --enable-display-device to
         enable and --no-enable-display-device to disable.
 
+     --[no-]expose-host-topology
+        If true, exposes the hashed physical host ID in the VM's
+        ResourceStatus. Use --expose-host-topology to enable and
+        --no-expose-host-topology to disable.
+
+     --[no-]graceful-shutdown
+        Enables or disables graceful shutdown for the instance. Use
+        --graceful-shutdown to enable and --no-graceful-shutdown to disable.
+
+     --graceful-shutdown-max-duration=GRACEFUL_SHUTDOWN_MAX_DURATION
+        Specifies the maximum time for the graceful shutdown. After this time,
+        the instance is set to STOPPING even if tasks are still running.
+        Specify the time as the number of hours, minutes, or seconds followed
+        by h, m, and s respectively. For example, specify 30m for 30 minutes or
+        20m10s for 20 minutes and 10 seconds. The value must be between 1
+        second and 1 hour.
+
+     --identity=IDENTITY
+        The workload identity to use for the instance.
+
+     --[no-]identity-certificate
+        Enables or disables managed workload identity certificates on a VM. Use
+        --identity-certificate to enable and --no-identity-certificate to
+        disable.
+
+     --identity-type=IDENTITY_TYPE
+        Configures the identity type to use for the instance. IDENTITY_TYPE
+        must be one of:
+
+         AGENT_IDENTITY
+            Use an agent identity.
+         IDENTITY_TYPE_UNSPECIFIED
+            Use an unspecified identity type.
+         SERVICE_ACCOUNT
+            Use a service account.
+
      --min-cpu-platform=PLATFORM
         When specified, the VM will be scheduled on host with specified CPU
         architecture or a newer one. To list available CPU platforms in given
@@ -65,6 +106,12 @@ FLAGS
 
         You can find more information on-line:
         https://cloud.google.com/compute/docs/instances/specify-min-cpu-platform
+
+     --most-disruptive-allowed-action=MOST_DISRUPTIVE_ALLOWED_ACTION
+        If specified, Compute Engine returns an error if the update requires a
+        higher action to be applied to the instance. If not specified, the
+        default will be REFRESH. MOST_DISRUPTIVE_ALLOWED_ACTION must be one of:
+        NO_EFFECT, REFRESH, RESTART.
 
      --[no-]shielded-integrity-monitoring
         Enables monitoring and attestation of the boot integrity of the

@@ -5,8 +5,9 @@ NAME
 SYNOPSIS
     gcloud beta run worker-pools deploy [[WORKER_POOL] --region=REGION]
         [--async] [--breakglass=JUSTIFICATION] [--container=CONTAINER]
-        [--description=DESCRIPTION] [--gpu-type=GPU_TYPE]
-        [--[no-]gpu-zonal-redundancy] [--instances=INSTANCES] [--no-promote]
+        [--description=DESCRIPTION] [--dry-run] [--endpoint-mode=ENDPOINT_MODE]
+        [--gpu-type=GPU_TYPE] [--[no-]gpu-zonal-redundancy]
+        [--instances=INSTANCES] [--no-promote]
         [--remove-containers=[CONTAINER,...]]
         [--revision-suffix=REVISION_SUFFIX] [--service-account=SERVICE_ACCOUNT]
         [--vpc-egress=VPC_EGRESS]
@@ -20,8 +21,9 @@ SYNOPSIS
           --args=[ARG,...] --clear-volume-mounts --command=[COMMAND,...]
           --cpu=CPU --depends-on=[CONTAINER,...] --gpu=GPU --memory=MEMORY
           --remove-volume-mount=[MOUNT_PATH,...]
-          --workdir=WORKDIR --clear-env-vars | --env-vars-file=FILE_PATH
-          | --set-env-vars=[KEY=VALUE,...] | --remove-env-vars=[KEY,...]
+          --[no-]sandbox-launcher --workdir=WORKDIR --clear-env-vars
+          | --env-vars-file=FILE_PATH | --set-env-vars=[KEY=VALUE,...]
+          | --remove-env-vars=[KEY,...]
           --update-env-vars=[KEY=VALUE,...] --clear-secrets
           | --set-secrets=[KEY=VALUE,...] | --remove-secrets=[KEY,...]
           --update-secrets=[KEY=VALUE,...] --image=IMAGE | --source=SOURCE]
@@ -108,6 +110,28 @@ FLAGS
 
      --description=DESCRIPTION
         Provides an optional, human-readable description of the service.
+
+     --dry-run
+        If set to true, only validates the configuration. The configuration is
+        not applied.
+
+     --endpoint-mode=ENDPOINT_MODE
+        Specifies endpoint mode for a given command. Regional endpoints provide
+        enhanced data residency and reliability by ensuring your request is
+        handled entirely within the specified Google Cloud region. This differs
+        from global endpoints, which may process parts of the request outside
+        the target region. Overrides the default regional/endpoint_mode
+        property value for this command invocation. ENDPOINT_MODE must be one
+        of:
+
+         global
+            (Default) Use global rather than regional endpoints.
+         regional
+            Only use regional endpoints. An error will be raised if a regional
+            endpoint is not available for a given command.
+         regional-preferred
+            Use regional endpoints when available, otherwise use global
+            endpoints. Recommended for most users.
 
      --gpu-type=GPU_TYPE
         The GPU type to use.
@@ -287,8 +311,8 @@ FLAGS
      --cpu=CPU
         Set a CPU limit in Kubernetes cpu units.
 
-        Cloud Run supports values fractional values below 1, 1, 2, 4, and 8.
-        Some CPU values requires a minimum Memory --memory value.
+        Cloud Run supports values 1, 2, 4, and 8. Some CPU values requires a
+        minimum Memory --memory value.
 
      --depends-on=[CONTAINER,...]
         List of container dependencies to add to the current container.
@@ -303,6 +327,10 @@ FLAGS
      --remove-volume-mount=[MOUNT_PATH,...]
         Removes the volume mounted at the specified path from the current
         container.
+
+     --[no-]sandbox-launcher
+        Set the container as a sandbox supervisor to launch sandboxes. Use
+        --sandbox-launcher to enable and --no-sandbox-launcher to disable.
 
      --workdir=WORKDIR
         Working directory of the container process. If not specified, the
@@ -501,6 +529,12 @@ GCLOUD WIDE FLAGS
     --trace-token, --user-output-enabled, --verbosity.
 
     Run $ gcloud help for details.
+
+REGIONAL ENDPOINTS
+    This command supports regional endpoints. To use regional endpoints for
+    this command, use the --endpoint-mode=regional-preferred flag. To use
+    regional endpoints by default, run $ gcloud config set
+    regional/endpoint_mode regional-preferred.
 
 NOTES
     This command is currently in beta and might change without notice. These

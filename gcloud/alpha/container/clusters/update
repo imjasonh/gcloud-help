@@ -34,15 +34,15 @@ SYNOPSIS
           | --enable-legacy-lustre-port
           | --enable-logging-monitoring-system-only | --enable-multi-networking
           | --enable-network-policy | --enable-pod-security-policy
-          | --enable-private-nodes | --[no-]enable-ray-cluster-logging
-          | --[no-]enable-ray-cluster-monitoring | --enable-service-externalips
-          | --enable-shielded-nodes | --enable-stackdriver-kubernetes
-          | --enable-vertical-pod-autoscaling | --gateway-api=GATEWAY_API
-          | --generate-password | --hpa-profile=HPA_PROFILE
-          | --identity-provider=IDENTITY_PROVIDER
+          | --enable-private-nodes | --enable-service-externalips
+          | --enable-shielded-nodes | --enable-slice-controller
+          | --enable-stackdriver-kubernetes | --enable-vertical-pod-autoscaling
+          | --gateway-api=GATEWAY_API | --generate-password
+          | --hpa-profile=HPA_PROFILE | --identity-provider=IDENTITY_PROVIDER
           | --in-transit-encryption=IN_TRANSIT_ENCRYPTION
           | --logging-variant=LOGGING_VARIANT | --maintenance-window=START_TIME
           | --network-performance-configs=[PROPERTY1=VALUE1,...]
+          | --node-creation-mode=NODE_CREATION_MODE
           | --node-pool-upgrade-concurrency-config=[max-count=MAX-COUNT]
           | --notification-config=[pubsub=ENABLED|DISABLED,
           pubsub-topic=TOPIC,...] | --patch-update=[PATCH_UPDATE]
@@ -79,7 +79,7 @@ SYNOPSIS
           --fleet-project=PROJECT_ID_OR_NUMBER
           --membership-type=MEMBERSHIP_TYPE --unset-membership-type
           | --clear-maintenance-minor-version-disruption-interval
-          | --maintenance-minor-version-disruption-interval=MAINTENANCE_MINOR_VERSION_DISRUPTION_INTERVAL --clear-maintenance-patch-version-disruption-interval | --maintenance-patch-version-disruption-interval=MAINTENANCE_PATCH_VERSION_DISRUPTION_INTERVAL | --clear-maintenance-window | --remove-maintenance-exclusion=NAME | [(--add-maintenance-exclusion-end=TIME_STAMP | --add-maintenance-exclusion-until-end-of-support) : --add-maintenance-exclusion-name=NAME --add-maintenance-exclusion-scope=SCOPE --add-maintenance-exclusion-start=TIME_STAMP] | --maintenance-window-end=TIME_STAMP --maintenance-window-recurrence=RRULE --maintenance-window-start=TIME_STAMP | --clear-resource-usage-bigquery-dataset | --enable-network-egress-metering --enable-resource-consumption-metering --resource-usage-bigquery-dataset=RESOURCE_USAGE_BIGQUERY_DATASET | --cluster-dns=CLUSTER_DNS --cluster-dns-domain=CLUSTER_DNS_DOMAIN --cluster-dns-scope=CLUSTER_DNS_SCOPE --additive-vpc-scope-dns-domain=ADDITIVE_VPC_SCOPE_DNS_DOMAIN | --disable-additive-vpc-scope | --dataplane-v2-observability-mode=DATAPLANE_V2_OBSERVABILITY_MODE | --disable-dataplane-v2-flow-observability | --enable-dataplane-v2-flow-observability --disable-dataplane-v2-metrics | --enable-dataplane-v2-metrics | --disable-auto-ipam | --enable-auto-ipam | --disable-l4-lb-firewall-reconciliation | --enable-l4-lb-firewall-reconciliation | --disable-pod-snapshots | --enable-pod-snapshots | --disable-scheduled-upgrades | --enable-scheduled-upgrades | --enable-authorized-networks-on-private-endpoint --enable-dns-access --enable-google-cloud-access --enable-ip-access --enable-k8s-certs-via-dns --enable-k8s-tokens-via-dns --enable-master-global-access --enable-private-endpoint --enable-master-authorized-networks --master-authorized-networks=NETWORK,
+          | --maintenance-minor-version-disruption-interval=MAINTENANCE_MINOR_VERSION_DISRUPTION_INTERVAL --clear-maintenance-patch-version-disruption-interval | --maintenance-patch-version-disruption-interval=MAINTENANCE_PATCH_VERSION_DISRUPTION_INTERVAL | --clear-maintenance-window | --remove-maintenance-exclusion=NAME | [(--add-maintenance-exclusion-end=TIME_STAMP | --add-maintenance-exclusion-until-end-of-support) : --add-maintenance-exclusion-name=NAME --add-maintenance-exclusion-scope=SCOPE --add-maintenance-exclusion-start=TIME_STAMP] | --maintenance-window-recurrence=RRULE --maintenance-window-start=TIME_STAMP (--maintenance-window-duration=PT1H23M45S | --maintenance-window-end=TIME_STAMP) | --clear-resource-usage-bigquery-dataset | --enable-network-egress-metering --enable-resource-consumption-metering --resource-usage-bigquery-dataset=RESOURCE_USAGE_BIGQUERY_DATASET | --cluster-dns=CLUSTER_DNS --cluster-dns-domain=CLUSTER_DNS_DOMAIN --cluster-dns-scope=CLUSTER_DNS_SCOPE --additive-vpc-scope-dns-domain=ADDITIVE_VPC_SCOPE_DNS_DOMAIN | --disable-additive-vpc-scope | --dataplane-v2-observability-mode=DATAPLANE_V2_OBSERVABILITY_MODE | --disable-dataplane-v2-flow-observability | --enable-dataplane-v2-flow-observability --disable-dataplane-v2-metrics | --enable-dataplane-v2-metrics | --disable-auto-ipam | --enable-auto-ipam | --disable-l4-lb-firewall-reconciliation | --enable-l4-lb-firewall-reconciliation | --disable-pod-snapshots | --enable-pod-snapshots | --disable-scheduled-upgrades | --enable-scheduled-upgrades | --enable-authorized-networks-on-private-endpoint --enable-dns-access --enable-google-cloud-access --enable-ip-access --enable-k8s-certs-via-dns --enable-k8s-tokens-via-dns --enable-master-global-access --enable-private-endpoint --enable-master-authorized-networks --master-authorized-networks=NETWORK,
           [NETWORK,...] | --enable-autoprovisioning
           --autoprovisioning-config-file=PATH_TO_FILE
           | --autoprovisioning-image-type=AUTOPROVISIONING_IMAGE_TYPE
@@ -101,7 +101,9 @@ SYNOPSIS
           --enable-insecure-binding-system-unauthenticated
           | --logging-service=LOGGING_SERVICE
           --monitoring-service=MONITORING_SERVICE
-          | --[no-]enable-secret-manager --[no-]enable-secret-manager-rotation
+          | --[no-]enable-ray-cluster-logging
+          --[no-]enable-ray-cluster-monitoring | --[no-]enable-secret-manager
+          --[no-]enable-secret-manager-rotation
           --secret-manager-rotation-interval=SECRET_MANAGER_ROTATION_INTERVAL
           | --[no-]enable-secret-sync --[no-]enable-secret-sync-rotation
           --secret-sync-rotation-interval=SECRET_SYNC_ROTATION_INTERVAL
@@ -113,6 +115,9 @@ SYNOPSIS
         [--location-policy=LOCATION_POLICY --max-nodes=MAX_NODES
           --min-nodes=MIN_NODES
           --total-max-nodes=TOTAL_MAX_NODES --total-min-nodes=TOTAL_MIN_NODES]
+        [--wiz-sensor-api-key-secret-uri=WIZ_SENSOR_API_KEY_SECRET_URI
+          --wiz-sensor-proxy-secret-uri=WIZ_SENSOR_PROXY_SECRET_URI
+          --wiz-sensor-registry-secret-uri=WIZ_SENSOR_REGISTRY_SECRET_URI]
         [GCLOUD_WIDE_FLAG ...]
 
 DESCRIPTION
@@ -455,9 +460,9 @@ REQUIRED FLAGS
           --no-enable-cilium-clusterwide-network-policy to disable.
 
        --enable-cost-allocation
-          Enable the cost management feature.
+          Enable the cost allocation feature.
 
-          When enabled, you can get informational GKE cost breakdowns by
+          When enabled, you can get informational GKE cost allocation by
           cluster, namespace and label in your billing data exported to
           BigQuery
           (https://cloud.google.com/billing/docs/how-to/export-data-bigquery).
@@ -603,16 +608,6 @@ REQUIRED FLAGS
               Modifications to this flag trigger a re-schedule operation on all existng
               workloads to run on different node VMs.
 
-       --[no-]enable-ray-cluster-logging
-          Enable automatic log processing sidecar for Ray clusters. Use
-          --enable-ray-cluster-logging to enable and
-          --no-enable-ray-cluster-logging to disable.
-
-       --[no-]enable-ray-cluster-monitoring
-          Enable automatic metrics collection for Ray clusters. Use
-          --enable-ray-cluster-monitoring to enable and
-          --no-enable-ray-cluster-monitoring to disable.
-
        --enable-service-externalips
           Enables use of services with externalIPs field.
 
@@ -621,6 +616,10 @@ REQUIRED FLAGS
           enable a more secure Node credential bootstrapping implementation.
           Starting with version 1.18, clusters will have Shielded GKE nodes by
           default.
+
+       --enable-slice-controller
+          Enable Slice Controller for the cluster. Use
+          --no-enable-slice-controller to disable.
 
        --enable-stackdriver-kubernetes
           (DEPRECATED) Enable Cloud Operations for GKE.
@@ -715,6 +714,17 @@ REQUIRED FLAGS
               See
               https://cloud.google.com/compute/docs/networking/configure-vm-with-high-bandwidth-configuration
               for more information.
+
+       --node-creation-mode=NODE_CREATION_MODE
+          Configures node creation mode for the cluster, either via kubelet or
+          via control plane. NODE_CREATION_MODE must be one of:
+
+           CONTROL_PLANE
+              registers nodes via control plane; kubelet registration will be
+              rejected. This selection will not take effect if you turn off
+              Shielded Nodes.
+           KUBELET
+              registers nodes via kubelet.
 
        --node-pool-upgrade-concurrency-config=[max-count=MAX-COUNT]
           Configure the concurrency settings for node pool auto upgrades.
@@ -943,6 +953,12 @@ REQUIRED FLAGS
           GcsFuseCsiDriver=ENABLED|DISABLED
           NodeReadinessController=ENABLED|DISABLED
 
+          The ConfigConnector add-on lags behind the latest open-source release
+          by 12 months or more. For the latest version,
+          CustomResourceDefinition of Google Cloud resources, and independent
+          upgrades, install the self-managed Config Connector Operator instead:
+          https://cloud.google.com/config-connector/docs/how-to/install-manually#switch-add-on.
+
        --update-labels=[KEY=VALUE,...]
           Labels to apply to the Google Cloud resources in use by the
           Kubernetes Engine cluster. These are unrelated to Kubernetes labels.
@@ -1110,7 +1126,7 @@ REQUIRED FLAGS
          --logging=[COMPONENT,...]
             Set the components that have logging enabled. Valid component
             values are: SYSTEM, WORKLOAD, API_SERVER, CONTROLLER_MANAGER,
-            SCHEDULER, KCP_HPA, NONE
+            SCHEDULER, KCP_HPA, KCP_VPA, NONE
 
             For more information, see
             https://cloud.google.com/kubernetes-engine/docs/concepts/about-logs#available-logs
@@ -1292,9 +1308,10 @@ REQUIRED FLAGS
 
            --add-maintenance-exclusion-scope=SCOPE
               Scope of the exclusion window to specify the type of upgrades
-              that the exclusion will apply to. Must be in one of no_upgrades,
-              no_minor_upgrades or no_minor_or_node_upgrades. If not specified
-              in an exclusion, defaults to no_upgrades.
+              that the exclusion will apply to. If not specified in an
+              exclusion, defaults to no_upgrades. SCOPE must be one of:
+              no_upgrades, no_minor_upgrades, no_minor_or_node_upgrades,
+              no_target_node_version_update.
 
            --add-maintenance-exclusion-start=TIME_STAMP
               Start time of the exclusion window (can occur in the past). If
@@ -1334,22 +1351,6 @@ REQUIRED FLAGS
                    --maintenance-window-end=2000-01-02T04:00:00Z \
                    --maintenance-window-recurrence=FREQ=DAILY
 
-           --maintenance-window-end=TIME_STAMP
-              The end time for calculating the duration of the maintenance
-              window, as expressed by the amount of time after the START_TIME,
-              in the same format. The value for END_TIME must be in the future,
-              relative to START_TIME. This only calculates the duration of the
-              window, and doesn't set when the maintenance window stops
-              recurring. Maintenance windows only stop recurring when they're
-              removed. See $ gcloud topic datetimes for information on time
-              formats.
-
-              This flag argument must be specified if any of the other
-              arguments in this group are specified.
-
-              This flag argument must be specified if any of the other
-              arguments in this group are specified.
-
            --maintenance-window-recurrence=RRULE
               An RFC 5545 RRULE, specifying how the window will recur. Note
               that minimum requirements for maintenance periods will be
@@ -1366,6 +1367,29 @@ REQUIRED FLAGS
 
               This flag argument must be specified if any of the other
               arguments in this group are specified.
+
+           Exactly one of these must be specified:
+
+             --maintenance-window-duration=PT1H23M45S
+                The duration of maintenance windows, expressed as an ISO 8601
+                duration (https://en.wikipedia.org/wiki/ISO_8601#Durations) in
+                hours, minutes, and seconds. You must set a maintenance window
+                to at least 4 hours (4H). Use this flag or the
+                --maintenance-window-end flag for the duration of the
+                maintenance window.
+
+             --maintenance-window-end=TIME_STAMP
+                The end time for calculating the duration of the maintenance
+                window, as expressed by the amount of time after the
+                START_TIME, in the same format. The value for END_TIME must be
+                in the future, relative to START_TIME. This only calculates the
+                duration of the window, and doesn't set when the maintenance
+                window stops recurring. Maintenance windows only stop recurring
+                when they're removed. See $ gcloud topic datetimes for
+                information on time formats.
+
+                This flag argument must be specified if any of the other
+                arguments in this group are specified.
 
        Or at most one of these can be specified:
 
@@ -1892,6 +1916,18 @@ REQUIRED FLAGS
 
        Or at least one of these can be specified:
 
+         --[no-]enable-ray-cluster-logging
+            Enable automatic log processing sidecar for Ray clusters. Use
+            --enable-ray-cluster-logging to enable and
+            --no-enable-ray-cluster-logging to disable.
+
+         --[no-]enable-ray-cluster-monitoring
+            Enable automatic metrics collection for Ray clusters. Use
+            --enable-ray-cluster-monitoring to enable and
+            --no-enable-ray-cluster-monitoring to disable.
+
+       Or at least one of these can be specified:
+
          Flags for Secret Manager configuration:
 
          --[no-]enable-secret-manager
@@ -1916,14 +1952,15 @@ REQUIRED FLAGS
          Flags for Secret Sync configuration:
 
          --[no-]enable-secret-sync
-            Enables the Secret Sync component. See
-            https://cloud.google.com/secret-manager/docs/sync-k8-secrets. Use
-            --enable-secret-sync to enable and --no-enable-secret-sync to
+            Enables the Secret Sync component. For details, see Synchronize
+            secrets to Kubernetes Secrets
+            (https://docs.cloud.google.com/secret-manager/docs/sync-k8-secrets).
+            Use --enable-secret-sync to enable and --no-enable-secret-sync to
             disable.
 
          --[no-]enable-secret-sync-rotation
-            Enables the rotation of secrets in the Secret Sync component.
-            provider component. Use --enable-secret-sync-rotation to enable and
+            Enables the rotation of secrets in the Secret Sync component. Use
+            --enable-secret-sync-rotation to enable and
             --no-enable-secret-sync-rotation to disable.
 
          --secret-sync-rotation-interval=SECRET_SYNC_ROTATION_INTERVAL
@@ -2049,6 +2086,26 @@ OPTIONAL FLAGS
         Minimum number of all nodes to which the node pool specified by
         --node-pool (or default node pool if unspecified) can scale. Ignored
         unless --enable-autoscaling is also specified.
+
+     Flags for Wiz Sensor configuration:
+
+     --wiz-sensor-api-key-secret-uri=WIZ_SENSOR_API_KEY_SECRET_URI
+        The Secret Manager URI for the Wiz API key secret, for example,
+        projects/my-project/secrets/my-api-key/versions/1 or
+        projects/my-project/secrets/my-api-key/versions/latest. Requires the
+        Wiz Sensor and Secret Sync addons to be enabled.
+
+     --wiz-sensor-proxy-secret-uri=WIZ_SENSOR_PROXY_SECRET_URI
+        The Secret Manager URI for the Wiz proxy configuration, for example,
+        projects/my-project/secrets/my-proxy-secret/versions/1 or
+        projects/my-project/secrets/my-proxy-secret/versions/latest. Requires
+        the Wiz Sensor and Secret Sync addons to be enabled.
+
+     --wiz-sensor-registry-secret-uri=WIZ_SENSOR_REGISTRY_SECRET_URI
+        The Secret Manager URI for the Wiz registry secret, for example,
+        projects/my-project/secrets/my-registry-secret/versions/1 or
+        projects/my-project/secrets/my-registry-secret/versions/latest.
+        Requires the Wiz Sensor and Secret Sync addons to be enabled.
 
 GCLOUD WIDE FLAGS
     These flags are available to all commands: --access-token-file, --account,

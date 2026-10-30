@@ -1,5 +1,5 @@
 NAME
-    gcloud beta app-lifecycle-manager rollouts create - create a Rollout
+    gcloud beta app-lifecycle-manager rollouts create - create a rollout
 
 SYNOPSIS
     gcloud beta app-lifecycle-manager rollouts create ROLLOUT
@@ -12,18 +12,41 @@ SYNOPSIS
         [GCLOUD_WIDE_FLAG ...]
 
 DESCRIPTION
-    (BETA) Create a Rollout
+    (BETA) Create an App Lifecycle Manager rollout.
+
+    A rollout represents a single execution of rolling out a release to the
+    target units, including its results. The rollout follows the settings of
+    the rollout kind that it stems from.
 
 EXAMPLES
-    To create the Rollout, run:
+    To create a rollout named my-rollout in location us-central1 that rolls out
+    the release my-release according to the rollout kind my-rollout-kind, run:
 
-        $ gcloud beta app-lifecycle-manager rollouts create
+        $ gcloud beta app-lifecycle-manager rollouts create my-rollout \
+            --location=us-central1 --release=my-release \
+            --rollout-kind=my-rollout-kind
+
+    To create a rollout named my-rollout that rolls out the release my-release
+    only to units that have the label env=prod, run:
+
+        $ gcloud beta app-lifecycle-manager rollouts create my-rollout \
+            --location=us-central1 --release=my-release \
+            --rollout-kind=my-rollout-kind \
+            --unit-filter="unit.labels['env'] == 'prod'"
+
+    To create a rollout named my-rollout that rolls out to all locations at
+    once and has the label env=prod, run:
+
+        $ gcloud beta app-lifecycle-manager rollouts create my-rollout \
+            --location=us-central1 --release=my-release \
+            --rollout-kind=my-rollout-kind \
+            --rollout-orchestration-strategy=Google.Cloud.Simple.AllAtOnce \
+            --labels=env=prod
 
 POSITIONAL ARGUMENTS
-     RolloutId resource - Identifier. The resource name (full URI of the
-     resource) following the standard naming scheme:
-
-         "projects/{project}/locations/{location}/rollout/{rollout_id}" This represents a Cloud resource. (NOTE) Some attributes are not given arguments in this group but can be set in other ways.
+     RolloutId resource - Rollout to create. This represents a Cloud resource.
+     (NOTE) Some attributes are not given arguments in this group but can be
+     set in other ways.
 
      To set the project attribute:
       ◆ provide the argument rollout on the command line with a fully
@@ -47,9 +70,9 @@ POSITIONAL ARGUMENTS
 REQUIRED FLAGS
      Exactly one of these must be specified:
 
-       FlagRelease resource - Name of the Flag Release that gets rolled out to
-       target Units. Required if no other type of release is specified. This
-       represents a Cloud resource. (NOTE) Some attributes are not given
+       FlagRelease resource - Flag release that is rolled out to the target
+       units. The flag release cannot be changed after the rollout is created.
+       This represents a Cloud resource. (NOTE) Some attributes are not given
        arguments in this group but can be set in other ways.
 
        To set the project attribute:
@@ -70,10 +93,10 @@ REQUIRED FLAGS
           To set the flag-release attribute:
           ▸ provide the argument --flag-release on the command line.
 
-       Release resource - Name of the Release that gets rolled out to target
-       Units. Required if no other type of release is specified. This
-       represents a Cloud resource. (NOTE) Some attributes are not given
-       arguments in this group but can be set in other ways.
+       Release resource - Release that is rolled out to the target units. The
+       release cannot be changed after the rollout is created. This represents
+       a Cloud resource. (NOTE) Some attributes are not given arguments in this
+       group but can be set in other ways.
 
        To set the project attribute:
         ▸ provide the argument --release on the command line with a fully
@@ -94,8 +117,8 @@ REQUIRED FLAGS
 
 OPTIONAL FLAGS
      --labels=[LABELS,...]
-        The labels on the resource, which can be used for categorization.
-        similar to Kubernetes resource labels.
+        Labels on the resource, which can be used for categorization, similar
+        to Kubernetes resource labels.
 
          KEY
             Keys must start with a lowercase character and contain only hyphens
@@ -123,10 +146,10 @@ OPTIONAL FLAGS
         full URI path is not provided, location will fallback to this flag
         value.
 
-     RolloutKindId resource - Name of the RolloutKind this rollout is stemming
-     from and adhering to. This represents a Cloud resource. (NOTE) Some
-     attributes are not given arguments in this group but can be set in other
-     ways.
+     RolloutKindId resource - Rollout kind that this rollout stems from and
+     adheres to. The rollout kind cannot be changed after the rollout is
+     created. This represents a Cloud resource. (NOTE) Some attributes are not
+     given arguments in this group but can be set in other ways.
 
      To set the project attribute:
       ◆ provide the argument --rollout-kind on the command line with a fully
@@ -147,48 +170,52 @@ OPTIONAL FLAGS
         ◆ provide the argument --rollout-kind on the command line.
 
      --rollout-orchestration-strategy=ROLLOUT_ORCHESTRATION_STRATEGY
-        The strategy to use for executing this rollout. If not provided, the
-        strategy from Rollout Type will be used.
+        Strategy to use for executing this rollout. Supported values are
+        Google.Cloud.Simple.AllAtOnce, Google.Cloud.Simple.OneLocationAtATime,
+        Google.Cloud.Progressive.Gradual.v1, and
+        Google.Cloud.Progressive.SingleLocation.v1. If not set, the strategy
+        from the rollout kind is used.
 
      --unit-filter=UNIT_FILTER
-        CEL(https://github.com/google/cel-spec) formatted filter string against
-        Unit. The filter will be applied to determine the eligible unit
-        population. This filter can only reduce, but not expand the scope of
-        the rollout. If not provided, the unit_filter from the RolloutType will
-        be used.
+        Filter, in Common Expression Language (CEL) format, that selects the
+        eligible units. The filter can only reduce, not expand, the scope of
+        the rollout. If empty, the unit filter from the rollout kind is used.
+        For more information about CEL, see https://github.com/google/cel-spec.
 
-     RolloutControl provides a way to request a change to the execution of a
-     Rollout by pausing or canceling it.
+     Rollout control, which requests a change to the execution of the rollout,
+     such as pausing or canceling it. Requests can only be made when the
+     rollout is in a non-terminal state.
 
      --control-action=CONTROL_ACTION
-        Action to be performed on the Rollout. The default behavior is to run
-        the rollout until it naturally reaches a terminal state. CONTROL_ACTION
-        must be one of:
+        Action to perform on the rollout. By default, the rollout runs until it
+        naturally reaches a terminal state. CONTROL_ACTION must be one of:
 
          cancel
-            Cancel the Rollout permanently.
+            Cancel the rollout permanently.
          pause
-            Pause the Rollout until it is resumed (i.e. RUN is requested).
+            Pause the rollout until it is resumed (that is, until the run
+            action is requested).
          run
-            Run the Rollout until it naturally reaches a terminal state. A
-            rollout requested to run will progress through all natural Rollout
-            States (such as RUNNING -> SUCCEEDED or RUNNING -> FAILED). If
-            retriable errors are encountered during the rollout, the rollout
-            will paused by default and can be resumed by re-requesting this RUN
-            action.
+            Run the rollout until it naturally reaches a terminal state. A
+            rollout requested to run progresses through all natural rollout
+            states, such as from running to succeeded or from running to
+            failed. If errors that can be retried occur during the rollout, the
+            rollout is paused by default and can be resumed by requesting the
+            run action again.
 
         This flag argument must be specified if any of the other arguments in
         this group are specified.
 
-     Arguments for the action params.
+     Action parameters.
 
-     Parameters for the RUN action controlling the behavior of the rollout when
-     it is resumed from a PAUSED state.
+     Parameters for the run action that control the behavior of the rollout
+     when it is resumed from a paused state. By default, the rollout retries
+     failed operations when resumed. Can be specified only when
+     --control-action=run.
 
      --[no-]retry-failed-operations
-        If true, the rollout will retry failed operations when resumed. This is
-        applicable only the current state of the Rollout is PAUSED and the
-        requested action is RUN. Use --retry-failed-operations to enable and
+        Retry failed operations when the rollout is resumed. Applies only if
+        the rollout is paused. Use --retry-failed-operations to enable and
         --no-retry-failed-operations to disable.
 
 GCLOUD WIDE FLAGS
@@ -201,7 +228,8 @@ GCLOUD WIDE FLAGS
 
 API REFERENCE
     This command uses the saasservicemgmt/v1beta1 API. The full documentation
-    for this API can be found at: https://cloud.google.com/saas-runtime/docs
+    for this API can be found at:
+    https://docs.cloud.google.com/app-lifecycle-manager
 
 NOTES
     This command is currently in beta and might change without notice.

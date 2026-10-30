@@ -3,13 +3,15 @@ NAME
 
 SYNOPSIS
     gcloud beta datastream streams update (STREAM : --location=LOCATION)
-        [--display-name=DISPLAY_NAME] [--rule-sets=RULE_SETS] [--state=STATE]
+        [--display-name=DISPLAY_NAME] [--endpoint-mode=ENDPOINT_MODE]
+        [--rule-sets=RULE_SETS] [--state=STATE]
         [--update-labels=[KEY=VALUE,...]] [--update-mask=UPDATE_MASK]
         [--backfill-none
           | --backfill-all --mongodb-excluded-objects=MONGODB_EXCLUDED_OBJECTS
           | --mysql-excluded-objects=MYSQL_EXCLUDED_OBJECTS
           | --oracle-excluded-objects=ORACLE_EXCLUDED_OBJECTS
           | --postgresql-excluded-objects=POSTGRESQL_EXCLUDED_OBJECTS
+          | --saas-excluded-objects=SAAS_EXCLUDED_OBJECTS
           | --salesforce-excluded-objects=SALESFORCE_EXCLUDED_OBJECTS
           | --spanner-excluded-objects=SPANNER_EXCLUDED_OBJECTS
           | --sqlserver-excluded-objects=SQLSERVER_EXCLUDED_OBJECTS]
@@ -19,13 +21,12 @@ SYNOPSIS
           | --gcs-destination-config=GCS_DESTINATION_CONFIG]
         [--force | --validate-only]
         [--source-name=SOURCE_NAME
-          --mongodb-source-config=MONGODB_SOURCE_CONFIG
+          --dataverse-source-config=DATAVERSE_SOURCE_CONFIG
+          | --mongodb-source-config=MONGODB_SOURCE_CONFIG
           | --mysql-source-config=MYSQL_SOURCE_CONFIG
           | --oracle-source-config=ORACLE_SOURCE_CONFIG
           | --postgresql-source-config=POSTGRESQL_SOURCE_CONFIG
-          | --salesforce-source-config=SALESFORCE_SOURCE_CONFIG
-          | --spanner-source-config=SPANNER_SOURCE_CONFIG
-          | --sqlserver-source-config=SQLSERVER_SOURCE_CONFIG]
+          | --salesforce-marketing-cloud-source-config=SALESFORCE_MARKETING_CLOUD_SOURCE_CONFIG | --salesforce-source-config=SALESFORCE_SOURCE_CONFIG | --servicenow-source-config=SERVICENOW_SOURCE_CONFIG | --spanner-source-config=SPANNER_SOURCE_CONFIG | --sqlserver-source-config=SQLSERVER_SOURCE_CONFIG]
         [GCLOUD_WIDE_FLAG ...]
 
 DESCRIPTION
@@ -88,6 +89,24 @@ POSITIONAL ARGUMENTS
 FLAGS
      --display-name=DISPLAY_NAME
         Friendly name for the stream.
+
+     --endpoint-mode=ENDPOINT_MODE
+        Specifies endpoint mode for a given command. Regional endpoints provide
+        enhanced data residency and reliability by ensuring your request is
+        handled entirely within the specified Google Cloud region. This differs
+        from global endpoints, which may process parts of the request outside
+        the target region. Overrides the default regional/endpoint_mode
+        property value for this command invocation. ENDPOINT_MODE must be one
+        of:
+
+         global
+            (Default) Use global rather than regional endpoints.
+         regional
+            Only use regional endpoints. An error will be raised if a regional
+            endpoint is not available for a given command.
+         regional-preferred
+            Use regional endpoints when available, otherwise use global
+            endpoints. Recommended for most users.
 
      --rule-sets=RULE_SETS
         Path to a JSON file containing a list of rule sets to be applied to the
@@ -267,6 +286,21 @@ FLAGS
                               ]
                             }
                           ]
+                        }
+                      ]
+                    }
+
+           --saas-excluded-objects=SAAS_EXCLUDED_OBJECTS
+              Path to a YAML (or JSON) file containing the SaaS data sources to
+              avoid backfilling.
+
+              The JSON file is formatted as follows, with camelCase field
+              naming:
+
+                    {
+                      "objects": [
+                        {
+                          "objectName": "Account",
                         }
                       ]
                     }
@@ -486,11 +520,34 @@ FLAGS
 
      At most one of these can be specified:
 
+       --dataverse-source-config=DATAVERSE_SOURCE_CONFIG
+          Path to a YAML (or JSON) file containing the configuration for
+          Dataverse Source Config.
+
+          The JSON file is formatted as follows, with camelCase field naming:
+
+                {
+                  "pollingInterval": "300s",
+                  "includeObjects": {},
+                  "excludeObjects": {
+                    "objects": [
+                      {
+                        "objectName": "Account",
+                        "properties": [
+                          {
+                            "propertyName": "name",
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+
        --mongodb-source-config=MONGODB_SOURCE_CONFIG
           Path to a YAML (or JSON) file containing the configuration for
           MongoDB Source Config.
 
-          The JSON file is formatted as follows, with snake_case field naming:
+          The JSON file is formatted as follows, with camelCase field naming:
 
                 {
                   "includeObjects": {},
@@ -596,6 +653,30 @@ FLAGS
                   "publication": "SAMPLE_PUBLICATION"
                 }
 
+       --salesforce-marketing-cloud-source-config=SALESFORCE_MARKETING_CLOUD_SOURCE_CONFIG
+          Path to a YAML (or JSON) file containing the configuration for
+          Salesforce Marketing Cloud Source Config.
+
+          The JSON file is formatted as follows, with camelCase field naming:
+
+                {
+                  "pollingInterval": "300s",
+                  "fullRefreshPollingInterval": "86400s",
+                  "includeObjects": {},
+                  "excludeObjects": {
+                    "objects": [
+                      {
+                        "objectName": "Subscriber",
+                        "properties": [
+                          {
+                            "propertyName": "EmailAddress",
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+
        --salesforce-source-config=SALESFORCE_SOURCE_CONFIG
           Path to a YAML (or JSON) file containing the configuration for
           Salesforce Source Config.
@@ -612,6 +693,29 @@ FLAGS
                         "fields": [
                           {
                             "fieldName": "SAMPLE_FIELD",
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+
+       --servicenow-source-config=SERVICENOW_SOURCE_CONFIG
+          Path to a YAML (or JSON) file containing the configuration for
+          ServiceNow Source Config.
+
+          The JSON file is formatted as follows, with camelCase field naming:
+
+                {
+                  "pollingInterval": "300s",
+                  "includeObjects": {},
+                  "excludeObjects": {
+                    "objects": [
+                      {
+                        "objectName": "incident",
+                        "properties": [
+                          {
+                            "propertyName": "short_description",
                           }
                         ]
                       }
@@ -688,6 +792,12 @@ GCLOUD WIDE FLAGS
     --trace-token, --user-output-enabled, --verbosity.
 
     Run $ gcloud help for details.
+
+REGIONAL ENDPOINTS
+    This command supports regional endpoints. To use regional endpoints for
+    this command, use the --endpoint-mode=regional-preferred flag. To use
+    regional endpoints by default, run $ gcloud config set
+    regional/endpoint_mode regional-preferred.
 
 NOTES
     This command is currently in beta and might change without notice. This

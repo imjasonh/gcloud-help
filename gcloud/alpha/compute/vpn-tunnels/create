@@ -21,7 +21,11 @@ SYNOPSIS
         [--phase1-prf=PSEUDORANDOM FUNCTIONS,[...]]
         [--phase2-encryption=ALGORITHMS,[ALGORITHMS,...]]
         [--phase2-integrity=ALGORITHMS,[ALGORITHMS,...]]
-        [--phase2-pfs=ALGORITHMS,[ALGORITHMS,...]] [--region=REGION]
+        [--phase2-pfs=ALGORITHMS,[ALGORITHMS,...]]
+        [--pqc-phase1-key-exchanges=[KEY_EXCHANGES;...]]
+        [--pqc-phase1-mode=PQC_PHASE1_MODE]
+        [--pqc-phase2-key-exchanges=[KEY_EXCHANGES;...]]
+        [--pqc-phase2-mode=PQC_PHASE2_MODE] [--region=REGION]
         [--remote-traffic-selector=CIDR,[CIDR,...]]
         [--resource-manager-tags=[KEY=VALUE,...]] [--router=ROUTER]
         [--router-region=ROUTER_REGION] [GCLOUD_WIDE_FLAG ...]
@@ -86,7 +90,8 @@ OPTIONAL FLAGS
      --capacity-tier=CAPACITY_TIER
         The capacity tier of the VPN tunnel. This is used for IPsec over
         Interconnect tunnels to indicate different bandwidth limits.
-        CAPACITY_TIER must be one of: DEFAULT, HIGH.
+        CAPACITY_TIER must be one of: DEFAULT, HIGH. CAPACITY_TIER must be one
+        of: DEFAULT, HIGH.
 
      --description=DESCRIPTION
         An optional, textual description for the VPN tunnel.
@@ -142,7 +147,41 @@ OPTIONAL FLAGS
         Phase 2 integrity algorithms.
 
      --phase2-pfs=ALGORITHMS,[ALGORITHMS,...]
-        Phase 2 perfect forward secerecy algorithms.
+        Phase 2 perfect forward secrecy algorithms.
+
+     --pqc-phase1-key-exchanges=[KEY_EXCHANGES;...]
+        Post-Quantum Cryptography (PQC) key exchange mechanisms for Phase 1.
+
+        The value is a semicolon-separated list of key-value pairs (ke1 to
+        ke7), where each key corresponds to an additional key exchange slot and
+        maps to a comma-separated list of key exchange mechanisms. Valid
+        mechanisms are KE_NONE, ML_KEM_768, and ML_KEM_1024.
+
+        If this flag is specified, --pqc-phase1-mode should be set to ENABLED.
+
+        Example:
+        --pqc-phase1-key-exchanges="ke1=ML_KEM_768,ML_KEM_1024;ke2=ML_KEM_1024"
+
+     --pqc-phase1-mode=PQC_PHASE1_MODE
+        Mode of Post-Quantum Cryptography (PQC) for Phase 1. Must be one of:
+        DISABLED, ENABLED. PQC_PHASE1_MODE must be one of: DISABLED, ENABLED.
+
+     --pqc-phase2-key-exchanges=[KEY_EXCHANGES;...]
+        Post-Quantum Cryptography (PQC) key exchange mechanisms for Phase 2.
+
+        The value is a semicolon-separated list of key-value pairs (ke1 to
+        ke7), where each key corresponds to an additional key exchange slot and
+        maps to a comma-separated list of key exchange mechanisms. Valid
+        mechanisms are KE_NONE, ML_KEM_768, and ML_KEM_1024.
+
+        If this flag is specified, --pqc-phase2-mode should be set to ENABLED.
+
+        Example:
+        --pqc-phase2-key-exchanges="ke1=ML_KEM_768,ML_KEM_1024;ke2=ML_KEM_1024"
+
+     --pqc-phase2-mode=PQC_PHASE2_MODE
+        Mode of Post-Quantum Cryptography (PQC) for Phase 2. Must be one of:
+        DISABLED, ENABLED. PQC_PHASE2_MODE must be one of: DISABLED, ENABLED.
 
      --region=REGION
         Region of the VPN Tunnel to create. If not specified, you might be

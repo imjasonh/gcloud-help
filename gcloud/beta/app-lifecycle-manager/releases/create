@@ -1,5 +1,5 @@
 NAME
-    gcloud beta app-lifecycle-manager releases create - create a Release
+    gcloud beta app-lifecycle-manager releases create - create a release
 
 SYNOPSIS
     gcloud beta app-lifecycle-manager releases create RELEASE
@@ -11,18 +11,36 @@ SYNOPSIS
         [GCLOUD_WIDE_FLAG ...]
 
 DESCRIPTION
-    (BETA) Create a Release
+    (BETA) Create an App Lifecycle Manager release.
+
+    A release is a new version to be propagated and deployed to units. It
+    includes a pointer to a blueprint, which is an Open Container Initiative
+    (OCI) image stored in Artifact Registry or another OCI registry.
 
 EXAMPLES
-    To create the Release, run:
+    To create a release named my-release for the unit kind my-unit-kind in
+    location us-central1 from a blueprint in Artifact Registry, run:
 
-        $ gcloud beta app-lifecycle-manager releases create
+        $ gcloud beta app-lifecycle-manager releases create my-release \
+            --location=us-central1 --unit-kind=my-unit-kind \
+            --blueprint-package=us-central1-docker.pkg.dev/my-project/\
+        my-repo/my-blueprint:v2
+
+    To create a release named my-release that units can upgrade to only from
+    the release my-old-release, with a default value for the input variable
+    instance_name and the label env=prod, run:
+
+        $ gcloud beta app-lifecycle-manager releases create my-release \
+            --location=us-central1 --unit-kind=my-unit-kind \
+            --blueprint-package=us-central1-docker.pkg.dev/my-project/\
+        my-repo/my-blueprint:v2 --upgradeable-from-releases=my-old-release \
+            --input-variable-defaults=variable=instance_name,\
+        value=my-instance,type=string --labels=env=prod
 
 POSITIONAL ARGUMENTS
-     Release resource - Identifier. The resource name (full URI of the
-     resource) following the standard naming scheme:
-
-         "projects/{project}/locations/{location}/releases/{release}" This represents a Cloud resource. (NOTE) Some attributes are not given arguments in this group but can be set in other ways.
+     Release resource - Release to create. This represents a Cloud resource.
+     (NOTE) Some attributes are not given arguments in this group but can be
+     set in other ways.
 
      To set the project attribute:
       ◆ provide the argument release on the command line with a fully
@@ -44,21 +62,22 @@ POSITIONAL ARGUMENTS
           ▸ provide the argument release on the command line.
 
 REQUIRED FLAGS
-     Blueprints are OCI Images that contain all of the artifacts needed to
-     provision a unit. Metadata such as, type of the engine used to actuate the
-     blueprint (e.g. terraform, helm etc) and version will come from the image
-     manifest. If the hostname is omitted, it will be assumed to be the
-     regional path to Artifact Registry (eg. us-east1-docker.pkg.dev).
+     Blueprint of the release. Blueprints are OCI images that contain all the
+     artifacts needed to provision a unit. Metadata, such as the type of
+     actuation engine (for example, Terraform) and the version, comes from the
+     image manifest. If the hostname is omitted, the regional path to Artifact
+     Registry (for example, us-east1-docker.pkg.dev) is assumed.
 
      This must be specified.
 
        --blueprint-package=BLUEPRINT_PACKAGE
-          URI to a blueprint used by the Unit.
+          URI of the blueprint used by the unit. The blueprint package cannot
+          be changed after the release is created.
 
-     UnitKind resource - Reference to the UnitKind this Release corresponds to
-     (required and immutable once created). This represents a Cloud resource.
-     (NOTE) Some attributes are not given arguments in this group but can be
-     set in other ways.
+     UnitKind resource - Unit kind that this release corresponds to. The unit
+     kind is required and cannot be changed after the release is created. This
+     represents a Cloud resource. (NOTE) Some attributes are not given
+     arguments in this group but can be set in other ways.
 
      To set the project attribute:
       ◆ provide the argument --unit-kind on the command line with a fully
@@ -81,17 +100,19 @@ REQUIRED FLAGS
 
 OPTIONAL FLAGS
      --input-variable-defaults=[type=TYPE],[value=VALUE],[variable=VARIABLE]
-        Mapping of input variables to default values. Maximum 100.
+        Mapping of input variables to default values. A maximum of 100 input
+        variables can be specified.
 
          type
             Name of a supported variable type. Supported types are string, int,
-            bool.
+            bool, struct, and list.
 
          value
-            String encoded value for the variable.
+            String-encoded value for the variable. Values of type struct or
+            list must be JSON-encoded strings.
 
          variable
-            Name of the variable from actuation configs.
+            Required, Name of the variable from the actuation configuration.
 
         Shorthand Example:
 
@@ -106,8 +127,8 @@ OPTIONAL FLAGS
             --input-variable-defaults=path_to_file.(yaml|json)
 
      --labels=[LABELS,...]
-        The labels on the resource, which can be used for categorization.
-        similar to Kubernetes resource labels.
+        Labels on the resource, which can be used for categorization, similar
+        to Kubernetes resource labels.
 
          KEY
             Keys must start with a lowercase character and contain only hyphens
@@ -135,10 +156,9 @@ OPTIONAL FLAGS
         provided, location will fallback to this flag value.
 
      --upgradeable-from-releases=[UPGRADEABLE_FROM_RELEASES,...]
-        A list of releases from which a unit can be upgraded to this one
-        (optional). If left empty no constraints will be applied. When
-        provided, unit upgrade requests to this release will check and enforce
-        this constraint.
+        Releases from which a unit can be upgraded to this release. If empty,
+        no constraints are applied. If provided, unit upgrade requests to this
+        release check and enforce this constraint.
 
 GCLOUD WIDE FLAGS
     These flags are available to all commands: --access-token-file, --account,
@@ -150,7 +170,8 @@ GCLOUD WIDE FLAGS
 
 API REFERENCE
     This command uses the saasservicemgmt/v1beta1 API. The full documentation
-    for this API can be found at: https://cloud.google.com/saas-runtime/docs
+    for this API can be found at:
+    https://docs.cloud.google.com/app-lifecycle-manager
 
 NOTES
     This command is currently in beta and might change without notice.

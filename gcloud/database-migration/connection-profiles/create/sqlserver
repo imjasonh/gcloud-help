@@ -6,11 +6,12 @@ SYNOPSIS
     gcloud database-migration connection-profiles create sqlserver
         (CONNECTION_PROFILE : --region=REGION) [--no-async]
         [--database=DATABASE] [--display-name=DISPLAY_NAME]
-        [--labels=[KEY=VALUE,...]] [--role=ROLE] [--ssl-flags=[FLAG=VALUE,...]]
+        [--endpoint-mode=ENDPOINT_MODE] [--labels=[KEY=VALUE,...]]
+        [--role=ROLE] [--ssl-flags=[FLAG=VALUE,...]]
         [--ca-certificate=CA_CERTIFICATE --ssl-type=SSL_TYPE]
         [[--gcs-bucket=GCS_BUCKET
           : --gcs-prefix=GCS_PREFIX --provider=PROVIDER]
-          | --host=HOST --port=PORT]
+          | [--host=HOST --port=PORT : --dbm-port=DBM_PORT]]
         [--private-connection=PRIVATE_CONNECTION
           | --psc-service-attachment=PSC_SERVICE_ATTACHMENT
           | --static-ip-connectivity
@@ -83,6 +84,24 @@ FLAGS
         include letters, numbers, spaces, and hyphens, and must start with a
         letter.
 
+     --endpoint-mode=ENDPOINT_MODE
+        Specifies endpoint mode for a given command. Regional endpoints provide
+        enhanced data residency and reliability by ensuring your request is
+        handled entirely within the specified Google Cloud region. This differs
+        from global endpoints, which may process parts of the request outside
+        the target region. Overrides the default regional/endpoint_mode
+        property value for this command invocation. ENDPOINT_MODE must be one
+        of:
+
+         global
+            (Default) Use global rather than regional endpoints.
+         regional
+            Only use regional endpoints. An error will be raised if a regional
+            endpoint is not available for a given command.
+         regional-preferred
+            Use regional endpoints when available, otherwise use global
+            endpoints. Recommended for most users.
+
      --labels=[KEY=VALUE,...]
         List of label KEY=VALUE pairs to add.
 
@@ -96,10 +115,15 @@ FLAGS
         DESTINATION.
 
      --ssl-flags=[FLAG=VALUE,...]
-        Comma-separated list of SSL flags used for establishing SSL connection
-        to the database. Use an equals sign to separate the flag name and
-        value. Example: --ssl-flags
+        List of SSL flags used for establishing SSL connection to the database.
+        Use an equals sign to separate the flag name and value. By default,
+        flags are separated by commas. Example: --ssl-flags
         ssl_mode=enable,server_certificate_hostname=server.com.
+
+        If flag values contain commas (such as RFC 2253 distinguished names for
+        server_certificate_dn), use an alternative delimiter with the ^DELIM^
+        prefix syntax. Example:
+        --ssl-flags="^;^server_certificate_dn=CN=db.example.com,OU=RDS,O=Amazon.com,C=US".
 
      --ca-certificate=CA_CERTIFICATE
         x509 PEM-encoded certificate of the CA that signed the database
@@ -135,19 +159,15 @@ FLAGS
           CLOUDSQL, RDS.
 
        --host=HOST
-          IP or hostname of the database. When --psc-service-attachment is also
-          specified, this field value should be:
+          IP or hostname of the database.
 
-          1. For Cloud SQL PSC enabled instance - the dns_name field (e.g
-          <uid>.<region>.sql.goog.).
+              When `--psc-service-attachment` is also specified, this field value
+              should be:
 
-          2. For Cloud SQL PSA instance (vpc peering) - the private ip of the
-          instance.
-
-          3. For AlloyDB PSC enabled cluster - the dns_name field of the
-          primary instance (e.g <uid>.<region>.alloydb-psc.goog.).
-
-          4. For AlloyDB PSA cluster - the private ip of the primary instance.
+              1. For Cloud SQL PSC enabled instance - the dns_name field
+                 (e.g <uid>.<region>.sql.goog.).
+              2. For Cloud SQL PSA instance (vpc peering) - the private ip of the
+                 instance.
 
           This flag argument must be specified if any of the other arguments in
           this group are specified.
@@ -157,6 +177,9 @@ FLAGS
 
           This flag argument must be specified if any of the other arguments in
           this group are specified.
+
+       --dbm-port=DBM_PORT
+          The Database Mirroring (DBM) port.
 
      At most one of these can be specified:
 
@@ -266,3 +289,9 @@ GCLOUD WIDE FLAGS
     --trace-token, --user-output-enabled, --verbosity.
 
     Run $ gcloud help for details.
+
+REGIONAL ENDPOINTS
+    This command supports regional endpoints. To use regional endpoints for
+    this command, use the --endpoint-mode=regional-preferred flag. To use
+    regional endpoints by default, run $ gcloud config set
+    regional/endpoint_mode regional-preferred.

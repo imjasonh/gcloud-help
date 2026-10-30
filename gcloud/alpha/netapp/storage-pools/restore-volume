@@ -1,6 +1,6 @@
 NAME
     gcloud alpha netapp storage-pools restore-volume - restore a backup to a
-        volume in an ONTAP-mode Storage Pool
+        volume in a specified ONTAP-mode Storage Pool
 
 SYNOPSIS
     gcloud alpha netapp storage-pools restore-volume
@@ -12,6 +12,9 @@ SYNOPSIS
 
 DESCRIPTION
     (ALPHA) Restores a backup to a volume within the specified Storage Pool.
+
+    This command supports restoring from both Cloud NetApp Volumes backups and
+    GCBDR (BackupDR) backups.
 
     This command supports both full backup restore and selective file restore:
 
@@ -38,6 +41,18 @@ EXAMPLES
           --location=us-central1 \
           --backup=projects/my-project/locations/us-central1/\
         backupVaults/my-vault/backups/backup-1 \
+            --volume-uuid=5dc61a44-3d99-11f1-b8ff-39021cc41d7a
+
+    The following command restores full backup from a GCBDR (BackupDR) backup
+    with full resource name
+    projects/my-project/locations/us-central1/backupVaults/my-vault/dataSources/my-ds/backups/backup-1
+    to an ONTAP-mode volume with UUID 5dc61a44-3d99-11f1-b8ff-39021cc41d7a in
+    Storage Pool named NAME.
+
+        $ gcloud alpha netapp storage-pools restore-volume NAME \
+          --location=us-central1 \
+          --backup=projects/my-project/locations/us-central1/\
+        backupVaults/my-vault/dataSources/my-ds/backups/backup-1 \
             --volume-uuid=5dc61a44-3d99-11f1-b8ff-39021cc41d7a
 
     The following command restores file1.txt from the same backup to an
@@ -149,7 +164,9 @@ NOTES
     This command is currently in alpha and might change without notice. If this
     command fails with API permission errors despite specifying the correct
     project, you might be trying to access an API with an invitation-only early
-    access allowlist. This variant is also available:
+    access allowlist. These variants are also available:
+
+        $ gcloud netapp storage-pools restore-volume
 
         $ gcloud beta netapp storage-pools restore-volume
 

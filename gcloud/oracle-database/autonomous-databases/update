@@ -6,7 +6,7 @@ SYNOPSIS
     gcloud oracle-database autonomous-databases update AUTONOMOUS_DATABASE
         [--async] [--location=LOCATION] [--request-id=REQUEST_ID]
         [--clear-properties
-          --properties-local-adg-auto-failover-max-data-loss-limit-duration=PROPERTIES_LOCAL_ADG_AUTO_FAILOVER_MAX_DATA_LOSS_LIMIT_DURATION --[no-]properties-local-data-guard-enabled --encryption-key-provider=ENCRYPTION_KEY_PROVIDER --key-ring=KEY_RING --clear-encryption-key-kms | --encryption-key-kms=ENCRYPTION_KEY_KMS]
+          --properties-local-adg-auto-failover-max-data-loss-limit-duration=PROPERTIES_LOCAL_ADG_AUTO_FAILOVER_MAX_DATA_LOSS_LIMIT_DURATION --[no-]properties-local-data-guard-enabled --[no-]properties-refreshable-clone --encryption-key-provider=ENCRYPTION_KEY_PROVIDER --key-ring=KEY_RING --clear-encryption-key-kms | --encryption-key-kms=ENCRYPTION_KEY_KMS]
         [--labels=[LABELS,...]
           | --update-labels=[UPDATE_LABELS,...] --clear-labels
           | --remove-labels=REMOVE_LABELS] [GCLOUD_WIDE_FLAG ...]
@@ -22,9 +22,9 @@ EXAMPLES
 
         $ gcloud oracle-database autonomous-databases update \
             my-autonomous-database --location=us-east4 \
-            --properties-encryption-key-provider=GOOGLE_MANAGED \
-            --properties-encryption-key-kms-key=projects/project-id/\
-        locations/us-east4/keyRings/keyring/cryptoKeys/key
+            --encryption-key-provider=GOOGLE_MANAGED \
+            --encryption-key-kms=projects/project-id/locations/us-east4/\
+        keyRings/keyring/cryptoKeys/key
 
     To enable Local Data Guard on an AutonomousDatabase with id my-instance in
     the location us-east4 and set the auto failover max data loss limit to 0,
@@ -117,6 +117,14 @@ FLAGS
         dedicated Exadata infrastructure. Use
         --properties-local-data-guard-enabled to enable and
         --no-properties-local-data-guard-enabled to disable.
+
+     Arguments for the refreshable clone.
+
+     --[no-]properties-refreshable-clone
+        Indicates if the Autonomous Database is a refreshable clone. This field
+        is used in update flow to connect / disconnect a refreshable clone from
+        its source database. Use --properties-refreshable-clone to enable and
+        --no-properties-refreshable-clone to disable.
 
      The encryption key used to encrypt the Autonomous Database.
 

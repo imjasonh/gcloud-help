@@ -9,7 +9,7 @@ SYNOPSIS
         [--attribute-mapping=[KEY=VALUE,...]] [--client-id=CLIENT_ID]
         [--description=DESCRIPTION] [--detailed-audit-logging] [--disabled]
         [--display-name=DISPLAY_NAME] [--issuer-uri=ISSUER_URI]
-        [--jwk-json-path=PATH_TO_FILE]
+        [--jwk-json-path=PATH_TO_FILE] [--vendor-type=VENDOR_TYPE]
         [--web-sso-additional-scopes=[WEB_SSO_ADDITIONAL_SCOPES,...]]
         [--web-sso-assertion-claims-behavior=WEB_SSO_ASSERTION_CLAIMS_BEHAVIOR]
         [--web-sso-response-type=WEB_SSO_RESPONSE_TYPE]
@@ -231,6 +231,18 @@ FLAGS
         . Use a full or relative path to a local file containing the value of
         jwk_json_path.
 
+     --vendor-type=VENDOR_TYPE
+        The vendor type of the third-party identity provider.
+
+        Use entra-id for Microsoft Entra ID. Use okta for Okta. Use
+        ping-federate for Ping Federate. Use adfs for Microsoft AD Federated
+        Service. Use keycloak for Keycloak. Use forge-rock for ForgeRock. Use
+        jump-cloud for JumpCloud. Use one-login for OneLogin. Use generic for
+        other generic identity providers.
+
+        VENDOR_TYPE must be one of: adfs, entra-id, forge-rock, generic,
+        jump-cloud, keycloak, okta, one-login, ping-federate.
+
      --web-sso-additional-scopes=[WEB_SSO_ADDITIONAL_SCOPES,...]
         Additional scopes to request for the OIDC authentication on top of
         scopes requested by default. By default, the openid, profile and email
@@ -279,33 +291,35 @@ FLAGS
        Or at least one of these can be specified:
 
          --extended-attributes-client-id=EXTENDED_ATTRIBUTES_CLIENT_ID
-            (DEPRECATED) The OAuth 2.0 client ID for retrieving extended
-            attributes from the identity provider. Required to get extended
-            group memberships for a subset of Google Cloud products.
-
-            The --extended-attributes-client-id flag is restricted. We suggest
-            you use SCIM instead.
+            The OAuth 2.0 client ID for retrieving extended attributes from the
+            identity provider. Required to get extended group memberships for a
+            subset of Google Cloud products. The
+            --extended-attributes-client-id flag is restricted. We suggest you
+            use SCIM
+            (https://docs.cloud.google.com/iam/docs/configure-scim-oidc-saml)
+            instead.
 
          --extended-attributes-client-secret-value=EXTENDED_ATTRIBUTES_CLIENT_SECRET_VALUE
-            (DEPRECATED) The OAuth 2.0 client secret for retrieving extended
-            attributes from the identity provider. Required to get extended
-            group memberships for a subset of Google Cloud products.
-
-            The --extended-attributes-client-secret-value flag is restricted.
-            We suggest you use SCIM instead.
+            The OAuth 2.0 client secret for retrieving extended attributes from
+            the identity provider. Required to get extended group memberships
+            for a subset of Google Cloud products. The
+            --extended-attributes-client-secret-value flag is restricted. We
+            suggest you use SCIM
+            (https://docs.cloud.google.com/iam/docs/configure-scim-oidc-saml)
+            instead.
 
          --extended-attributes-filter=EXTENDED_ATTRIBUTES_FILTER
-            (DEPRECATED) The filter used to request specific records from the
-            IdP. By default, all of the groups that are associated with a user
-            are fetched. For Microsoft Entra ID, you can add $search query
-            parameters using [Keyword Query Language]
+            The filter used to request specific records from the IdP. By
+            default, all of the groups that are associated with a user are
+            fetched. For Microsoft Entra ID, you can add $search query
+            parameters using Keyword Query Language
             (https://learn.microsoft.com/en-us/sharepoint/dev/general-development/keyword-query-language-kql-syntax-reference).
-            To learn more about $search querying in Microsoft Entra ID, see
-            [Use the $search query parameter]
+            To learn more about $search querying in Microsoft Entra ID, see Use
+            the `$search` query parameter
             (https://learn.microsoft.com/en-us/graph/search-query-parameter).
 
             Additionally, Workforce Identity Federation automatically adds the
-            following [$filter query parameters]
+            following `$filter` query parameters
             (https://learn.microsoft.com/en-us/graph/filter-query-parameter),
             based on the value of attributes_type. Values passed to filter are
             converted to $search query parameters. Additional $filter query
@@ -313,24 +327,23 @@ FLAGS
 
             ▫ AZURE_AD_GROUPS_ID: securityEnabled filter is applied.
 
-            The --extended-attributes-filter flag is restricted. We suggest you
-            use SCIM instead.
+                The --extended-attributes-filter flag is restricted. We suggest you use SCIM (https://docs.cloud.google.com/iam/docs/configure-scim-oidc-saml) instead.
 
          --extended-attributes-issuer-uri=EXTENDED_ATTRIBUTES_ISSUER_URI
-            (DEPRECATED) OIDC identity provider's issuer URI. Must be a valid
-            URI using the https scheme. Required to get the OIDC discovery
-            document.
-
-            The --extended-attributes-issuer-uri flag is restricted. We suggest
-            you use SCIM instead.
+            OIDC identity provider's issuer URI. Must be a valid URI using the
+            https scheme. Required to get the OIDC discovery document. The
+            --extended-attributes-issuer-uri flag is restricted. We suggest you
+            use SCIM
+            (https://docs.cloud.google.com/iam/docs/configure-scim-oidc-saml)
+            instead.
 
          --extended-attributes-type=EXTENDED_ATTRIBUTES_TYPE
-            (DEPRECATED) Represents the identity provider and type of claims
-            that should be fetched.
-
-            The --extended-attributes-type flag is restricted. We suggest you
-            use SCIM instead. EXTENDED_ATTRIBUTES_TYPE must be (only one value
-            is supported): azure-ad-groups-id.
+            Represents the identity provider and type of claims that should be
+            fetched. The --extended-attributes-type flag is restricted. We
+            suggest you use SCIM
+            (https://docs.cloud.google.com/iam/docs/configure-scim-oidc-saml)
+            instead. EXTENDED_ATTRIBUTES_TYPE must be (only one value is
+            supported): azure-ad-groups-id.
 
      At most one of these can be specified:
 
@@ -353,14 +366,14 @@ FLAGS
             The filter used to request specific records from the IdP. By
             default, all of the groups that are associated with a user are
             fetched. For Microsoft Entra ID, you can add $search query
-            parameters using [Keyword Query Language]
+            parameters using Keyword Query Language
             (https://learn.microsoft.com/en-us/sharepoint/dev/general-development/keyword-query-language-kql-syntax-reference).
-            To learn more about $search querying in Microsoft Entra ID, see
-            [Use the $search query parameter]
+            To learn more about $search querying in Microsoft Entra ID, see Use
+            the `$search` query parameter
             (https://learn.microsoft.com/en-us/graph/search-query-parameter).
 
             Additionally, Workforce Identity Federation automatically adds the
-            following [$filter query parameters]
+            following `$filter` query parameters
             (https://learn.microsoft.com/en-us/graph/filter-query-parameter),
             based on the value of attributes_type. Values passed to filter are
             converted to $search query parameters. Additional $filter query

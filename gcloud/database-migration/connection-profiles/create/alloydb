@@ -10,7 +10,8 @@ SYNOPSIS
         [--cluster-labels=[KEY=VALUE,...]] [--database-flags=[FLAG=VALUE,...]]
         [--database-version=DATABASE_VERSION] [--display-name=DISPLAY_NAME]
         [--enable-outbound-public-ip] [--enable-public-ip]
-        [--labels=[KEY=VALUE,...]] [--network=NETWORK]
+        [--endpoint-mode=ENDPOINT_MODE] [--labels=[KEY=VALUE,...]]
+        [--machine-type=MACHINE_TYPE] [--network=NETWORK]
         [--primary-labels=[KEY=VALUE,...]] [--role=ROLE]
         [--kms-key=KMS_KEY
           : --kms-keyring=KMS_KEYRING --kms-project=KMS_PROJECT]
@@ -108,6 +109,24 @@ OPTIONAL FLAGS
      --enable-public-ip
         If true, the AlloyDB instance will be accessible via public IP.
 
+     --endpoint-mode=ENDPOINT_MODE
+        Specifies endpoint mode for a given command. Regional endpoints provide
+        enhanced data residency and reliability by ensuring your request is
+        handled entirely within the specified Google Cloud region. This differs
+        from global endpoints, which may process parts of the request outside
+        the target region. Overrides the default regional/endpoint_mode
+        property value for this command invocation. ENDPOINT_MODE must be one
+        of:
+
+         global
+            (Default) Use global rather than regional endpoints.
+         regional
+            Only use regional endpoints. An error will be raised if a regional
+            endpoint is not available for a given command.
+         regional-preferred
+            Use regional endpoints when available, otherwise use global
+            endpoints. Recommended for most users.
+
      --labels=[KEY=VALUE,...]
         List of label KEY=VALUE pairs to add.
 
@@ -115,6 +134,11 @@ OPTIONAL FLAGS
         (-), underscores (_), lowercase characters, and numbers. Values must
         contain only hyphens (-), underscores (_), lowercase characters, and
         numbers.
+
+     --machine-type=MACHINE_TYPE
+        Machine type of the VM instance. E.g. "n2-highmem-4", "n2-highmem-8",
+        "c4a-highmem-4-lssd". cpu_count must match the number of vCPUs in the
+        machine type.
 
      --network=NETWORK
         The VPC network from which the AlloyDB instance is accessible via
@@ -173,3 +197,9 @@ GCLOUD WIDE FLAGS
     --trace-token, --user-output-enabled, --verbosity.
 
     Run $ gcloud help for details.
+
+REGIONAL ENDPOINTS
+    This command supports regional endpoints. To use regional endpoints for
+    this command, use the --endpoint-mode=regional-preferred flag. To use
+    regional endpoints by default, run $ gcloud config set
+    regional/endpoint_mode regional-preferred.

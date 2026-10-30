@@ -1,5 +1,5 @@
 NAME
-    gcloud beta app-lifecycle-manager saas update - update a SaaS
+    gcloud beta app-lifecycle-manager saas update - update a SaaS offering
 
 SYNOPSIS
     gcloud beta app-lifecycle-manager saas update (SAAS : --location=LOCATION)
@@ -14,18 +14,26 @@ SYNOPSIS
           | --remove-locations=[name=NAME]] [GCLOUD_WIDE_FLAG ...]
 
 DESCRIPTION
-    (BETA) Update a SaaS
+    (BETA) Update an App Lifecycle Manager SaaS offering.
 
 EXAMPLES
-    To update the SaaS, run:
+    To add or update the label env=prod on the SaaS offering named my-saas in
+    location us-central1, run:
 
-        $ gcloud beta app-lifecycle-manager saas update my-saas
+        $ gcloud beta app-lifecycle-manager saas update my-saas \
+            --location=us-central1 --update-labels=env=prod
+
+    To make the SaaS offering named my-saas also available in europe-west1 and
+    remove the label env, run:
+
+        $ gcloud beta app-lifecycle-manager saas update my-saas \
+            --location=us-central1 --add-locations=name=europe-west1 \
+            --remove-labels=env
 
 POSITIONAL ARGUMENTS
-     Saas resource - Identifier. The resource name (full URI of the resource)
-     following the standard naming scheme:
-
-         "projects/{project}/locations/{location}/saas/{saas}" The arguments in this group can be used to specify the attributes of this resource. (NOTE) Some attributes are not given arguments in this group but can be set in other ways.
+     Saas resource - SaaS offering to update. The arguments in this group can
+     be used to specify the attributes of this resource. (NOTE) Some attributes
+     are not given arguments in this group but can be set in other ways.
 
      To set the project attribute:
       ◆ provide the argument saas on the command line with a fully specified
@@ -53,14 +61,18 @@ POSITIONAL ARGUMENTS
           ▸ provide the argument --location on the command line.
 
 FLAGS
-     CompositeRef represents a reference to a composite resource.
+     Composite application template. Specify only in source regions; leave
+     unspecified in replica regions. When specified, the template components
+     are imported into their equivalent unit kind, release, and blueprint
+     resources. Deleting the reference does not delete imported resources.
 
      --application-template=APPLICATION_TEMPLATE
-        Reference to the ApplicationTemplate resource.
+        Full resource name of the Application Design Center composite
+        application template to import.
 
      --application-template-revision=APPLICATION_TEMPLATE_REVISION
-        Revision of the ApplicationTemplate to use. Changes to revision will
-        trigger manual resynchronization. If empty, ApplicationTemplate will be
+        Revision of the application template to use. Changes to the revision
+        trigger manual resynchronization. If empty, the application template is
         ignored.
 
      --clear-application-template
@@ -71,8 +83,8 @@ FLAGS
      At most one of these can be specified:
 
        --labels=[LABELS,...]
-          Set labels to new value. The labels on the resource, which can be
-          used for categorization. similar to Kubernetes resource labels.
+          Set labels to new value. Labels on the resource, which can be used
+          for categorization, similar to Kubernetes resource labels.
 
            KEY
               Keys must start with a lowercase character and contain only
@@ -97,9 +109,9 @@ FLAGS
        Or at least one of these can be specified:
 
          --update-labels=[UPDATE_LABELS,...]
-            Update labels value or add key value pair. The labels on the
-            resource, which can be used for categorization. similar to
-            Kubernetes resource labels.
+            Update labels value or add key value pair. Labels on the resource,
+            which can be used for categorization, similar to Kubernetes
+            resource labels.
 
              KEY
                 Keys must start with a lowercase character and contain only
@@ -147,12 +159,12 @@ FLAGS
      At most one of these can be specified:
 
        --locations=[name=NAME]
-          Set locations to new value. List of locations that the service is
-          available in. Rollout refers to the list to generate a rollout plan.
+          Set locations to new value. Locations in which the SaaS offering is
+          available. Rollouts use this list to generate a rollout plan. Repeat
+          the flag to specify multiple locations.
 
            name
-              Name of location. Example flag usage:
-              --locations=name=us-central1.
+              Name of the location.
 
           Shorthand Example:
 
@@ -169,13 +181,12 @@ FLAGS
        Or at least one of these can be specified:
 
          --add-locations=[name=NAME]
-            Add new value to locations list. List of locations that the service
-            is available in. Rollout refers to the list to generate a rollout
-            plan.
+            Add new value to locations list. Locations in which the SaaS
+            offering is available. Rollouts use this list to generate a rollout
+            plan. Repeat the flag to specify multiple locations.
 
              name
-                Name of location. Example flag usage:
-                --locations=name=us-central1.
+                Name of the location.
 
             Shorthand Example:
 
@@ -195,13 +206,12 @@ FLAGS
               Clear locations value and set to empty list.
 
            --remove-locations=[name=NAME]
-              Remove existing value from locations list. List of locations that
-              the service is available in. Rollout refers to the list to
-              generate a rollout plan.
+              Remove existing value from locations list. Locations in which the
+              SaaS offering is available. Rollouts use this list to generate a
+              rollout plan. Repeat the flag to specify multiple locations.
 
                name
-                  Name of location. Example flag usage:
-                  --locations=name=us-central1.
+                  Name of the location.
 
               Shorthand Example:
 
@@ -225,7 +235,8 @@ GCLOUD WIDE FLAGS
 
 API REFERENCE
     This command uses the saasservicemgmt/v1beta1 API. The full documentation
-    for this API can be found at: https://cloud.google.com/saas-runtime/docs
+    for this API can be found at:
+    https://docs.cloud.google.com/app-lifecycle-manager
 
 NOTES
     This command is currently in beta and might change without notice.

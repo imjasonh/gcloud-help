@@ -15,6 +15,8 @@ SYNOPSIS
         [--min-instances=MIN_INSTANCES] [--region=REGION] [--regions=REGIONS]
         [--remove-containers=[CONTAINER,...]]
         [--revision-suffix=REVISION_SUFFIX] [--scaling=SCALING]
+        [--scaling-concurrency-target=SCALING_CONCURRENCY_TARGET]
+        [--scaling-cpu-target=SCALING_CPU_TARGET]
         [--service-account=SERVICE_ACCOUNT] [--[no-]session-affinity]
         [--tag=TAG] [--timeout=TIMEOUT] [--no-traffic]
         [--vpc-connector=VPC_CONNECTOR] [--vpc-egress=VPC_EGRESS]
@@ -32,9 +34,10 @@ SYNOPSIS
           --args=[ARG,...] --[no-]automatic-updates --clear-volume-mounts
           --cpu=CPU --depends-on=[CONTAINER,...] --gpu=GPU
           --liveness-probe=[KEY=VALUE,...] --memory=MEMORY --port=PORT
+          --readiness-probe=[KEY=VALUE,...]
           --remove-volume-mount=[MOUNT_PATH,...]
           --startup-probe=[KEY=VALUE,...]
-          --[no-]use-http2 --base-image=BASE_IMAGE
+          --[no-]use-http2 --workdir=WORKDIR --base-image=BASE_IMAGE
           | --clear-base-image --build-env-vars-file=FILE_PATH
           | --clear-build-env-vars | --set-build-env-vars=[KEY=VALUE,...]
           | --remove-build-env-vars=[KEY,...]
@@ -104,7 +107,8 @@ POSITIONAL ARGUMENTS
         ◆ For Cloud Run on Kubernetes Engine, defaults to "default".
           Otherwise, defaults to project ID.;
         ◆ provide the argument project on the command line;
-        ◆ set the property core/project.
+        ◆ set the property core/project;
+        ◆ specify the project ID from an interactive prompt.
 
 FLAGS
      --[no-]allow-unauthenticated
@@ -258,6 +262,22 @@ FLAGS
         "auto" for automatic scaling, or a positive integer to configure manual
         scaling with the given integer as a fixed instance count.
 
+     --scaling-concurrency-target=SCALING_CONCURRENCY_TARGET
+        This represents the concurrency utilization target threshold for
+        scaling up new instances. Set any value between 0.1 and 0.95 inclusive.
+        To unset this field, pass the special value "default". To disable this
+        scaling factor, pass the value "disabled". Please note that values are
+        rounded at the second decimal place, and that CPU and concurrency
+        scaling cannot both be disabled.
+
+     --scaling-cpu-target=SCALING_CPU_TARGET
+        This represents the CPU utilization target threshold for scaling up new
+        instances. Set any value between 0.1 and 0.90 inclusive. To unset this
+        field, pass the special value "default". To disable this scaling
+        factor, pass the value "disabled". Please note that values are rounded
+        at the second decimal place. CPU and concurrency scaling cannot both be
+        disabled.
+
      --service-account=SERVICE_ACCOUNT
         the email address of an IAM service account associated with the
         revision of the service. The service account represents the identity of
@@ -376,6 +396,17 @@ FLAGS
           multi-container services, specify the mount-path parameter under the
           --add-volume-mount flag.
 
+        ephemeral-disk: A volume that stores data on a temporary disk. With
+        this type of volume, data is not shared between instances and all data
+        will be lost when the instance it is on is terminated. Additional keys:
+        ◆ mount-path: (optional) The path at which the volume should be
+          mounted. The mount-path parameter is only supported for single
+          container services which do not make use of the --container flag. For
+          multi-container services, specify the mount-path parameter under the
+          --add-volume-mount flag.
+        ◆ size: (optional) A quantity representing the amount of disk space
+          allocated to this volume, such as "10Gi" or "100G".
+
         in-memory: An ephemeral volume that stores data in the instance's
         memory. With this type of volume, data is not shared between instances
         and all data will be lost when the instance it is on is terminated.
@@ -475,6 +506,23 @@ FLAGS
         service with a TCP startup probe pointing to the previous container
         port, this will also update the probe port.
 
+     --readiness-probe=[KEY=VALUE,...]
+        Comma separated settings for readiness probe in the form KEY=VALUE.
+        Each key stands for a field of the probe described in
+        https://cloud.google.com/run/docs/reference/rest/v1/Container#Probe.
+        Currently supported keys are: timeoutSeconds, periodSeconds,
+        failureThreshold, successThreshold, httpGet.port, httpGet.path,
+        grpc.port, grpc.service.
+
+        For example, to set a probe with 10s timeout and HTTP probe requests
+        sent to 8080 port of the container:
+
+            $ --readiness-probe=timeoutSeconds=10,httpGet.port=8080
+
+        To remove existing probe:
+
+            $ --readiness-probe=""
+
      --remove-volume-mount=[MOUNT_PATH,...]
         Removes the volume mounted at the specified path from the current
         container.
@@ -499,6 +547,11 @@ FLAGS
      --[no-]use-http2
         Whether to use HTTP/2 for connections to the service. Use --use-http2
         to enable and --no-use-http2 to disable.
+
+     --workdir=WORKDIR
+        Working directory of the container process. If not specified, the
+        container image's default working directory is used. To reset this
+        field to its default, pass an empty string.
 
      At most one of these can be specified:
 

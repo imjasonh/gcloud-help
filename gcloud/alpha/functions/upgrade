@@ -4,8 +4,9 @@ NAME
 
 SYNOPSIS
     gcloud alpha functions upgrade (NAME : --region=REGION)
-        [--abort | --commit | --redirect-traffic | --rollback-traffic
-          | --max-instances=MAX_INSTANCES --runtime=RUNTIME
+        [--abort | --redirect-traffic | --rollback-traffic
+          | --commit --skip-detach | --max-instances=MAX_INSTANCES
+          --runtime=RUNTIME
           --setup-config --trigger-service-account=TRIGGER_SERVICE_ACCOUNT]
         [GCLOUD_WIDE_FLAG ...]
 
@@ -84,16 +85,25 @@ FLAGS
           point to the original 1st gen function copy and the 2nd gen function
           copy will be deleted.
 
-       --commit
-          Finishes the upgrade process and permanently deletes the original 1st
-          gen copy of the function.
-
        --redirect-traffic
           Redirects production traffic to the 2nd gen copy of the function.
 
        --rollback-traffic
           Rolls back production traffic to the original 1st gen copy of the
           function. The 2nd gen copy will still be available for testing.
+
+       Or at least one of these can be specified:
+
+         --commit
+            Finishes the upgrade process and permanently deletes the original
+            1st gen copy of the function.
+
+         --skip-detach
+            The function will not be detached when committing the upgrade to
+            allow continued use of the Cloud Functions v2 API. You can detach
+            the function to Cloud Run afterward
+            https://docs.cloud.google.com/run/docs/functions/comparison#detach_your_function.
+            This flag is only valid when used with the --commit flag.
 
        Or at least one of these can be specified:
 
@@ -134,7 +144,9 @@ NOTES
     This command is currently in alpha and might change without notice. If this
     command fails with API permission errors despite specifying the correct
     project, you might be trying to access an API with an invitation-only early
-    access allowlist. This variant is also available:
+    access allowlist. These variants are also available:
+
+        $ gcloud functions upgrade
 
         $ gcloud beta functions upgrade
 

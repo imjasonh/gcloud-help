@@ -2,30 +2,32 @@ NAME
     gcloud alpha lustre instances create - creates a Managed Lustre instance
 
 SYNOPSIS
-    gcloud alpha lustre instances create (INSTANCE : --location=LOCATION)
-        --capacity-gib=CAPACITY_GIB --filesystem=FILESYSTEM --network=NETWORK
-        [--async] [--description=DESCRIPTION]
+    gcloud alpha lustre instances create INSTANCE --capacity-gib=CAPACITY_GIB
+        --filesystem=FILESYSTEM --network=NETWORK [--async]
+        [--description=DESCRIPTION]
         [--dynamic-tier-options-mode=DYNAMIC_TIER_OPTIONS_MODE]
-        [--gke-support-enabled] [--kms-key=KMS_KEY] [--labels=[LABELS,...]]
+        [--gke-support-enabled] [--irdma-network=IRDMA_NETWORK]
+        [--labels=[LABELS,...]] [--location=LOCATION]
         [--per-unit-storage-throughput=PER_UNIT_STORAGE_THROUGHPUT]
-        [--placement-policy=PLACEMENT_POLICY] [--request-id=REQUEST_ID]
+        [--request-id=REQUEST_ID] [--target-version=TARGET_VERSION]
         [[--default-squash-mode=DEFAULT_SQUASH_MODE
-          : --access-rules=[accessMode=ACCESSMODE],
-          [ipAddressRanges=IPADDRESSRANGES],
-          [mountableSubdirectories=MOUNTABLESUBDIRECTORIES],[name=NAME],
-          [squashGid=SQUASHGID],[squashMode=SQUASHMODE],[squashUid=SQUASHUID]
+          : --access-rules=[ipAddressRanges=IPADDRESSRANGES],
+          [name=NAME],[squashMode=SQUASHMODE]
           --default-squash-gid=DEFAULT_SQUASH_GID
           --default-squash-uid=DEFAULT_SQUASH_UID]]
+        [--kms-key=KMS_KEY : --key-ring=KEY_RING]
         [[--maintenance-policy-weekly-windows=[dayOfWeek=DAYOFWEEK],
           [startTime=STARTTIME]
           : --maintenance-policy-exclusion-window=[endDate=ENDDATE],
-          [startDate=STARTDATE],[time=TIME]]] [GCLOUD_WIDE_FLAG ...]
+          [startDate=STARTDATE],[time=TIME]]]
+        [--placement-policy=PLACEMENT_POLICY : --region=REGION]
+        [GCLOUD_WIDE_FLAG ...]
 
 DESCRIPTION
     (ALPHA) Creates a Managed Lustre instance.
 
 EXAMPLES
-    To create an instance my-instance in location us-central1-a with 18000 Gib
+    To create an instance my-instance in location us-central1-a with 18000 GiB
     capacity run:
 
         $ gcloud alpha lustre instances create my-instance \
@@ -34,16 +36,20 @@ EXAMPLES
             --filesystem=lustrefs --per-unit-storage-throughput=1000
 
 POSITIONAL ARGUMENTS
-     Instance resource - Identifier. The name of the instance. The arguments in
-     this group can be used to specify the attributes of this resource. (NOTE)
-     Some attributes are not given arguments in this group but can be set in
-     other ways.
+     Instance resource - Identifier. The name of the instance. This represents
+     a Cloud resource. (NOTE) Some attributes are not given arguments in this
+     group but can be set in other ways.
 
      To set the project attribute:
       ◆ provide the argument instance on the command line with a fully
         specified name;
       ◆ provide the argument --project on the command line;
       ◆ set the property core/project.
+
+     To set the location attribute:
+      ◆ provide the argument instance on the command line with a fully
+        specified name;
+      ◆ provide the argument --location on the command line.
 
      This must be specified.
 
@@ -53,23 +59,11 @@ POSITIONAL ARGUMENTS
           To set the instance attribute:
           ▸ provide the argument instance on the command line.
 
-          This positional argument must be specified if any of the other
-          arguments in this group are specified.
-
-       --location=LOCATION
-          The location id of the instance resource.
-
-          To set the location attribute:
-          ▸ provide the argument instance on the command line with a fully
-            specified name;
-          ▸ provide the argument --location on the command line.
-
 REQUIRED FLAGS
      --capacity-gib=CAPACITY_GIB
         The storage capacity of the instance in gibibytes (GiB). Allowed values
-        are from 9000 to 7632000, depending on the perUnitStorageThroughput.
-        See Performance tiers and maximum storage capacities
-        (https://cloud.google.com/managed-lustre/docs/create-instance#performance-tiers)
+        depend on the per_unit_storage_throughput. See Performance tiers
+        (https://docs.cloud.google.com/managed-lustre/docs/performance-tiers)
         for specific minimums, maximums, and step sizes for each performance
         tier.
 
@@ -118,16 +112,29 @@ OPTIONAL FLAGS
             The dynamic tier is explicitly disabled.
 
      --gke-support-enabled
-        Indicates whether you want to enable support for GKE clients. By
-        default, GKE clients are not supported. Deprecated. No longer required
-        for GKE instance creation.
+        Deprecated: No longer required for GKE instance creation. Indicates
+        whether you want to enable support for GKE clients. By default, GKE
+        clients are not supported.
 
-     --kms-key=KMS_KEY
-        The Cloud KMS key name to use for data encryption. If not set, the
-        instance will use Google-managed encryption keys. If set, the instance
-        will use customer-managed encryption keys. The key must be in the same
-        region as the instance. The key format is:
-        projects/{project}/locations/{location}/keyRings/{key_ring}/cryptoKeys/{key}
+     Arguments for the irdma network.
+
+     Network resource - The full name of the VPC network to which the instance
+     is connected via iRDMA. Must be in the format
+     projects/{project_id}/global/networks/{network_name}. This represents a
+     Cloud resource. (NOTE) Some attributes are not given arguments in this
+     group but can be set in other ways.
+
+     To set the project attribute:
+      ◆ provide the argument --irdma-network on the command line with a fully
+        specified name;
+      ◆ provide the argument --project on the command line;
+      ◆ set the property core/project.
+
+     --irdma-network=IRDMA_NETWORK
+        ID of the network or fully qualified identifier for the network.
+
+        To set the network attribute:
+        ◆ provide the argument --irdma-network on the command line.
 
      --labels=[LABELS,...]
         Labels as key value pairs.
@@ -152,18 +159,19 @@ OPTIONAL FLAGS
 
             --labels=path_to_file.(yaml|json)
 
+     --location=LOCATION
+        For resources [instance, kms-key, placement-policy], provides fallback
+        value for resource location attribute. When the resource's full URI
+        path is not provided, location will fallback to this flag value.
+
      --per-unit-storage-throughput=PER_UNIT_STORAGE_THROUGHPUT
-        The throughput of the instance in MBps per TiB. Valid values are 125,
-        250, 500, 1000. See Performance tiers and maximum storage capacities
-        (https://cloud.google.com/managed-lustre/docs/create-instance#performance-tiers)
+        The throughput of the instance in MBps per TiB. Valid values are 0,
+        125, 250, 500, 1000. See Performance tiers
+        (https://docs.cloud.google.com/managed-lustre/docs/performance-tiers)
         for more information.
 
         If the instance is using the Dynamic tier, this field must not be set
         or must be set to zero.
-
-     --placement-policy=PLACEMENT_POLICY
-        The placement policy name for the instance in the format of
-        projects/{project}/locations/{location}/resourcePolicies/{resource_policy}
 
      --request-id=REQUEST_ID
         An optional request ID to identify requests. Specify a unique request
@@ -180,6 +188,12 @@ OPTIONAL FLAGS
         The request ID must be a valid UUID with the exception that zero UUID
         is not supported (00000000-0000-0000-0000-000000000000).
 
+     Arguments for the target version.
+
+     --target-version=TARGET_VERSION
+        The target version for the instance. To trigger an upgrade, specify a
+        version listed in available_version, or latest for the newest version.
+
      IP-based access rules for the Managed Lustre instance. These options
      define the root user squash configuration.
 
@@ -190,84 +204,49 @@ OPTIONAL FLAGS
          no-squash
             Squash is disabled.
 
-            If set inside an
-            [AccessRule][google.cloud.lustre.v1alpha.AccessRulesOptions.AccessRule],
-            root users matching the [ip_ranges][AccessRule.ip_ranges] are not
-            squashed.
+            If set inside an AccessRule, root users matching the
+            ip_address_ranges are not squashed.
 
-            If set as the
-            [default_squash_mode][google.cloud.lustre.v1alpha.AccessRulesOptions.default_squash_mode],
-            root squash is disabled for this instance.
+            If set as the default_squash_mode, root squash is disabled for this
+            instance.
 
             If the default squash mode is NO_SQUASH, do not set the
-            [default_squash_uid][google.cloud.lustre.v1alpha.AccessRulesOptions.default_squash_uid]
-            or
-            [default_squash_gid][google.cloud.lustre.v1alpha.AccessRulesOptions.default_squash_gid],
-            or an invalid argument error is returned.
+            default_squash_uid or default_squash_gid, or an invalid argument
+            error is returned.
          root-squash
             Root user squash is enabled.
 
-            Not supported inside an
-            [AccessRule][google.cloud.lustre.v1alpha.AccessRulesOptions.AccessRule].
+            Not supported inside an AccessRule.
 
-            If set as the
-            [default_squash_mode][google.cloud.lustre.v1alpha.AccessRulesOptions.default_squash_mode],
-            root users not matching any of the
-            [access_rules][google.cloud.lustre.v1alpha.AccessRulesOptions.access_rules]
-            are squashed to the
-            [default_squash_uid][google.cloud.lustre.v1alpha.AccessRulesOptions.default_squash_uid]
-            and
-            [default_squash_gid][google.cloud.lustre.v1alpha.AccessRulesOptions.default_squash_gid].
+            If set as the default_squash_mode, root users not matching any of
+            the access_rules are squashed to the default_squash_uid and
+            default_squash_gid.
 
         This flag argument must be specified if any of the other arguments in
         this group are specified.
 
-     --access-rules=[accessMode=ACCESSMODE],[ipAddressRanges=IPADDRESSRANGES],[mountableSubdirectories=MOUNTABLESUBDIRECTORIES],[name=NAME],[squashGid=SQUASHGID],[squashMode=SQUASHMODE],[squashUid=SQUASHUID]
+     --access-rules=[ipAddressRanges=IPADDRESSRANGES],[name=NAME],[squashMode=SQUASHMODE]
         The access rules for the instance.
-
-         accessMode
-            The access mode for the access rule nodemap. Default is
-            [READ_WRITE][google.cloud.lustre.v1alpha.AccessRulesOptions.AccessRule.AccessMode.READ_WRITE].
 
          ipAddressRanges
             The IP address ranges to which to apply this access rule. Accepts
             non-overlapping CIDR ranges (e.g., 192.168.1.0/24) and IP addresses
             (e.g., 192.168.1.0).
 
-         mountableSubdirectories
-            The list of non-root directories that can be mounted from clients
-            in this NID range subset. Currently, there can be only a single
-            directory at most. If no directory is mentioned, then the root
-            directory will be accessible.
-
          name
             The name of the access rule policy group. Must be 16 characters or
-            less and include only alphanumeric characters or ''.
-
-         squashGid
-            Squash GID for the access rule. If the squash mode for this rule is
-            [ROOT_SQUASH][google.cloud.lustre.v1alpha.AccessRulesOptions.SquashMode.ROOT_SQUASH],
-            root users matching the
-            [ip_address_ranges][google.cloud.lustre.v1alpha.AccessRulesOptions.AccessRule.ip_address_ranges]
-            are squashed to this GID. Defaults to 0 (no root squash).
+            less and include only alphanumeric characters or underscores.
 
          squashMode
             Squash mode for the access rule.
 
-         squashUid
-            Squash UID for the access rule. If the squash mode for this rule is
-            [ROOT_SQUASH][google.cloud.lustre.v1alpha.AccessRulesOptions.SquashMode.ROOT_SQUASH],
-            root users matching the
-            [ip_address_ranges][google.cloud.lustre.v1alpha.AccessRulesOptions.AccessRule.ip_address_ranges]
-            are squashed to this UID. Defaults to 0 (no root squash).
-
         Shorthand Example:
 
-            --access-rules=accessMode=string,ipAddressRanges=[string],mountableSubdirectories=[string],name=string,squashGid=int,squashMode=string,squashUid=int --access-rules=accessMode=string,ipAddressRanges=[string],mountableSubdirectories=[string],name=string,squashGid=int,squashMode=string,squashUid=int
+            --access-rules=ipAddressRanges=[string],name=string,squashMode=string --access-rules=ipAddressRanges=[string],name=string,squashMode=string
 
         JSON Example:
 
-            --access-rules='[{"accessMode": "string", "ipAddressRanges": ["string"], "mountableSubdirectories": ["string"], "name": "string", "squashGid": int, "squashMode": "string", "squashUid": int}]'
+            --access-rules='[{"ipAddressRanges": ["string"], "name": "string", "squashMode": "string"}]'
 
         File Example:
 
@@ -284,6 +263,43 @@ OPTIONAL FLAGS
         applies to all root users connecting from clients that are not matched
         by any of the access rules. If not set, the default is 0 (no UID
         squash).
+
+     CryptoKey resource - The Cloud KMS key name to use for data encryption. If
+     not set, the instance will use Google-managed encryption keys. If set, the
+     instance will use customer-managed encryption keys. The key must be in the
+     same region as the instance. The key format is:
+     projects/{project}/locations/{location}/keyRings/{key_ring}/cryptoKeys/{key}
+     The arguments in this group can be used to specify the attributes of this
+     resource. (NOTE) Some attributes are not given arguments in this group but
+     can be set in other ways.
+
+     To set the project attribute:
+      ◆ provide the argument --kms-key on the command line with a fully
+        specified name;
+      ◆ provide the argument --project on the command line;
+      ◆ set the property core/project.
+
+     To set the location attribute:
+      ◆ provide the argument --kms-key on the command line with a fully
+        specified name;
+      ◆ provide the argument --location on the command line.
+
+     --kms-key=KMS_KEY
+        ID of the cryptoKey or fully qualified identifier for the cryptoKey.
+
+        To set the crypto-key attribute:
+        ◆ provide the argument --kms-key on the command line.
+
+        This flag argument must be specified if any of the other arguments in
+        this group are specified.
+
+     --key-ring=KEY_RING
+        The keyRing id of the cryptoKey resource.
+
+        To set the key-ring attribute:
+        ◆ provide the argument --kms-key on the command line with a fully
+          specified name;
+        ◆ provide the argument --key-ring on the command line.
 
      Defines a maintenance policy for a resource.
 
@@ -404,6 +420,47 @@ OPTIONAL FLAGS
         File Example:
 
             --maintenance-policy-exclusion-window=path_to_file.(yaml|json)
+
+     ResourcePolicy resource - The placement policy name for the instance in
+     the format of
+     projects/{project}/locations/{location}/resourcePolicies/{resource_policy}
+     The arguments in this group can be used to specify the attributes of this
+     resource. (NOTE) Some attributes are not given arguments in this group but
+     can be set in other ways.
+
+     To set the project attribute:
+      ◆ provide the argument --placement-policy on the command line with a
+        fully specified name;
+      ◆ provide the argument --project on the command line;
+      ◆ set the property core/project.
+
+     To set the location attribute:
+      ◆ provide the argument --placement-policy on the command line with a
+        fully specified name;
+      ◆ provide the argument --location on the command line. This resource
+        can be one of the following types:
+        [lustre.projects.locations.resourcePolicies,
+        lustre.projects.regions.resourcePolicies].
+
+     --placement-policy=PLACEMENT_POLICY
+        ID of the resourcePolicy or fully qualified identifier for the
+        resourcePolicy.
+
+        To set the resource_policy attribute:
+        ◆ provide the argument --placement-policy on the command line.
+
+        This flag argument must be specified if any of the other arguments in
+        this group are specified.
+
+     --region=REGION
+        The region id of the resourcePolicy resource.
+
+        To set the region attribute:
+        ◆ provide the argument --placement-policy on the command line with a
+          fully specified name;
+        ◆ provide the argument --region on the command line. Must be
+          specified for resource of type
+          [lustre.projects.regions.resourcePolicies].
 
 GCLOUD WIDE FLAGS
     These flags are available to all commands: --access-token-file, --account,

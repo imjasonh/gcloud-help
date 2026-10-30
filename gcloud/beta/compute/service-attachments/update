@@ -8,12 +8,14 @@ SYNOPSIS
         [--consumer-accept-list=[PROJECT_OR_NETWORK_OR_ENDPOINT=LIMIT,...]]
         [--consumer-reject-list=[REJECT_LIST,...]] [--description=DESCRIPTION]
         [--[no-]enable-proxy-protocol]
+        [--nat-ips-per-endpoint=NAT_IPS_PER_ENDPOINT]
         [--nat-subnets=NAT_SUBNETS,[NAT_SUBNETS,...]]
         [--nat-subnets-region=NAT_SUBNETS_REGION]
         [--propagated-connection-limit=PROPAGATED_CONNECTION_LIMIT]
         [--[no-]reconcile-connections] [--region=REGION]
         [--remove-obsolete-endpoint-accept-reject-entries]
-        [--target-service=TARGET_SERVICE] [GCLOUD_WIDE_FLAG ...]
+        [--routing-mode=ROUTING_MODE] [--target-service=TARGET_SERVICE]
+        [GCLOUD_WIDE_FLAG ...]
 
 DESCRIPTION
     (BETA) gcloud beta compute service-attachments update is used to update
@@ -92,6 +94,9 @@ FLAGS
         way to destination servers. Use --enable-proxy-protocol to enable and
         --no-enable-proxy-protocol to disable.
 
+     --nat-ips-per-endpoint=NAT_IPS_PER_ENDPOINT
+        The number of NAT IP addresses to be allocated per connected endpoint.
+
      --nat-subnets=NAT_SUBNETS,[NAT_SUBNETS,...]
         The subnetworks provided by service producer to use for NAT
 
@@ -164,6 +169,17 @@ FLAGS
 
         This flag only affects endpoint-based accept/reject entries,
         project-based and network-based entries are left unchanged.
+
+     --routing-mode=ROUTING_MODE
+        Specifies the routing mode for tunneling configuration on this service
+        attachment. ROUTING_MODE must be one of:
+
+         PACKET_INJECTION
+            Traffic sent to this service attachment will be reinjected into the
+            consumer network.
+         STANDARD_ROUTING
+            Response traffic, after de-encapsulation, will be returned to the
+            client.
 
      --target-service=TARGET_SERVICE
         URL of the target service that receives forwarded traffic.

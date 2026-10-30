@@ -3,12 +3,21 @@ NAME
         accountConnectors
 
 SYNOPSIS
-    gcloud alpha developer-connect account-connectors create
-        (ACCOUNT_CONNECTOR : --location=LOCATION)
+    gcloud alpha developer-connect account-connectors create ACCOUNT_CONNECTOR
         [--annotations=[ANNOTATIONS,...]] [--async] [--etag=ETAG]
-        [--labels=[LABELS,...]] [--request-id=REQUEST_ID] [--validate-only]
-        [--provider-oauth-config-scopes=[PROVIDER_OAUTH_CONFIG_SCOPES,...]
-          : --provider-oauth-config-system-id=PROVIDER_OAUTH_CONFIG_SYSTEM_ID]
+        [--labels=[LABELS,...]] [--location=LOCATION] [--proxy-config-enabled]
+        [--request-id=REQUEST_ID] [--validate-only]
+        [[--custom-oauth-config-auth-uri=CUSTOM_OAUTH_CONFIG_AUTH_URI
+          --custom-oauth-config-client-id=CUSTOM_OAUTH_CONFIG_CLIENT_ID
+          --custom-oauth-config-client-secret=CUSTOM_OAUTH_CONFIG_CLIENT_SECRET
+          --custom-oauth-config-host-uri=CUSTOM_OAUTH_CONFIG_HOST_URI
+          --custom-oauth-config-scm-provider=CUSTOM_OAUTH_CONFIG_SCM_PROVIDER
+          --custom-oauth-config-scopes=[CUSTOM_OAUTH_CONFIG_SCOPES,...]
+          --custom-oauth-config-token-uri=CUSTOM_OAUTH_CONFIG_TOKEN_URI
+          : --custom-oauth-config-pkce-disabled
+          --custom-oauth-config-ssl-ca-certificate=CUSTOM_OAUTH_CONFIG_SSL_CA_CERTIFICATE [--custom-oauth-config-service-directory=CUSTOM_OAUTH_CONFIG_SERVICE_DIRECTORY : --namespace=NAMESPACE]] | [--provider-oauth-config-scopes=[PROVIDER_OAUTH_CONFIG_SCOPES,
+          ...]
+          : --provider-oauth-config-system-id=PROVIDER_OAUTH_CONFIG_SYSTEM_ID]]
         [GCLOUD_WIDE_FLAG ...]
 
 DESCRIPTION
@@ -23,15 +32,19 @@ POSITIONAL ARGUMENTS
      AccountConnector resource - Identifier. The resource name of the
      accountConnector, in the format
      projects/{project}/locations/{location}/accountConnectors/{account_connector_id}.
-     The arguments in this group can be used to specify the attributes of this
-     resource. (NOTE) Some attributes are not given arguments in this group but
-     can be set in other ways.
+     This represents a Cloud resource. (NOTE) Some attributes are not given
+     arguments in this group but can be set in other ways.
 
      To set the project attribute:
       ◆ provide the argument account_connector on the command line with a
         fully specified name;
       ◆ provide the argument --project on the command line;
       ◆ set the property core/project.
+
+     To set the location attribute:
+      ◆ provide the argument account_connector on the command line with a
+        fully specified name;
+      ◆ provide the argument --location on the command line.
 
      This must be specified.
 
@@ -41,17 +54,6 @@ POSITIONAL ARGUMENTS
 
           To set the account_connector attribute:
           ▸ provide the argument account_connector on the command line.
-
-          This positional argument must be specified if any of the other
-          arguments in this group are specified.
-
-       --location=LOCATION
-          The location id of the accountConnector resource.
-
-          To set the location attribute:
-          ▸ provide the argument account_connector on the command line with a
-            fully specified name;
-          ▸ provide the argument --location on the command line.
 
 FLAGS
      --annotations=[ANNOTATIONS,...]
@@ -107,6 +109,18 @@ FLAGS
 
             --labels=path_to_file.(yaml|json)
 
+     --location=LOCATION
+        For resources [account_connector,
+        custom-oauth-config-service-directory], provides fallback value for
+        resource location attribute. When the resource's full URI path is not
+        provided, location will fallback to this flag value.
+
+     Proxy configuration.
+
+     --proxy-config-enabled
+        Setting this to true allows the git and http proxies to perform actions
+        on behalf of the user configured under the account connector.
+
      --request-id=REQUEST_ID
         An optional request ID to identify requests. Specify a unique request
         ID so that if you must retry your request, the server will know to
@@ -129,6 +143,104 @@ FLAGS
 
      At most one of these can be specified:
 
+       Message for a customized OAuth config.
+
+       --custom-oauth-config-auth-uri=CUSTOM_OAUTH_CONFIG_AUTH_URI
+          OAuth2 authorization server URL.
+
+          This flag argument must be specified if any of the other arguments in
+          this group are specified.
+
+       --custom-oauth-config-client-id=CUSTOM_OAUTH_CONFIG_CLIENT_ID
+          Client ID of the OAuth application.
+
+          This flag argument must be specified if any of the other arguments in
+          this group are specified.
+
+       --custom-oauth-config-client-secret=CUSTOM_OAUTH_CONFIG_CLIENT_SECRET
+          Client secret of the OAuth application. It will be provided as plain
+          text, but encrypted and stored in developer connect. As INPUT_ONLY
+          field, it will not be included in the output.
+
+          This flag argument must be specified if any of the other arguments in
+          this group are specified.
+
+       --custom-oauth-config-host-uri=CUSTOM_OAUTH_CONFIG_HOST_URI
+          Host URI of the OAuth application.
+
+          This flag argument must be specified if any of the other arguments in
+          this group are specified.
+
+       --custom-oauth-config-scm-provider=CUSTOM_OAUTH_CONFIG_SCM_PROVIDER
+          Type of the SCM provider. CUSTOM_OAUTH_CONFIG_SCM_PROVIDER must be
+          one of:
+
+           bitbucket-data-center
+              BYO Account Connector is an instance of Bitbucket Data Center.
+           github-enterprise
+              BYO Account Connector is an instance of GitHub Enterprise.
+           gitlab-enterprise
+              BYO Account Connector is an instance of GitLab Enterprise.
+
+          This flag argument must be specified if any of the other arguments in
+          this group are specified.
+
+       --custom-oauth-config-scopes=[CUSTOM_OAUTH_CONFIG_SCOPES,...]
+          Scopes to be requested during OAuth.
+
+          This flag argument must be specified if any of the other arguments in
+          this group are specified.
+
+       --custom-oauth-config-token-uri=CUSTOM_OAUTH_CONFIG_TOKEN_URI
+          OAuth2 token request URL.
+
+          This flag argument must be specified if any of the other arguments in
+          this group are specified.
+
+       --custom-oauth-config-pkce-disabled
+          Disable PKCE for this OAuth config. PKCE is enabled by default.
+
+       --custom-oauth-config-ssl-ca-certificate=CUSTOM_OAUTH_CONFIG_SSL_CA_CERTIFICATE
+          SSL certificate to use for requests to a private service.
+
+       ServiceDirectoryConfig represents Service Directory configuration for a
+       connection.
+
+       Service resource - Service Directory service name. Format:
+       projects/{project}/locations/{location}/namespaces/{namespace}/services/{service}.
+       The arguments in this group can be used to specify the attributes of
+       this resource. (NOTE) Some attributes are not given arguments in this
+       group but can be set in other ways.
+
+       To set the project attribute:
+        ▸ provide the argument --custom-oauth-config-service-directory on the
+          command line with a fully specified name;
+        ▸ provide the argument --project on the command line;
+        ▸ set the property core/project.
+
+       To set the location attribute:
+        ▸ provide the argument --custom-oauth-config-service-directory on the
+          command line with a fully specified name;
+        ▸ provide the argument --location on the command line.
+
+       --custom-oauth-config-service-directory=CUSTOM_OAUTH_CONFIG_SERVICE_DIRECTORY
+          ID of the service or fully qualified identifier for the service.
+
+          To set the service attribute:
+          ▸ provide the argument --custom-oauth-config-service-directory on
+            the command line.
+
+          This flag argument must be specified if any of the other arguments in
+          this group are specified.
+
+       --namespace=NAMESPACE
+          The namespace id of the service resource.
+
+          To set the namespace attribute:
+          ▸ provide the argument --custom-oauth-config-service-directory on
+            the command line with a fully specified name;
+          ▸ provide the argument --namespace on the command line.
+
        ProviderOAuthConfig is the OAuth config for a provider.
 
        --provider-oauth-config-scopes=[PROVIDER_OAUTH_CONFIG_SCOPES,...]
@@ -145,6 +257,8 @@ FLAGS
           Developer Connect provided OAuth. PROVIDER_OAUTH_CONFIG_SYSTEM_ID
           must be one of:
 
+           bitbucket-cloud
+              Bitbucket Cloud provider.
            datastax
               Datastax provider. No scopes are allowed.
            dynatrace
@@ -184,5 +298,9 @@ NOTES
     This command is currently in alpha and might change without notice. If this
     command fails with API permission errors despite specifying the correct
     project, you might be trying to access an API with an invitation-only early
-    access allowlist.
+    access allowlist. These variants are also available:
+
+        $ gcloud developer-connect account-connectors create
+
+        $ gcloud beta developer-connect account-connectors create
 

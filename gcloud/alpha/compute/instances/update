@@ -5,10 +5,11 @@ NAME
 SYNOPSIS
     gcloud alpha compute instances update INSTANCE_NAME
         [--[no-]deletion-protection] [--[no-]enable-display-device]
-        [--[no-]graceful-shutdown]
+        [--[no-]expose-host-topology] [--[no-]graceful-shutdown]
         [--graceful-shutdown-max-duration=GRACEFUL_SHUTDOWN_MAX_DURATION]
         [--identity=IDENTITY] [--[no-]identity-certificate]
-        [--min-cpu-platform=PLATFORM]
+        [--identity-type=IDENTITY_TYPE] [--min-cpu-platform=PLATFORM]
+        [--minimal-action=MINIMAL_ACTION]
         [--most-disruptive-allowed-action=MOST_DISRUPTIVE_ALLOWED_ACTION]
         [--partner-metadata=[NAMESPACE/KEY=VALUE,...]]
         [--partner-metadata-from-file=LOCAL_FILE_PATH]
@@ -16,6 +17,10 @@ SYNOPSIS
         [--shielded-learn-integrity-policy] [--[no-]shielded-secure-boot]
         [--[no-]shielded-vtpm] [--update-labels=[KEY=VALUE,...]] [--zone=ZONE]
         [--clear-labels | --remove-labels=[KEY,...]]
+        [--clear-management-interfaces
+          | --management-interface=[ipv4-address=IPV4-ADDRESS],
+          [ipv6-address=IPV6-ADDRESS],[key=KEY],[network=NETWORK],
+          [subnetwork=SUBNETWORK],[trust-config=TRUST-CONFIG],[type=TYPE]]
         [--clear-node-affinities | --node=NODE
           | --node-affinity-file=PATH_TO_FILE | --node-group=NODE_GROUP]
         [GCLOUD_WIDE_FLAG ...]
@@ -59,6 +64,11 @@ FLAGS
         Enable a display device on VM instances. Use --enable-display-device to
         enable and --no-enable-display-device to disable.
 
+     --[no-]expose-host-topology
+        If true, exposes the hashed physical host ID in the VM's
+        ResourceStatus. Use --expose-host-topology to enable and
+        --no-expose-host-topology to disable.
+
      --[no-]graceful-shutdown
         Enables or disables graceful shutdown for the instance. Use
         --graceful-shutdown to enable and --no-graceful-shutdown to disable.
@@ -79,6 +89,17 @@ FLAGS
         --identity-certificate to enable and --no-identity-certificate to
         disable.
 
+     --identity-type=IDENTITY_TYPE
+        Configures the identity type to use for the instance. IDENTITY_TYPE
+        must be one of:
+
+         AGENT_IDENTITY
+            Use an agent identity.
+         IDENTITY_TYPE_UNSPECIFIED
+            Use an unspecified identity type.
+         SERVICE_ACCOUNT
+            Use a service account.
+
      --min-cpu-platform=PLATFORM
         When specified, the VM will be scheduled on host with specified CPU
         architecture or a newer one. To list available CPU platforms in given
@@ -93,6 +114,12 @@ FLAGS
 
         You can find more information on-line:
         https://cloud.google.com/compute/docs/instances/specify-min-cpu-platform
+
+     --minimal-action=MINIMAL_ACTION
+        If specified, Compute Engine takes this action when updating an
+        instance even if the updated properties do not require it. If not
+        specified, the default will be NO_EFFECT. MINIMAL_ACTION must be one
+        of: NO_EFFECT, REFRESH, RESTART.
 
      --most-disruptive-allowed-action=MOST_DISRUPTIVE_ALLOWED_ACTION
         If specified, Compute Engine returns an error if the update requires a
@@ -202,6 +229,29 @@ FLAGS
           List of label keys to remove. If a label does not exist it is
           silently ignored. If --update-labels is also specified then
           --update-labels is applied first.
+
+     At most one of these can be specified:
+
+       --clear-management-interfaces
+          Clears management interfaces from the instance.
+
+       --management-interface=[ipv4-address=IPV4-ADDRESS],[ipv6-address=IPV6-ADDRESS],[key=KEY],[network=NETWORK],[subnetwork=SUBNETWORK],[trust-config=TRUST-CONFIG],[type=TYPE]
+          Specifies a management interface for the instance.
+
+           key
+              (Required) The unique key identifying the management interface.
+           type
+              The type of management interface (e.g. HOST_MANAGEMENT).
+           network
+              The network for the management interface.
+           subnetwork
+              The subnetwork for the management interface.
+           ipv4-address
+              The IPv4 address for the management interface.
+           ipv6-address
+              The IPv6 address for the management interface.
+           trust-config
+              The resource URL of the trust config for authentication.
 
      Sole Tenancy.
 

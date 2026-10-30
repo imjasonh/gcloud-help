@@ -13,14 +13,14 @@ SYNOPSIS
           | --target-service-attachment=TARGET_SERVICE_ATTACHMENT
           | --target-ssl-proxy=TARGET_SSL_PROXY
           | --target-tcp-proxy=TARGET_TCP_PROXY
-          | --target-vpn-gateway=TARGET_VPN_GATEWAY) [--address=ADDRESS]
-        [--allow-global-access] [--allow-psc-global-access]
-        [--description=DESCRIPTION] [--disable-automate-dns-zone]
-        [--ip-collection=IP_COLLECTION]
-        [--ip-collection-region=IP_COLLECTION_REGION]
+          | --target-vpn-gateway=TARGET_VPN_GATEWAY) [--allow-global-access]
+        [--allow-psc-global-access] [--description=DESCRIPTION]
+        [--disable-automate-dns-zone] [--ip-collection=IP_COLLECTION]
         [--ip-protocol=IP_PROTOCOL] [--ip-version=IP_VERSION]
         [--is-mirroring-collector]
-        [--load-balancing-scheme=LOAD_BALANCING_SCHEME] [--network=NETWORK]
+        [--load-balancing-scheme=LOAD_BALANCING_SCHEME]
+        [--metadata-filter=[filter-labels=FILTER-LABELS],
+          [filter-match-criteria=FILTER-MATCH-CRITERIA]] [--network=NETWORK]
         [--network-tier=NETWORK_TIER]
         [--service-directory-registration=SERVICE_DIRECTORY_REGISTRATION]
         [--service-label=SERVICE_LABEL]
@@ -30,9 +30,11 @@ SYNOPSIS
         [--target-pool-region=TARGET_POOL_REGION]
         [--target-service-attachment-region=TARGET_SERVICE_ATTACHMENT_REGION]
         [--target-vpn-gateway-region=TARGET_VPN_GATEWAY_REGION]
+        [--address=ADDRESS | --ip-addresses=IP_ADDRESSES,[...]]
         [--address-region=ADDRESS_REGION | --global-address]
         [--backend-service-region=BACKEND_SERVICE_REGION
           | --global-backend-service] [--global | --region=REGION]
+        [--global-ip-collection | --ip-collection-region=IP_COLLECTION_REGION]
         [--global-target-http-proxy
           | --target-http-proxy-region=TARGET_HTTP_PROXY_REGION]
         [--global-target-https-proxy
@@ -172,30 +174,6 @@ REQUIRED FLAGS
           forwarded traffic. Acceptable values for --ports flag are: 500, 4500.
 
 OPTIONAL FLAGS
-     --address=ADDRESS
-        The IP address that the forwarding rule serves. When a client sends
-        traffic to this IP address, the forwarding rule directs the traffic to
-        the target that you specify in the forwarding rule.
-
-        If you don't specify a reserved IP address, an ephemeral IP address is
-        assigned. You can specify the IP address as a literal IP address or as
-        a reference to an existing Address resource. The following examples are
-        all valid:
-        ◆ 100.1.2.3
-        ◆ 2600:1901::/96
-        ◆ https://compute.googleapis.com/compute/v1/projects/project-1/regions/us-central1/addresses/address-1
-        ◆ projects/project-1/regions/us-central1/addresses/address-1
-        ◆ projects/project-1/global/addresses/address-1
-        ◆ address-1
-
-        The load-balancing-scheme (EXTERNAL, EXTERNAL_MANAGED, INTERNAL,
-        INTERNAL_SELF_MANAGED, INTERNAL_MANAGED) and the target of the
-        forwarding rule determine the type of IP address that you can use. The
-        address type must be external for load-balancing-scheme EXTERNAL or
-        EXTERNAL_MANAGED. For other load-balancing-schemes, the address type
-        must be internal. For detailed information, refer to
-        https://cloud.google.com/load-balancing/docs/forwarding-rule-concepts#ip_address_specifications.
-
      --allow-global-access
         If True, then clients from all regions can access this internal
         forwarding rule. This can only be specified for forwarding rules with
@@ -222,11 +200,6 @@ OPTIONAL FLAGS
         Resource reference to a public delegated prefix. The
         PublicDelegatedPrefix (PDP) must be a sub-prefix in
         EXTERNAL_IPV6_FORWARDING_RULE_CREATION mode.
-
-     --ip-collection-region=IP_COLLECTION_REGION
-        Region of the public delegated prefix to operate on. If not specified,
-        the region is set to the region of the forwarding rule. Overrides the
-        default compute/region property value for this command invocation.
 
      --ip-protocol=IP_PROTOCOL
         IP protocol that the rule will serve. The default is TCP.
@@ -263,6 +236,9 @@ OPTIONAL FLAGS
             Global and regional external Application Load Balancers, and
             regional external proxy Network Load Balancers, used with
             --target-http-proxy, --target-https-proxy, --target-tcp-proxy.
+         EXTERNAL_PASSTHROUGH
+            Global External Passthrough Network Load Balancers, used with
+            --backend-service.
          INTERNAL
             Internal passthrough Network Load Balancers or protocol forwarding,
             used with --backend-service.
@@ -273,6 +249,22 @@ OPTIONAL FLAGS
          INTERNAL_SELF_MANAGED
             Traffic Director, used with --target-http-proxy,
             --target-https-proxy, --target-grpc-proxy, --target-tcp-proxy.
+
+     --metadata-filter=[filter-labels=FILTER-LABELS],[filter-match-criteria=FILTER-MATCH-CRITERIA]
+        Opaque filter criteria used by load balancer to restrict routing
+        configuration to a limited set of xDS compliant clients.
+
+         filter-match-criteria
+            Specifies how individual filter label matches contribute toward the
+            overall metadata filter match. Supported values are MATCH_ANY and
+            MATCH_ALL.
+
+         filter-labels
+            A list of label/value pairs that must match labels in the provided
+            metadata based on filter-match-criteria, e.g.,
+            {'key1':'val1','key2':'val2'}.
+
+            Can be specified multiple times for multiple metadata filters.
 
      --network=NETWORK
         (Only for --load-balancing-scheme=INTERNAL or
@@ -355,6 +347,58 @@ OPTIONAL FLAGS
 
      At most one of these can be specified:
 
+       --address=ADDRESS
+          The IP address that the forwarding rule serves. When a client sends
+          traffic to this IP address, the forwarding rule directs the traffic
+          to the target that you specify in the forwarding rule.
+
+          If you don't specify a reserved IP address, an ephemeral IP address
+          is assigned. You can specify the IP address as a literal IP address
+          or as a reference to an existing Address resource. The following
+          examples are all valid:
+          ▸ 100.1.2.3
+          ▸ 2600:1901::/96
+          ▸ https://compute.googleapis.com/compute/v1/projects/project-1/regions/us-central1/addresses/address-1
+          ▸ projects/project-1/regions/us-central1/addresses/address-1
+          ▸ projects/project-1/global/addresses/address-1
+          ▸ address-1
+
+          The load-balancing-scheme (EXTERNAL, EXTERNAL_MANAGED, INTERNAL,
+          INTERNAL_SELF_MANAGED, INTERNAL_MANAGED) and the target of the
+          forwarding rule determine the type of IP address that you can use.
+          The address type must be external for load-balancing-scheme EXTERNAL
+          or EXTERNAL_MANAGED. For other load-balancing-schemes, the address
+          type must be internal. For detailed information, refer to
+          https://cloud.google.com/load-balancing/docs/forwarding-rule-concepts#ip_address_specifications.
+
+          For load-balancing-scheme EXTERNAL_PASSTHROUGH (used with global
+          External Passthrough Network Load Balancers), use the --ip-addresses
+          argument to specify the IP addresses instead.
+
+       --ip-addresses=IP_ADDRESSES,[...]
+          The global IP addresses that the forwarding rule serves. This flag is
+          only used for global forwarding rules with the EXTERNAL_PASSTHROUGH
+          load balancing scheme, and must be used in place of the --address
+          flag.
+
+          One or two comma-separated global IP addresses may be provided. If
+          one address is provided, the other will be auto-allocated. If two
+          addresses are provided, one must have purpose
+          PASSTHROUGH_LOAD_BALANCER_AVAILABILITY_GROUP0 and the other must have
+          purpose PASSTHROUGH_LOAD_BALANCER_AVAILABILITY_GROUP1.
+
+          If you don't specify IP addresses, ephemeral IP addresses are
+          assigned. You can specify each IP address as a literal IP address or
+          as a reference to an existing Address resource. The following
+          examples are all valid:
+          ▸ 100.1.2.3
+          ▸ 2600:1901::/96
+          ▸ https://compute.googleapis.com/compute/v1/projects/project-1/global/addresses/address-1
+          ▸ projects/project-1/global/addresses/address-1
+          ▸ address-1
+
+     At most one of these can be specified:
+
        --address-region=ADDRESS_REGION
           Region of the address to operate on. If not specified, you might be
           prompted to select a region (interactive mode only).
@@ -412,6 +456,17 @@ OPTIONAL FLAGS
 
           Alternatively, the region can be stored in the environment variable
           CLOUDSDK_COMPUTE_REGION.
+
+     At most one of these can be specified:
+
+       --global-ip-collection
+          If set, the public delegated prefix is global.
+
+       --ip-collection-region=IP_COLLECTION_REGION
+          Region of the public delegated prefix to operate on. If not
+          specified, the region is set to the region of the forwarding rule.
+          Overrides the default compute/region property value for this command
+          invocation.
 
      At most one of these can be specified:
 

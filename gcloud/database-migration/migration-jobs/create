@@ -9,7 +9,9 @@ SYNOPSIS
         [--conversion-workspace=CONVERSION_WORKSPACE]
         [--display-name=DISPLAY_NAME]
         [--dump-parallel-level=DUMP_PARALLEL_LEVEL] [--dump-type=DUMP_TYPE]
-        [--filter=FILTER] [--labels=[KEY=VALUE,...]]
+        [--endpoint-mode=ENDPOINT_MODE] [--filter=FILTER]
+        [--labels=[KEY=VALUE,...]] [--load-parallel-level=LOAD_PARALLEL_LEVEL]
+        [--mysql-is-primary-destination]
         [--original-migration-name=ORIGINAL_MIGRATION_NAME]
         [--postgres-max-additional-subscriptions=POSTGRES_MAX_ADDITIONAL_SUBSCRIPTIONS]
         [--use-postgres-native]
@@ -21,9 +23,11 @@ SYNOPSIS
           --max-concurrent-full-dump-connections=MAX_CONCURRENT_FULL_DUMP_CONNECTIONS --skip-full-dump --oracle-cdc-start-position=ORACLE_CDC_START_POSITION | --sqlserver-cdc-start-position=SQLSERVER_CDC_START_POSITION --max-concurrent-destination-connections=MAX_CONCURRENT_DESTINATION_CONNECTIONS --transaction-timeout=TRANSACTION_TIMEOUT]
         [--peer-vpc=PEER_VPC | --static-ip
           | [--vm-ip=VM_IP --vm-port=VM_PORT --vpc=VPC : --vm=VM]]
-        [--sqlserver-databases=databaseName,[...] : --sqlserver-diff-backup
+        [--sqlserver-dag-linked-server=SQLSERVER_DAG_LINKED_SERVER
+          --sqlserver-dag-source-ag=SQLSERVER_DAG_SOURCE_AG
+          | [--sqlserver-databases=databaseName,[...] : --sqlserver-diff-backup
           --sqlserver-encrypted-databases=SQLSERVER_ENCRYPTED_DATABASES
-          --sqlserver-promote-when-ready] [GCLOUD_WIDE_FLAG ...]
+          --sqlserver-promote-when-ready]] [GCLOUD_WIDE_FLAG ...]
 
 DESCRIPTION
     Create a Database Migration Service migration job. Recommended steps before
@@ -208,6 +212,24 @@ OPTIONAL FLAGS
         The type of the data dump. Currently applicable for MySQL to MySQL
         migrations only. DUMP_TYPE must be one of: LOGICAL, PHYSICAL.
 
+     --endpoint-mode=ENDPOINT_MODE
+        Specifies endpoint mode for a given command. Regional endpoints provide
+        enhanced data residency and reliability by ensuring your request is
+        handled entirely within the specified Google Cloud region. This differs
+        from global endpoints, which may process parts of the request outside
+        the target region. Overrides the default regional/endpoint_mode
+        property value for this command invocation. ENDPOINT_MODE must be one
+        of:
+
+         global
+            (Default) Use global rather than regional endpoints.
+         regional
+            Only use regional endpoints. An error will be raised if a regional
+            endpoint is not available for a given command.
+         regional-preferred
+            Use regional endpoints when available, otherwise use global
+            endpoints. Recommended for most users.
+
      --filter=FILTER
         Filter the entities based on AIP-160 (https://google.aip.dev/160)
         standard. Example: to filter all tables whose name start with
@@ -221,6 +243,15 @@ OPTIONAL FLAGS
         (-), underscores (_), lowercase characters, and numbers. Values must
         contain only hyphens (-), underscores (_), lowercase characters, and
         numbers.
+
+     --load-parallel-level=LOAD_PARALLEL_LEVEL
+        Parallelization level during initial load of the migration job. If not
+        specified, will be defaulted to OPTIMAL. Only applicable for MySQL to
+        MySQL migrations. LOAD_PARALLEL_LEVEL must be one of: MIN, OPTIMAL,
+        MAX.
+
+     --mysql-is-primary-destination
+        Whether the destination for the migration job is a primary instance.
 
      Migration job resource - Name of the original migration job to be used for
      the failback migration job This represents a Cloud resource. (NOTE) Some
@@ -393,6 +424,22 @@ OPTIONAL FLAGS
 
      At most one of these can be specified:
 
+       The SQL Server homogeneous DAG migration config. This is used only for
+       SQL Server to CloudSQL SQL for SQL Server migrations.
+
+       --sqlserver-dag-linked-server=SQLSERVER_DAG_LINKED_SERVER
+          The name of the linked server that points to the source SQL Server
+          instance.
+
+          This flag argument must be specified if any of the other arguments in
+          this group are specified.
+
+       --sqlserver-dag-source-ag=SQLSERVER_DAG_SOURCE_AG
+          The name of the source availability group.
+
+          This flag argument must be specified if any of the other arguments in
+          this group are specified.
+
        The SQL Server homogeneous migration config. This is used only for SQL
        Server to CloudSQL SQL Server migrations.
 
@@ -439,6 +486,12 @@ GCLOUD WIDE FLAGS
     --trace-token, --user-output-enabled, --verbosity.
 
     Run $ gcloud help for details.
+
+REGIONAL ENDPOINTS
+    This command supports regional endpoints. To use regional endpoints for
+    this command, use the --endpoint-mode=regional-preferred flag. To use
+    regional endpoints by default, run $ gcloud config set
+    regional/endpoint_mode regional-preferred.
 
 NOTES
     This variant is also available:

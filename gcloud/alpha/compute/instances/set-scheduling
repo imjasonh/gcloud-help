@@ -16,10 +16,15 @@ SYNOPSIS
           | --discard-local-ssds-at-termination-timestamp=DISCARD_LOCAL_SSDS_AT_TERMINATION_TIMESTAMP]
         [--clear-instance-termination-action
           | --instance-termination-action=INSTANCE_TERMINATION_ACTION]
+        [--clear-latency-tolerant | --[no-]latency-tolerant]
+        [--clear-maintenance-freeze-duration
+          | --maintenance-freeze-duration=MAINTENANCE_FREEZE_DURATION]
         [--clear-max-run-duration | --max-run-duration=MAX_RUN_DURATION]
         [--clear-node-affinities | --node=NODE
           | --node-affinity-file=PATH_TO_FILE | --node-group=NODE_GROUP]
         [--clear-termination-time | --termination-time=TERMINATION_TIME]
+        [--clear-windows-license-optimization-mode
+          | --windows-license-optimization-mode=WINDOWS_LICENSE_OPTIMIZATION_MODE]
         [--maintenance-policy=MAINTENANCE_POLICY
           | --on-host-maintenance=MAINTENANCE_POLICY] [GCLOUD_WIDE_FLAG ...]
 
@@ -190,6 +195,29 @@ FLAGS
               Default only for Spot VMs. Stop the VM without preserving memory.
               The VM can be restarted later.
 
+     At most one of these can be specified:
+
+       --clear-latency-tolerant
+          Clear the latency tolerant flag from the instance.
+
+       --[no-]latency-tolerant
+          If true, the instance is latency tolerant. Defines whether the
+          instance is tolerant of higher CPU latency. When enabled, the
+          instance may experience higher scheduling or execution latencies,
+          making it suitable for latency-insensitive workloads or batch
+          processing. Use --latency-tolerant to enable and
+          --no-latency-tolerant to disable.
+
+     At most one of these can be specified:
+
+       --clear-maintenance-freeze-duration
+          Clears the maintenance freeze duration from the instance.
+
+       --maintenance-freeze-duration=MAINTENANCE_FREEZE_DURATION
+          Specifies the amount of hours after instance creation where the
+          instance won't be scheduled for maintenance, e.g. 4h, 2d6h. See $
+          gcloud topic datetimes for information on duration formats.
+
      Max Run Duration
 
      At most one of these can be specified:
@@ -283,6 +311,31 @@ FLAGS
           --termination-time specifically, the terminationTimestamp remains the
           same whenever the VM is rerun, but any requests to rerun the VM fail
           if the specified timestamp is in the past.
+
+     At most one of these can be specified:
+
+       --clear-windows-license-optimization-mode
+          Clears the Windows Server License Optimization Mode from the
+          instance.
+
+       --windows-license-optimization-mode=WINDOWS_LICENSE_OPTIMIZATION_MODE
+          Specifies the Windows Server License Optimization Mode of the VM.
+          WINDOWS_LICENSE_OPTIMIZATION_MODE must be one of:
+
+           auto
+              Automatically maximize savings and minimize performance impact by
+              matching license optimization mode to current CPU utilization.
+           balanced
+              Significant license cost savings via moderate throttles (40%
+              baseline, 10 minute maximum burst at full utilization).
+           cost-optimized
+              Maximum license cost savings via restrictive throttles (20%
+              baseline, 3.75 minute maximum burst at full utilization).
+           off
+              No license cost savings with maximum CPU performance.
+           performance
+              Moderate license cost savings via least restrictive throttles
+              (60% baseline, 22 minute maximum burst at full utilization).
 
      Maintenance Behavior.
 

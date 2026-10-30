@@ -17,7 +17,9 @@ SYNOPSIS
         [--output-data-fields=[DATA_OUTPUT_FIELD,...]
           --output-metadata-fields=[METADATA_OUTPUT_FIELD,...]
           --output-vector-fields=[VECTOR_OUTPUT_FIELD,...]]
-        [--use-index=INDEX | --use-knn] [GCLOUD_WIDE_FLAG ...]
+        [--use-knn
+          | [--use-index=INDEX : --dense-scann-target-recall=TARGET_RECALL]]
+        [GCLOUD_WIDE_FLAG ...]
 
 DESCRIPTION
     Search data objects from a Vector Search collection.
@@ -57,6 +59,16 @@ EXAMPLES
             --collection=my-collection --location=us-central1 \
             --vector-search-field="genre_embedding" \
             --vector-from-file="vector.json" --use-knn --top-k=7
+
+    To search data objects from collection my-collection in location
+    us-central1 using vector search with an index hint and a target recall of
+    0.95, run:
+
+        $ gcloud vector-search collections data-objects search \
+            --collection=my-collection --location=us-central1 \
+            --vector-search-field="genre_embedding" \
+            --vector-from-file="vector.json" --use-index="my-index" \
+            --dense-scann-target-recall=0.95
 
 REQUIRED FLAGS
      --collection=COLLECTION
@@ -196,16 +208,29 @@ OPTIONAL FLAGS
 
      At most one of these can be specified:
 
+       --use-knn
+          If set to true, the search will use the system's default K-Nearest
+          Neighbor (KNN) index engine. This flag is compatible only with
+          Semantic Search and Vector Search.
+
+       Or at least one of these can be specified:
+
          Use Index Options
 
          --use-index=INDEX
             Full resource name or ID of the index to use for the search. This
             flag is compatible only with Semantic Search and Vector Search.
 
-       --use-knn
-          If set to true, the search will use the system's default K-Nearest
-          Neighbor (KNN) index engine. This flag is compatible only with
-          Semantic Search and Vector Search.
+            This flag argument must be specified if any of the other arguments
+            in this group are specified.
+
+         Dense ScaNN Tuning
+
+         --dense-scann-target-recall=TARGET_RECALL
+            Optional advanced tuning parameter: the query-time target recall
+            for dense ScaNN search, a value in [0, 1]. Cannot be combined with
+            --dense-scann-search-leaves-pct or
+            --dense-scann-initial-candidate-count.
 
 GCLOUD WIDE FLAGS
     These flags are available to all commands: --access-token-file, --account,

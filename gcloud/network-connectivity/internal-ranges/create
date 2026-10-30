@@ -11,7 +11,7 @@ SYNOPSIS
           --first-available-ranges-lookup-size=FIRST_AVAILABLE_RANGES_LOOKUP_SIZE --target-cidr-range=[TARGET_CIDR_RANGE,
           ...]]) [--async] [--description=DESCRIPTION] [--immutable]
         [--labels=[KEY=VALUE,...]] [--overlaps=[OVERLAPS,...]]
-        [--peering=PEERING; default="for-self"]
+        [--peering=PEERING; default="for-self"] [--purpose=PURPOSE]
         [--usage=USAGE; default="for-vpc"]
         [--migration-source=MIGRATION_SOURCE
           --migration-target=MIGRATION_TARGET] [GCLOUD_WIDE_FLAG ...]
@@ -194,6 +194,19 @@ OPTIONAL FLAGS
             shared with peers. This also implies that peers cannot use this
             range in a way that is visible to this VPC, but can re-use this
             range as long as it is NOT_SHARED from the peer VPC too.
+
+     --purpose=PURPOSE
+        Purpose of the internal range. Defines the intended use of the range
+        and any restrictions associated with it. If not specified, it defaults
+        to vpc-subnet. PURPOSE must be one of:
+
+         internal-address
+            The internal range is used exclusively for allocating individual IP
+            addresses (for example, for global PSC endpoints). Child ranges or
+            subnetworks cannot be created from a range with this purpose.
+
+         vpc-subnet
+            The internal range is used for VPC subnetworks.
 
      --usage=USAGE; default="for-vpc"
         The type of usage set for the internal range. USAGE must be one of:

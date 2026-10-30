@@ -2,10 +2,11 @@ NAME
     gcloud network-connectivity transports create - create a transport
 
 SYNOPSIS
-    gcloud network-connectivity transports create TRANSPORT --network=NETWORK
+    gcloud network-connectivity transports create TRANSPORT
         (--activation-key=ACTIVATION_KEY | --bandwidth=BANDWIDTH
           --remote-account-id=REMOTE_ACCOUNT_ID
           --remote-profile=REMOTE_PROFILE)
+        (--network=NETWORK | [--hub=HUB : --auto-accept --psc-routing-enabled])
         [--advertised-routes=[CIDR_RANGE,...]] [--async]
         [--description=DESCRIPTION] [--labels=[KEY=VALUE,...]]
         [--region=REGION] [--stack-type=STACK_TYPE; default="ipv4-only"]
@@ -26,6 +27,14 @@ EXAMPLES
 
         $ gcloud network-connectivity transports create my-cci-aws \
             --activation-key ABC1234 --network default
+
+    To create a transport with an NCC hub:
+
+        $ gcloud network-connectivity transports create my-cci-aws \
+            --bandwidth 1G --profile aws-us-east-1 \
+            --remote-account-id 12345 \
+            --hub projects/12345/locations/us-central1/hubs/my-hub \
+            --auto-accept
 
 POSITIONAL ARGUMENTS
      Transport resource - Name of the Transport to be created. This represents
@@ -52,12 +61,6 @@ POSITIONAL ARGUMENTS
           ▸ provide the argument transport on the command line.
 
 REQUIRED FLAGS
-     --network=NETWORK
-        ID of the network or fully qualified identifier for the network.
-
-        To set the network attribute:
-        ◆ provide the argument --network on the command line.
-
      Exactly one of these must be specified:
 
        --activation-key=ACTIVATION_KEY
@@ -109,6 +112,50 @@ REQUIRED FLAGS
               To set the remote_transport_profile attribute:
               ◇ provide the argument --remote-profile on the command line.
 
+     Exactly one of these must be specified:
+
+       Network resource - VPC that will be peered to the provider via the
+       Transport. This represents a Cloud resource. (NOTE) Some attributes are
+       not given arguments in this group but can be set in other ways.
+
+       To set the project attribute:
+        ▸ provide the argument --network on the command line with a fully
+          specified name;
+        ▸ provide the argument --project on the command line;
+        ▸ set the property core/project.
+
+       --network=NETWORK
+          ID of the network or fully qualified identifier for the network.
+
+          To set the network attribute:
+          ▸ provide the argument --network on the command line.
+
+       Parameters for creating a transport with an NCC hub.
+
+       Hub resource - Hub that the transport will be attached to. This
+       represents a Cloud resource. (NOTE) Some attributes are not given
+       arguments in this group but can be set in other ways.
+
+       To set the project attribute:
+        ▸ provide the argument --hub on the command line with a fully
+          specified name;
+        ▸ provide the argument --project on the command line;
+        ▸ set the property core/project.
+
+       This must be specified.
+
+         --hub=HUB
+            ID of the hub or fully qualified identifier for the hub.
+
+            To set the hub attribute:
+            ▫ provide the argument --hub on the command line.
+
+       --auto-accept
+          Whether to auto-accept spoke proposals for this transport.
+
+       --psc-routing-enabled
+          Whether a VPC spoke is created for PSC routing over the transport.
+
 OPTIONAL FLAGS
      --advertised-routes=[CIDR_RANGE,...]
         List of routes to advertise from the VPC network toward the provider.
@@ -129,9 +176,10 @@ OPTIONAL FLAGS
         numbers.
 
      --region=REGION
-        For resources [transport, remote-profile], provides fallback value for
-        resource region attribute. When the resource's full URI path is not
-        provided, region will fallback to this flag value.
+        Google Cloud region for the transport. Applicable regions are those
+        where Partner Interconnect is available. For a list of supported
+        regions, see
+        https://docs.cloud.google.com/network-connectivity/docs/interconnect/how-to/partner-cci-for-aws/paired-locations.
 
      --stack-type=STACK_TYPE; default="ipv4-only"
         IP version of the routes to be exchanged. STACK_TYPE must be one of:

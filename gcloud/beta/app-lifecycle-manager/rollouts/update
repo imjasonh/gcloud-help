@@ -1,5 +1,5 @@
 NAME
-    gcloud beta app-lifecycle-manager rollouts update - update a Rollout
+    gcloud beta app-lifecycle-manager rollouts update - update a rollout
 
 SYNOPSIS
     gcloud beta app-lifecycle-manager rollouts update
@@ -13,18 +13,32 @@ SYNOPSIS
           | --remove-labels=REMOVE_LABELS] [GCLOUD_WIDE_FLAG ...]
 
 DESCRIPTION
-    (BETA) Update a Rollout
+    (BETA) Update an App Lifecycle Manager rollout.
+
+    Use --control-action to pause, resume, or cancel a rollout.
 
 EXAMPLES
-    To update the Rollout, run:
+    To pause the rollout named my-rollout in location us-central1, run:
 
-        $ gcloud beta app-lifecycle-manager rollouts update
+        $ gcloud beta app-lifecycle-manager rollouts update my-rollout \
+            --location=us-central1 --control-action=pause
+
+    To resume the paused rollout named my-rollout without retrying its failed
+    operations, run:
+
+        $ gcloud beta app-lifecycle-manager rollouts update my-rollout \
+            --location=us-central1 --control-action=run \
+            --no-retry-failed-operations
+
+    To cancel the rollout named my-rollout permanently, run:
+
+        $ gcloud beta app-lifecycle-manager rollouts update my-rollout \
+            --location=us-central1 --control-action=cancel
 
 POSITIONAL ARGUMENTS
-     RolloutId resource - Identifier. The resource name (full URI of the
-     resource) following the standard naming scheme:
-
-         "projects/{project}/locations/{location}/rollout/{rollout_id}" The arguments in this group can be used to specify the attributes of this resource. (NOTE) Some attributes are not given arguments in this group but can be set in other ways.
+     RolloutId resource - Rollout to update. The arguments in this group can be
+     used to specify the attributes of this resource. (NOTE) Some attributes
+     are not given arguments in this group but can be set in other ways.
 
      To set the project attribute:
       ◆ provide the argument rollout on the command line with a fully
@@ -53,48 +67,53 @@ POSITIONAL ARGUMENTS
 
 FLAGS
      --rollout-orchestration-strategy=ROLLOUT_ORCHESTRATION_STRATEGY
-        The strategy to use for executing this rollout. If not provided, the
-        strategy from Rollout Type will be used.
+        Strategy to use for executing this rollout. Supported values are
+        Google.Cloud.Simple.AllAtOnce, Google.Cloud.Simple.OneLocationAtATime,
+        Google.Cloud.Progressive.Gradual.v1, and
+        Google.Cloud.Progressive.SingleLocation.v1. If not set when the rollout
+        is created, the strategy from the rollout kind is used.
 
      --unit-filter=UNIT_FILTER
-        CEL(https://github.com/google/cel-spec) formatted filter string against
-        Unit. The filter will be applied to determine the eligible unit
-        population. This filter can only reduce, but not expand the scope of
-        the rollout. If not provided, the unit_filter from the RolloutType will
-        be used.
+        Filter, in Common Expression Language (CEL) format, that selects the
+        eligible units. The filter can only reduce, not expand, the scope of
+        the rollout. If empty, the unit filter from the rollout kind is used.
+        For more information about CEL, see https://github.com/google/cel-spec.
 
-     RolloutControl provides a way to request a change to the execution of a
-     Rollout by pausing or canceling it.
+     Rollout control, which requests a change to the execution of the rollout,
+     such as pausing or canceling it. Requests can only be made when the
+     rollout is in a non-terminal state.
 
      --clear-control
         Set rollout.control back to default value.
 
      --control-action=CONTROL_ACTION
-        Action to be performed on the Rollout. The default behavior is to run
-        the rollout until it naturally reaches a terminal state. CONTROL_ACTION
-        must be one of:
+        Action to perform on the rollout. If no action is set, the rollout runs
+        until it naturally reaches a terminal state. CONTROL_ACTION must be one
+        of:
 
          cancel
-            Cancel the Rollout permanently.
+            Cancel the rollout permanently.
          pause
-            Pause the Rollout until it is resumed (i.e. RUN is requested).
+            Pause the rollout until it is resumed (that is, until the run
+            action is requested).
          run
-            Run the Rollout until it naturally reaches a terminal state. A
-            rollout requested to run will progress through all natural Rollout
-            States (such as RUNNING -> SUCCEEDED or RUNNING -> FAILED). If
-            retriable errors are encountered during the rollout, the rollout
-            will paused by default and can be resumed by re-requesting this RUN
-            action.
+            Run the rollout until it naturally reaches a terminal state. A
+            rollout requested to run progresses through all natural rollout
+            states, such as from running to succeeded or from running to
+            failed. If errors that can be retried occur during the rollout, the
+            rollout is paused by default and can be resumed by requesting the
+            run action again.
 
-     Arguments for the action params.
+     Action parameters.
 
-     Parameters for the RUN action controlling the behavior of the rollout when
-     it is resumed from a PAUSED state.
+     Parameters for the run action that control the behavior of the rollout
+     when it is resumed from a paused state. By default, the rollout retries
+     failed operations when resumed. Can be specified only when
+     --control-action=run.
 
      --[no-]retry-failed-operations
-        If true, the rollout will retry failed operations when resumed. This is
-        applicable only the current state of the Rollout is PAUSED and the
-        requested action is RUN. Use --retry-failed-operations to enable and
+        Retry failed operations when the rollout is resumed. Applies only if
+        the rollout is paused. Use --retry-failed-operations to enable and
         --no-retry-failed-operations to disable.
 
      Update labels.
@@ -102,8 +121,8 @@ FLAGS
      At most one of these can be specified:
 
        --labels=[LABELS,...]
-          Set labels to new value. The labels on the resource, which can be
-          used for categorization. similar to Kubernetes resource labels.
+          Set labels to new value. Labels on the resource, which can be used
+          for categorization, similar to Kubernetes resource labels.
 
            KEY
               Keys must start with a lowercase character and contain only
@@ -128,9 +147,9 @@ FLAGS
        Or at least one of these can be specified:
 
          --update-labels=[UPDATE_LABELS,...]
-            Update labels value or add key value pair. The labels on the
-            resource, which can be used for categorization. similar to
-            Kubernetes resource labels.
+            Update labels value or add key value pair. Labels on the resource,
+            which can be used for categorization, similar to Kubernetes
+            resource labels.
 
              KEY
                 Keys must start with a lowercase character and contain only
@@ -183,7 +202,8 @@ GCLOUD WIDE FLAGS
 
 API REFERENCE
     This command uses the saasservicemgmt/v1beta1 API. The full documentation
-    for this API can be found at: https://cloud.google.com/saas-runtime/docs
+    for this API can be found at:
+    https://docs.cloud.google.com/app-lifecycle-manager
 
 NOTES
     This command is currently in beta and might change without notice.

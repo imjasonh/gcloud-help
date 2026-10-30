@@ -11,10 +11,18 @@ SYNOPSIS
         [--tools=[xprof=XPROF]; default="xprof"]
         [--configs-hardware=[CONFIGS_HARDWARE,...]
           --configs-software=[CONFIGS_SOFTWARE,...]]
-        [--gke-cluster-name=GKE_CLUSTER_NAME --gke-kind=GKE_KIND
+        [--workload-targets=[display-name=DISPLAY-NAME],
+          [hostname=HOSTNAME],[instance-id=INSTANCE-ID],[zone=ZONE]
+          [--custom-workload-display-name=CUSTOM_WORKLOAD_DISPLAY_NAME
+          --custom-workload-id=CUSTOM_WORKLOAD_ID
+          : --custom-workload-create-time=CUSTOM_WORKLOAD_CREATE_TIME]
+          | --gke-cluster-name=GKE_CLUSTER_NAME --gke-kind=GKE_KIND
           --gke-namespace=GKE_NAMESPACE
           --gke-workload-create-time=GKE_WORKLOAD_CREATE_TIME
-          --gke-workload-name=GKE_WORKLOAD_NAME] [GCLOUD_WIDE_FLAG ...]
+          --gke-workload-name=GKE_WORKLOAD_NAME
+          | --slurm-cluster-name=SLURM_CLUSTER_NAME --slurm-job-id=SLURM_JOB_ID
+          --slurm-job-name=SLURM_JOB_NAME
+          --slurm-job-submit-time=SLURM_JOB_SUBMIT_TIME] [GCLOUD_WIDE_FLAG ...]
 
 DESCRIPTION
     (ALPHA) Create a machine learning run.
@@ -130,8 +138,8 @@ FLAGS
      --orchestrator=ORCHESTRATOR
         The orchestrator used for the run. ORCHESTRATOR must be one of:
 
-         gce
-            Google Compute Engine orchestrator.
+         custom
+            Custom orchestrator with Single/Multiple Compute Engine instances.
          gke
             Google Kubernetes Engine orchestrator.
          slurm
@@ -228,27 +236,90 @@ FLAGS
 
      Workload details associated for the Machine Learning Run. Workload have
      different metadata based on the orchestrator like GKE cluster, Slurm
-     cluster, Google Compute Engine instance etc.
+     cluster, Compute Engine instance etc.
+
+     --workload-targets=[display-name=DISPLAY-NAME],[hostname=HOSTNAME],[instance-id=INSTANCE-ID],[zone=ZONE]
+        List of targets/hosts associated with the workload.
+
+         display-name
+            Display name of the target/host.
+
+         hostname
+            Hostname of the VM.
+
+         instance-id
+            Target identifier of the VM.
+
+         zone
+            Zone of the target, e.g., us-central1-a.
+
+        Shorthand Example:
+
+            --workload-targets=display-name=string,hostname=string,instance-id=string,zone=string --workload-targets=display-name=string,hostname=string,instance-id=string,zone=string
+
+        JSON Example:
+
+            --workload-targets='[{"display-name": "string", "hostname": "string", "instance-id": "string", "zone": "string"}]'
+
+        File Example:
+
+            --workload-targets=path_to_file.(yaml|json)
 
      Arguments for the metadata.
 
-     Workload details for the GKE orchestrator.
+     At most one of these can be specified:
 
-     --gke-cluster-name=GKE_CLUSTER_NAME
-        The cluster of the workload. Example - /projects/<project
-        id>/locations/<location>/clusters/<cluster name>
+       Workload details for workload running on custom orchestrator.
 
-     --gke-kind=GKE_KIND
-        The kind of the workload. Example - JobSet
+       --custom-workload-display-name=CUSTOM_WORKLOAD_DISPLAY_NAME
+          The display name of the workload. Example - training-workload
 
-     --gke-namespace=GKE_NAMESPACE
-        The namespace of the workload. Example - default
+          This flag argument must be specified if any of the other arguments in
+          this group are specified.
 
-     --gke-workload-create-time=GKE_WORKLOAD_CREATE_TIME
-        The create timestamp of the workload. Example - 2026-02-20T06:00:00Z
+       --custom-workload-id=CUSTOM_WORKLOAD_ID
+          The identifier of the workload. Example - "1234567890"
 
-     --gke-workload-name=GKE_WORKLOAD_NAME
-        The identifier of the workload. Example - jobset-abcd
+          This flag argument must be specified if any of the other arguments in
+          this group are specified.
+
+       --custom-workload-create-time=CUSTOM_WORKLOAD_CREATE_TIME
+          The create timestamp of the workload. Example - 2026-02-20T06:00:00Z
+
+       Workload details for the GKE orchestrator.
+
+       --gke-cluster-name=GKE_CLUSTER_NAME
+          The cluster of the workload. Example - /projects/<project
+          id>/locations/<location>/clusters/<cluster name>
+
+       --gke-kind=GKE_KIND
+          The kind of the workload. Example - JobSet
+
+       --gke-namespace=GKE_NAMESPACE
+          The namespace of the workload. Example - default
+
+       --gke-workload-create-time=GKE_WORKLOAD_CREATE_TIME
+          The create timestamp of the workload. Example - 2026-02-20T06:00:00Z
+
+       --gke-workload-name=GKE_WORKLOAD_NAME
+          The identifier of the workload. Example - jobset-abcd
+
+       Workload details for the Slurm orchestrator.
+
+       --slurm-cluster-name=SLURM_CLUSTER_NAME
+          The cluster of the slurm job. Example - /projects/<project
+          id>/locations/<location>/clusters/<cluster name>
+
+       --slurm-job-id=SLURM_JOB_ID
+          The identifier of the slurm job. Example - 1234567890
+
+       --slurm-job-name=SLURM_JOB_NAME
+          The display name of the slurm job (job_name). Example -
+          training-workload
+
+       --slurm-job-submit-time=SLURM_JOB_SUBMIT_TIME
+          The time when the slurm job was submitted. Example -
+          2026-02-20T06:00:00Z
 
 GCLOUD WIDE FLAGS
     These flags are available to all commands: --access-token-file, --account,

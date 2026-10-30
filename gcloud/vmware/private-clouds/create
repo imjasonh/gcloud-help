@@ -7,9 +7,9 @@ SYNOPSIS
         --node-type-config=[count=COUNT],
           [custom-core-count=CUSTOM-CORE-COUNT],[type=TYPE]
         --vmware-engine-network=VMWARE_ENGINE_NETWORK [--async]
-        [--description=DESCRIPTION] [--preferred-zone=PREFERRED_ZONE]
-        [--secondary-zone=SECONDARY_ZONE] [--type=TYPE; default="STANDARD"]
-        [GCLOUD_WIDE_FLAG ...]
+        [--description=DESCRIPTION] [--kms-key=KMS_KEY]
+        [--preferred-zone=PREFERRED_ZONE] [--secondary-zone=SECONDARY_ZONE]
+        [--type=TYPE; default="STANDARD"] [GCLOUD_WIDE_FLAG ...]
 
 DESCRIPTION
     Create a VMware Engine private cloud. Private cloud creation is considered
@@ -21,33 +21,34 @@ EXAMPLES
     that connects to the my-network VMware Engine network, run:
 
         $ gcloud vmware private-clouds create my-private-cloud \
-            --location=us-west2-a --project=my-project \
-            --cluster=my-management-cluster \
-            --node-type-config=type=standard-72,count=3 \
-            --management-range=192.168.0.0/24 \
-            --vmware-engine-network=my-network
+          --location=us-west2-a --project=my-project \
+          --cluster=my-management-cluster \
+          --node-type-config=type=standard-72,count=3 \
+          --management-range=192.168.0.0/24 \
+          --vmware-engine-network=my-network
 
     Or:
 
         $ gcloud vmware private-clouds create my-private-cloud \
-            --cluster=my-management-cluster \
-            --node-type-config=type=standard-72,count=3 \
-            --management-range=192.168.0.0/24 \
-            --vmware-engine-network=my-network
+          --cluster=my-management-cluster \
+          --node-type-config=type=standard-72,count=3 \
+          --management-range=192.168.0.0/24 \
+          --vmware-engine-network=my-network
 
     In the second example, the project and location are taken from gcloud
     properties core/project and compute/zone.
 
     To create a stretched private cloud in the us-west2 region using us-west2-a
-    zone as preferred and us-west2-b zone as secondary
+    zone as preferred and us-west2-b zone as secondary:
 
         $ gcloud vmware private-clouds create my-private-cloud \
-            --project=sample-project --location=us-west2 \
-            --cluster=my-management-cluster \
-            --node-type-config=type=standard-72,count=6 \
-            --management-range=192.168.0.0/24 \
-            --vmware-engine-network=my-network --type=STRETCHED \
-            --preferred-zone=us-west2-a --secondary-zone=us-west2-b
+          --project=sample-project --location=us-west2 \
+          --cluster=my-management-cluster \
+          --node-type-config=type=standard-72,count=6 \
+          --management-range=192.168.0.0/24 \
+          --vmware-engine-network=my-network --type=STRETCHED \
+          --preferred-zone=projects/sample-project/locations/us-west2-a \
+          --secondary-zone=projects/sample-project/locations/us-west2-b
 
     The project is taken from gcloud properties core/project.
 
@@ -142,15 +143,25 @@ OPTIONAL FLAGS
      --description=DESCRIPTION
         Text describing the private cloud.
 
+     --kms-key=KMS_KEY
+        The KMS key to use for encryption of the private cloud. Must be a valid
+        KMS key resource name. Format:
+        projects/{project}/locations/{location}/keyRings/{key_ring}/cryptoKeys/{crypto_key}.
+        Specifying this key enables CMEK.
+
      --preferred-zone=PREFERRED_ZONE
         Zone that will remain operational when connection between the two zones
         is lost. Specify the resource name of a zone that belongs to the region
-        of the private cloud.
+        of the private cloud. For example:
+        projects/{project}/locations/us-west2-a. Using the full resource name
+        is recommended for VPC Service Controls compliance.
 
      --secondary-zone=SECONDARY_ZONE
         Additional zone for a higher level of availability and load balancing.
         Specify the resource name of a zone that belongs to the region of the
-        private cloud.
+        private cloud. For example: projects/{project}/locations/us-west2-b.
+        Using the full resource name is recommended for VPC Service Controls
+        compliance.
 
      --type=TYPE; default="STANDARD"
         Type of the private cloud. TYPE must be one of:

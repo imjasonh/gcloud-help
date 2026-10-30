@@ -4,8 +4,9 @@ NAME
 SYNOPSIS
     gcloud beta compute snapshots create NAME [--async]
         [--chain-name=CHAIN_NAME] [--csek-key-file=FILE]
-        [--description=DESCRIPTION] [--guest-flush] [--labels=[KEY=VALUE,...]]
-        [--resource-manager-tags=[KEY=VALUE,...]]
+        [--description=DESCRIPTION] [--guest-flush]
+        [--kms-key-service-account=KMS_KEY_SERVICE_ACCOUNT]
+        [--labels=[KEY=VALUE,...]] [--resource-manager-tags=[KEY=VALUE,...]]
         [--snapshot-type=SNAPSHOT_TYPE] [--source-disk=SOURCE_DISK]
         [--source-disk-for-recovery-checkpoint=SOURCE_DISK_FOR_RECOVERY_CHECKPOINT]
         [--source-disk-for-recovery-checkpoint-region=SOURCE_DISK_FOR_RECOVERY_CHECKPOINT_REGION]
@@ -52,21 +53,36 @@ FLAGS
         field is visible only if it has a non-empty value.
 
      --csek-key-file=FILE
-        Path to a Customer-Supplied Encryption Key (CSEK) key file that maps
-        Compute Engine resources to user managed keys to be used when creating,
-        mounting, or taking snapshots of disks.
+        (DEPRECATED) Path to a Customer-Supplied Encryption Key (CSEK) key file
+        that maps Compute Engine resources to user managed keys to be used when
+        creating, mounting, or taking snapshots of disks.
 
-        If you pass - as value of the flag, the CSEK is read from stdin. See
-        https://cloud.google.com/compute/docs/disks/customer-supplied-encryption
-        for more details.
+            If you pass `-` as value of the flag, the CSEK is read from stdin.
+            See https://cloud.google.com/compute/docs/disks/customer-supplied-encryption for more details.
+
+        The --csek-key-file flag is deprecated.
 
      --description=DESCRIPTION
         Text to describe the new snapshot.
 
      --guest-flush
-        Create an application-consistent snapshot by informing the OS to
-        prepare for the snapshot process. Currently only supported for creating
-        snapshots of disks attached to Windows instances.
+        Create an application-consistent snapshot. If the disk is attached to a
+        Windows VM instance, this creates a Volume Shadow Copy Service (VSS) of
+        the disk. For Linux instances, Compute Engine executes pre- and
+        post-snapshot scripts before and after creating the snapshot of the
+        disk. Before you run this command, you must have already saved the
+        scripts on the instance in the directory /etc/google/snapshots/.
+
+        To learn more about application-consistent snapshots on Windows and
+        Linux, see Create a Windows application-consistent disk snapshot
+        (https://docs.cloud.google.com/compute/docs/instances/windows/creating-windows-persistent-disk-snapshot)
+        and Create Linux application-consistent disk snapshots
+        (https://docs.cloud.google.com/compute/docs/disks/creating-linux-application-consistent-pd-snapshots)
+        respectively.
+
+     --kms-key-service-account=KMS_KEY_SERVICE_ACCOUNT
+        Service account email to use when requesting encryption for the
+        specified KMS key.
 
      --labels=[KEY=VALUE,...]
         List of label KEY=VALUE pairs to add.
@@ -103,9 +119,11 @@ FLAGS
         invocation.
 
      --source-disk-key-file=FILE
-        Path to the customer-supplied encryption key of the source disk.
-        Required if the source disk is protected by a customer-supplied
+        (DEPRECATED) Path to the customer-supplied encryption key of the source
+        disk. Required if the source disk is protected by a customer-supplied
         encryption key.
+
+        The --source-disk-key-file flag is deprecated.
 
      --source-instant-snapshot=SOURCE_INSTANT_SNAPSHOT
         The name or URL of the source instant snapshot. If the name is
@@ -117,9 +135,11 @@ FLAGS
         https://www.googleapis.com/compute/v1/projects/MY-PROJECT/zones/MY-ZONE/instantSnapshots/MY-INSTANT-SNAPSHOT
 
      --source-instant-snapshot-key-file=FILE
-        Path to the customer-supplied encryption key of the source instant
-        snapshot. Required if the source instant snapshot is protected by a
-        customer-supplied encryption key.
+        (DEPRECATED) Path to the customer-supplied encryption key of the source
+        instant snapshot. Required if the source instant snapshot is protected
+        by a customer-supplied encryption key.
+
+        The --source-instant-snapshot-key-file flag is deprecated.
 
      --storage-location=LOCATION
         Google Cloud Storage location, either regional or multi-regional, where

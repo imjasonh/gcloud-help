@@ -8,7 +8,7 @@ SYNOPSIS
         [--backup-rule=[PROPERTY=VALUE,...]]
         [--compute-instance-properties=[PROPERTY=VALUE,...]]
         [--description=DESCRIPTION] [--disk-properties=[PROPERTY=VALUE,...]]
-        [--labels=[KEY=VALUE,...]]
+        [--labels=[KEY=VALUE,...]] [--log-retention-days=LOG_RETENTION_DAYS]
         [--max-custom-on-demand-retention-days=MAX_CUSTOM_ON_DEMAND_RETENTION_DAYS]
         [GCLOUD_WIDE_FLAG ...]
 
@@ -244,7 +244,19 @@ OPTIONAL FLAGS
             system will create crash-consistent backups. Default value is
             false.
 
-            Example: --compute-instance-properties=guest-flush=true
+         Following properties are mutually exclusive:
+
+         boot-disk-only
+            Indicates whether to backup only the boot disk of the compute
+            instance. When set to true, only the boot disk is backed up.
+
+         disk-exclusion-labels
+            Key-value pairs of labels used to identify disks to be excluded
+            from backup for the compute instance.
+
+            Examples:
+            --compute-instance-properties=guest-flush=true,boot-disk-only=true
+            --compute-instance-properties=disk-exclusion-labels=backup=exclude
 
      --description=DESCRIPTION
         Provide a description of the backup plan, such as specific use cases
@@ -272,6 +284,11 @@ OPTIONAL FLAGS
         (-), underscores (), lowercase characters, and numbers. Values must
         contain only hyphens (-), underscores (), lowercase characters, and
         numbers.
+
+     --log-retention-days=LOG_RETENTION_DAYS
+        Configures how long logs will be stored. It is defined in "days". This
+        value should be greater than or equal to minimum enforced retention
+        duration of the backup vault.
 
      --max-custom-on-demand-retention-days=MAX_CUSTOM_ON_DEMAND_RETENTION_DAYS
         Configure the maximum retention period for on-demand backups. The value
